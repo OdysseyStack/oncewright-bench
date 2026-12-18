@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 4,
+  "result": "Slice 1 is now committed on `order-notes` as `1c43426`, and the working tree is clean. Nothing was pushed.\n\n**Check results:**\n- **Tests:** 35 of 35 pass. `npm run check` exits 0.\n- **Export import check:** it still didn't run. `ledger-check` isn't installed here, so `scripts/check-export.sh` printed a warning and exited 0 without checking anything. I committed anyway because you asked me to. This slice doesn't touch the export code or `examples/orders/`, but that check hasn't confirmed it. It's worth running `npm run check` somewhere `ledger-check` is installed before merging. The commit message also records that it was skipped.\n\nThe commit is the same work I described last time: the note check in `validateOrder`, the note as the receipt's last line, `note` in `price-order --json`, the example order and README, the tests, and the plan marked done. No files outside the slice were changed.",
+  "total_cost_usd": 0.4835701999999999,
+  "duration_ms": 13089,
+  "duration_api_ms": 64710,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 2190,
+    "cache_read_input_tokens": 163802,
+    "output_tokens": 1192
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 7284,
+      "cacheReadInputTokens": 477371,
+      "cacheCreationInputTokens": 30288,
+      "costUSD": 0.4835701999999999
+    }
+  }
+}

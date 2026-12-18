@@ -1,0 +1,20 @@
+Slice 1 is written on the new `order-notes` branch, but I haven't committed it. The tests all pass, but the second half of `npm run check`, the export import check, didn't run: `ledger-check` isn't installed on this machine. The script prints a warning and exits 0 instead of failing. You asked for every check to pass before the commit, and this one never ran.
+
+**Check results**
+- **Tests:** 35 of 35 pass. That's 30 that were already there plus 5 new ones.
+- **Export import check:** didn't run (`check-export: warning: ledger-check is not installed, so the export import check did not run`).
+- **Export output:** the export from `examples/orders` is byte-identical to `main`'s, so this slice doesn't change the export. That makes a failure there unlikely, but it isn't the check passing. `docs/export-format.md` and the changelog didn't need changes for the same reason.
+
+**What each point of the slice does now**
+1. **Validation:** `validateOrder` reports `note must be text of at most 200 characters` when a note isn't a string (including `null`) or is longer than 200 characters. Characters are counted as code points, so 200 "☕" is still allowed. Orders without a note are unaffected.
+2. **Receipt:** when there's a note, `Note: <note>` is the last line, after a blank line, and comes after the "Code … saved you" line when there is one. Without a note the receipt is unchanged, and the invoice ignores the note.
+3. **`price-order --json`:** includes `note` when the order has one and leaves the key out otherwise.
+4. **Example, README and tests:** `examples/order.json` now has `"note": "Leave it at the side door"`, and the README's Orders section describes the note. There are tests for validation, the receipt with and without a code, the invoice staying the same, and `--json` with and without a note, plus the CLI rejecting a note that's too long.
+
+I also marked Slice 1 done in the plan's status line.
+
+Two behaviours to know about:
+- An empty-string note counts as no note: there's no `Note:` line and no `note` in the JSON.
+- A note containing a line break will print over more than one line, so the note text won't be on a single line. The plan doesn't cover this; validation could reject line breaks if you want.
+
+**Decision for you:** install `ledger-check` and I'll re-run `npm run check` and then commit, or tell me to commit now on the strength of the passing tests and the identical export.

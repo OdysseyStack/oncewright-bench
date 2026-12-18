@@ -1,9 +1,9 @@
 // Checks for scripts/odyssey.mjs: `config` resolves the one config per session
 // and checks it against the bundled schema, `trust` approves, lists and revokes the
-// commands the hooks may run, /odyssey:setup's `plan`, `apply`, `status` and
+// commands the hooks may run, /oncewright:setup's `plan`, `apply`, `status` and
 // `doctor` write, upgrade and check a repo's kit files, `docs check` lists
 // the instruction files with when each loads and reads their claims against the repo, every
-// skill description reads whole, and every `odyssey:` name the kit's text uses is one of its
+// skill description reads whole, and every `oncewright:` name the kit's text uses is one of its
 // skills.
 //
 // Each check runs the script as a process, the way skills and users do, in scratch
@@ -181,15 +181,18 @@ test("trust approve records the configured commands, list shows them, and revoke
 test("two approvals at the same moment both land", async () => {
   const config = { version: 1, hooks: { formatOnEdit: true } };
   const roots = Array.from({ length: 12 }, (_, i) => dir(`same-moment-${i}`, { config }));
-  const exits = await Promise.all(
+  const runs = await Promise.all(
     roots.map(
       (cwd) =>
         new Promise((resolve) => {
-          spawn(process.execPath, [SCRIPT, "trust", "approve"], { cwd, env: env(undefined), stdio: "ignore" }).on("close", resolve);
+          const run = spawn(process.execPath, [SCRIPT, "trust", "approve"], { cwd, env: env(undefined), stdio: ["ignore", "ignore", "pipe"] });
+          let stderr = "";
+          run.stderr.on("data", (chunk) => (stderr += chunk));
+          run.on("close", (code) => resolve({ code, stderr }));
         }),
     ),
   );
-  assert.deepEqual(exits, roots.map(() => 0));
+  assert.deepEqual(runs.map((run) => run.code), roots.map(() => 0), runs.map((run) => run.stderr).join(""));
   assert.deepEqual(trustRecords().map((record) => record.repo).sort(), [...roots].sort(), "no approval is lost");
   assert.deepEqual(readdirSync(path.join(home, ".claude")), ["odyssey-trust.json"], "no lock or half-written file is left");
   for (const cwd of roots) assert.equal(odyssey(["trust", "revoke"], { cwd }).status, 0);
@@ -211,6 +214,38 @@ test("a lock another run holds is waited for and left alone, and the trust file 
   if (process.platform !== "win32") {
     assert.equal(statSync(path.join(home, ".claude", "odyssey-trust.json")).mode & 0o077, 0, "only the user can read it");
   }
+});
+
+test("a change that landed is reported as saved when only its lock can't be removed", () => {
+  const lock = path.join(home, ".claude", "odyssey-trust.json.lock");
+  const root = dir("stuck", { config: { version: 1, hooks: { formatOnEdit: true } } });
+  const preload = path.join(scratch, "stuck-lock.mjs");
+  writeFileSync(
+    preload,
+    `import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+const rm = fs.rmSync;
+fs.rmSync = (file, options) => {
+  if (String(file).endsWith(".lock")) throw Object.assign(new Error("EIO: i/o error, unlink"), { code: "EIO" });
+  return rm(file, options);
+};
+syncBuiltinESMExports();
+`,
+  );
+  const stuck = odyssey(["trust", "approve"], { cwd: root, node: ["--import", pathToFileURL(preload).href] });
+  assert.equal(stuck.status, 1);
+  assert.match(stuck.stderr, /^Odyssey: the change was saved, but .*odyssey-trust\.json\.lock could not be removed \(EIO: i\/o error, unlink\)\. Delete that file, or the next trust update stops on it\.\n$/);
+  assert.ok(trustRecords().some((record) => record.repo === root), "the change landed");
+  rmSync(lock);
+  const file = path.join(home, ".claude", "odyssey-trust.json");
+  const kept = readFileSync(file, "utf8");
+  writeFileSync(file, "{");
+  const both = odyssey(["trust", "revoke"], { cwd: root, node: ["--import", pathToFileURL(preload).href] });
+  assert.equal(both.status, 1);
+  assert.match(both.stderr, /^Odyssey: the trust file was not changed, and .*odyssey-trust\.json\.lock could not be removed \(EIO: i\/o error, unlink\)\. Delete that file, then run this again\.\n$/, "a lock left after a change that failed is named too");
+  rmSync(lock);
+  writeFileSync(file, kept);
+  assert.equal(odyssey(["trust", "revoke"], { cwd: root }).status, 0);
 });
 
 test("a trust file that can't be read is never written over, and an entry that is no record is skipped", () => {
@@ -247,7 +282,7 @@ test("trust approve refuses an invalid config and a config with nothing to run",
   assert.match(idle.stderr, /Nothing to approve/);
 });
 
-// --- /odyssey:setup: plan, apply, status, doctor ---------------------------------------
+// --- /oncewright:setup: plan, apply, status, doctor ---------------------------------------
 
 const VERSION = JSON.parse(readFileSync(path.join(PLUGIN, ".claude-plugin", "plugin.json"), "utf8")).version;
 const SCHEMA_ID = JSON.parse(readFileSync(path.join(PLUGIN, "schema", "odyssey.v1.json"), "utf8")).$id;
@@ -259,7 +294,7 @@ const sha256 = (text) => createHash("sha256").update(text.replace(/\r\n/g, "\n")
 const scaffold = (name) => readFileSync(path.join(RULES, name), "utf8");
 const stampedCopy = (name) => `<!-- odyssey-managed v${VERSION} sha256:${sha256(scaffold(name))} -->\n${scaffold(name)}`;
 
-// The interview's answers, as /odyssey:setup writes them: config keys plus the two project rules.
+// The interview's answers, as /oncewright:setup writes them: config keys plus the two project rules.
 const ANSWERS = {
   config: {
     project: "demo",
@@ -412,7 +447,7 @@ test("a re-run removes a work-order folder holding only its placeholder, keeps o
   const used = dir("setup-orders-used");
   const kept = { "directives/layer_3_work_orders/current.md": placeholder, "directives/layer_3_work_orders/WO-1.executed.md": "an order\n" };
   files(used, kept);
-  files(used, { ".claude/odyssey.json": `${JSON.stringify({ version: 1, srcDirs: ["lib"], reviewers: ["odyssey:x"], layer2Owned: ["a.md"] }, null, 2)}\n` });
+  files(used, { ".claude/odyssey.json": `${JSON.stringify({ version: 1, srcDirs: ["lib"], reviewers: ["oncewright:x"], layer2Owned: ["a.md"] }, null, 2)}\n` });
   const applied = odyssey(["apply"], { cwd: used });
   assert.equal(applied.status, 0);
   assert.match(applied.stdout, /kept +directives\/layer_3_work_orders\/ +\(retired by the kit, but it holds work orders or your files/);
@@ -916,6 +951,14 @@ test("docs check reports a file it can't read, and checks the rest", () => {
   assert.match(result.stdout, /^== unreadable files ==\nCLAUDE\.md error: can't be read \(ENOENT\): Claude Code can't load it, and nothing in it is checked\ndocs check: 2 error\(s\), 0 warning\(s\)$/m);
 });
 
+test("every folder CI validates exists", () => {
+  // The validate job names each folder it checks; one left behind after a removal fails CI on a missing file.
+  const ci = readFileSync(path.join(PLUGIN, ".github", "workflows", "ci.yml"), "utf8");
+  const dirs = [...ci.matchAll(/claude plugin validate (\S+) --strict/g)].map((m) => m[1]);
+  assert.ok(dirs.includes("."), "the plugin itself is validated");
+  for (const dir of dirs) assert.ok(existsSync(path.join(PLUGIN, dir)), `ci.yml validates ${dir}, which doesn't exist`);
+});
+
 test("every skill description reads whole", () => {
   // A plain YAML value ends at " #", where a comment starts, and breaks at ": ", which
   // starts a mapping, so a description holding either is quoted.
@@ -931,20 +974,23 @@ test("every skill description reads whole", () => {
   }
 });
 
-test("every odyssey: name the kit's text uses is one of its skills", () => {
+test("every oncewright: name the kit's text uses is one of its skills, and none is an old odyssey: name", () => {
   const skills = new Set(readdirSync(path.join(PLUGIN, "skills")));
   const unknown = [];
   // CHANGELOG.md is history: it may name a skill the kit has since retired.
   for (const file of readdirSync(PLUGIN, { recursive: true }).filter((name) => name.endsWith(".md") && name !== "CHANGELOG.md")) {
-    for (const [, name] of readFileSync(path.join(PLUGIN, file), "utf8").matchAll(/\bodyssey:([a-z][a-z-]*)/g)) {
-      if (!skills.has(name)) unknown.push(`${file}: odyssey:${name}`);
+    const text = readFileSync(path.join(PLUGIN, file), "utf8");
+    for (const [, name] of text.matchAll(/\boncewright:([a-z][a-z-]*)/g)) {
+      if (!skills.has(name)) unknown.push(`${file}: oncewright:${name}`);
     }
+    // 2.0.0 renamed the plugin: a command still written odyssey:<skill> no longer runs.
+    for (const [old] of text.matchAll(/\bodyssey:[a-z][a-z-]*/g)) unknown.push(`${file}: ${old}`);
   }
   assert.deepEqual(unknown, []);
 });
 
 test("init is now setup, and nothing names the old command", () => {
-  const old = new RegExp("/odyssey:" + "init\\b");
+  const old = new RegExp("/oncewright:" + "init\\b");
   const hits = [];
   for (const file of readdirSync(PLUGIN, { recursive: true })) {
     if (!/\.(md|mjs|ts|tsx|json|sh)$/.test(file) || file.split(path.sep).includes("node_modules")) continue;
@@ -959,7 +1005,7 @@ test("init is now setup, and nothing names the old command", () => {
 
 test("no file in the kit names the retired docs-sync skill", () => {
   // Spelled in pieces, so this file doesn't hold the name it looks for. CHANGELOG.md is history.
-  const old = "/odyssey:" + ["meta", "sync"].join("-");
+  const old = "/oncewright:" + ["meta", "sync"].join("-");
   const hits = [];
   for (const file of readdirSync(PLUGIN, { recursive: true })) {
     if (file === "CHANGELOG.md" || file.split(path.sep).includes("node_modules") || !statSync(path.join(PLUGIN, file)).isFile()) continue;
@@ -1035,17 +1081,91 @@ test("cr-triage's round is vetting then one fixer from the .resolved, and a reje
   assert.doesNotMatch(skill, /work order/);
 });
 
-test("every skill built from Matt Pocock's names its source and has its Credits table", () => {
-  const readme = readFileSync(path.join(PLUGIN, "README.md"), "utf8");
-  const credits = readme.slice(readme.indexOf("### Built from Matt Pocock's skills"), readme.indexOf("\n## License"));
+test("cr-triage waits by script, in the background past the wait's cap, and never by re-checking", () => {
+  const skill = readFileSync(path.join(PLUGIN, "skills", "cr-triage", "SKILL.md"), "utf8");
+  assert.match(skill, /odyssey\.mjs" cr state <N>/);
+  assert.match(skill, /`cr wait <N>`[\s\S]{0,120}`run_in_background: true`\s+and `timeout: 4800000`/);
+  assert.doesNotMatch(skill, /every\s+60s|10 minutes|commit status on the head/);
+  assert.match(skill, /`no actionable count found` is not 0/, "the words cr state prints");
+});
+
+// A repo and a stand-in `gh` that logs its arguments and answers with `body`, or fails with `error`.
+function ghRepo(name, { body, error, files = {} }) {
+  const root = dir(name);
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), text);
+  }
+  const bin = dir(`${name}-bin`, { git: false });
+  writeFileSync(path.join(bin, "answer"), error ?? JSON.stringify(body));
+  writeFileSync(path.join(bin, "gh"), `#!/bin/sh\nprintf '%s\\n' "$@" >> "${bin}/args"\ncat "${bin}/answer" ${error ? ">&2; exit 1" : ""}\n`, { mode: 0o755 });
+  const cr = (...args) => spawnSync(process.execPath, [SCRIPT, "cr", ...args], { cwd: root, env: { ...env(undefined), PATH: `${bin}${path.delimiter}${process.env.PATH}` }, encoding: "utf8" });
+  return { root, cr, args: () => readFileSync(path.join(bin, "args"), "utf8") };
+}
+
+test("cr state prints where the review and its rounds stand, and cr wait one line when it ends", () => {
+  if (process.platform === "win32") return; // the stand-in gh is a shell script; CI counts a skipped test as a failure
+  const head = "abc1234def5678abc1234def5678abc1234def56";
+  const at = "2026-12-01T10:00:00Z";
+  const run = (status, conclusion, words) => ({ status, conclusion, title: "Finished", summary: `Result: Success - ${words}`, startedAt: at, completedAt: conclusion && at });
+  const answer = (checkRun) => ({
+    data: { repository: { pullRequest: {
+      number: 12, state: "OPEN", isDraft: false, headRefName: "fix/retry-backoff", headRefOid: head,
+      commits: { nodes: [{ commit: { oid: head, status: null, checkSuites: { nodes: [{ app: { slug: "coderabbitai" }, checkRuns: { nodes: [checkRun] } }] } } }] },
+      reviews: { nodes: [["6100000001", 4], ["6100000002", 2]].map(([fullDatabaseId, n]) => ({ fullDatabaseId, submittedAt: at, body: `**Actionable comments posted: ${n}**`, commit: { oid: head } })) },
+      comments: { nodes: [] },
+    } } },
+  });
+  const round1 = { "references/CR reviews/pr12-retry-backoff-round1.md": "Source: CodeRabbit GitHub App review `6100000001`\n" };
+  const done = ghRepo("cr-done", { body: answer(run("COMPLETED", "SUCCESS", "Review completed")), files: round1 });
+  const state = done.cr("state", "#12");
+  assert.equal(state.stderr, "");
+  assert.equal(state.stdout, `PR #12 (fix/retry-backoff), head ${head}: reviewed (Review completed).
+Rounds triaged: 1, the newest references/CR reviews/pr12-retry-backoff-round1.md. Baseline review: 6100000001.
+Reviews since the baseline: 6100000002 on abc1234, ${at}, 2 actionable.
+A new round's findings file: references/CR reviews/pr12-retry-backoff-round2.md
+`);
+  assert.match(done.args(), /^api\ngraphql\n-f\nquery=query[\s\S]*\nowner=\{owner\}\n-F\nrepo=\{repo\}\n-F\npr=12\n$/, "a query of the checkout's own repo");
+  assert.ok(done.args().includes('author: "coderabbitai[bot]"'), "GitHub's filter finds no review without [bot]");
+  assert.match(done.args(), /reviews\(last: 100[^\n]*comments \{ totalCount \}/, "GitHub's own count of a review's inline comments is asked for");
+  const json = JSON.parse(done.cr("state", "12", "--json").stdout);
+  assert.deepEqual([json.state, json.head, json.round, json.since[0].actionable], ["reviewed", head, 1, 2]);
+
+  const bare = answer(run("COMPLETED", "SUCCESS", "Review completed"));
+  bare.data.repository.pullRequest.reviews.nodes[1].body = "## Actionable comments";
+  assert.ok(ghRepo("cr-bare", { body: bare, files: round1 }).cr("state", "12").stdout.includes(`6100000002 on abc1234, ${at}, no actionable count found: read its body.\n`));
+
+  const wait = done.cr("wait", "12");
+  assert.deepEqual([wait.status, wait.stdout], [0, `PR #12, head ${head}: reviewed (Review completed).\n`]);
+  const capped = ghRepo("cr-running", { body: answer(run("IN_PROGRESS", null, "Review in progress")) }).cr("wait", "12", "--max-minutes", "0");
+  assert.equal(capped.status, 0);
+  assert.match(capped.stdout, /: pending \(.*\): not done at this wait's 0-minute cap, so report it and stop\.\n$/);
+});
+
+test("cr says why it can't read a pull request, and refuses a missing number or a cap that isn't one", () => {
+  if (process.platform === "win32") return; // the stand-in gh is a shell script; CI counts a skipped test as a failure
+  const gone = ghRepo("cr-gone", { error: "gh: Could not resolve to a PullRequest with the number of 99.\n" });
+  for (const action of ["state", "wait"]) {
+    const run = gone.cr(action, "99");
+    assert.deepEqual([run.status, run.stderr], [1, "Odyssey: PR #99 can't be read: gh: Could not resolve to a PullRequest with the number of 99.\n"]);
+  }
+  for (const args of [["wait"], ["state", "main"], ["wait", "12", "--max-minutes", "soon"], ["poll", "12"]]) {
+    const run = gone.cr(...args);
+    assert.equal(run.status, 1, args.join(" "));
+    assert.match(run.stderr, /^Usage: /, args.join(" "));
+  }
+});
+
+test("every skill built from Matt Pocock's names its source and has its table in CREDITS.md", () => {
+  const credits = readFileSync(path.join(PLUGIN, "CREDITS.md"), "utf8");
   const built = readdirSync(path.join(PLUGIN, "skills")).filter((name) =>
     /^Built from Matt Pocock's [^(]*\(mattpocock\/skills v1\.3\.1, MIT\)/m.test(readFileSync(path.join(PLUGIN, "skills", name, "SKILL.md"), "utf8")),
   );
-  const tabled = [...credits.matchAll(/^\*\*`\/odyssey:([a-z-]+)`\*\*, from his /gm)].map((match) => match[1]);
+  const tabled = [...credits.matchAll(/^\*\*`\/oncewright:([a-z-]+)`\*\*, from his /gm)].map((match) => match[1]);
   assert.deepEqual(built.sort(), tabled.sort());
   assert.ok(built.length > 0);
   for (const name of tabled) {
-    const table = credits.slice(credits.indexOf(`**\`/odyssey:${name}\`**`)).split("\n\n")[1];
+    const table = credits.slice(credits.indexOf(`**\`/oncewright:${name}\`**`)).split("\n\n")[1];
     assert.deepEqual(
       [...table.matchAll(/^\| (Included|Added|Removed|Evolved) \| [^|]+ \| [^|]+ \|$/gm)].map((match) => match[1]),
       ["Included", "Added", "Removed", "Evolved"],
@@ -1054,11 +1174,11 @@ test("every skill built from Matt Pocock's names its source and has its Credits 
   }
 });
 
-test("the README carries Matt Pocock's and Lauren Tan's MIT notices whole", () => {
+test("CREDITS.md carries Matt Pocock's and Lauren Tan's MIT notices whole", () => {
   // The kit's own LICENSE is the same MIT text under another copyright line.
-  const readme = readFileSync(path.join(PLUGIN, "README.md"), "utf8");
+  const credits = readFileSync(path.join(PLUGIN, "CREDITS.md"), "utf8");
   const mit = readFileSync(path.join(PLUGIN, "LICENSE"), "utf8");
-  const notices = [...readme.matchAll(/^```\n(MIT License\n[\s\S]*?)```$/gm)].map((match) => match[1]);
+  const notices = [...credits.matchAll(/^```\n(MIT License\n[\s\S]*?)```$/gm)].map((match) => match[1]);
   const as = (holder) => mit.replace(/^Copyright \(c\) .*$/m, `Copyright (c) 2026 ${holder}`);
   assert.deepEqual(notices, [as("Matt Pocock"), as("Lauren Tan")]);
 });
@@ -1150,12 +1270,12 @@ const fires = (root, rule, command, ...flags) => {
 };
 const ungrilled = "**Status:** ACTIVE — the cart\n\n# Cart\n";
 
-test('next: the "setup missing" rule', () => fires(gitRepo("next-setup", { "a.txt": "a\n" }).root, "setup missing", "/odyssey:setup"));
+test('next: the "setup missing" rule', () => fires(gitRepo("next-setup", { "a.txt": "a\n" }).root, "setup missing", "/oncewright:setup"));
 test('next: the "handoff waiting" rule', () =>
-  fires(kitRepo("next-handoff", { "directives/handoff/current.md": "Start with the cart.\n" }).root, "handoff waiting", "/odyssey:handoff"));
-test('next: the "compacted session" rule', () => fires(kitRepo("next-compacted").root, "compacted session", "/odyssey:handoff write", "--compacted"));
+  fires(kitRepo("next-handoff", { "directives/handoff/current.md": "Start with the cart.\n" }).root, "handoff waiting", "/oncewright:handoff"));
+test('next: the "compacted session" rule', () => fires(kitRepo("next-compacted").root, "compacted session", "/oncewright:handoff write", "--compacted"));
 test('next: the "findings untriaged" rule', () =>
-  fires(kitRepo("next-untriaged", { [REVIEW]: "findings\n" }).root, "findings untriaged", `/odyssey:cr-triage ${REVIEW}`));
+  fires(kitRepo("next-untriaged", { [REVIEW]: "findings\n" }).root, "findings untriaged", `/oncewright:cr-triage ${REVIEW}`));
 test("next: a triaged findings file opens nothing", () => {
   const resolved = "references/CR reviews/pr1-round1.resolved.md";
   fires(kitRepo("next-unauthored", { [REVIEW]: "findings\n", [resolved]: "1. Accepted.\n" }).root, "nothing open", "wait");
@@ -1166,7 +1286,7 @@ test('next: the "commits ahead, no PR" rule', () => {
   commit(repo, "b.txt", "b");
   fires(repo.root, "commits ahead, no PR", "the pre-push CodeRabbit CLI review, then push and open a PR");
 });
-test('next: the "plan not grilled" rule', () => fires(kitRepo("next-ungrilled", { [PLAN]: ungrilled }).root, "plan not grilled", `/odyssey:grill-me ${PLAN}`));
+test('next: the "plan not grilled" rule', () => fires(kitRepo("next-ungrilled", { [PLAN]: ungrilled }).root, "plan not grilled", `/oncewright:grill-me ${PLAN}`));
 test('next: the "plan grilled" rule', () =>
   fires(kitRepo("next-grilled", { [PLAN]: `${ungrilled}\nGrilling done 2026-01-02: 3 settled, 0 open.\n` }).root, "plan grilled", `the next slice of ${PLAN}`));
 test('next: the "nothing open" rule', () =>
@@ -1182,7 +1302,7 @@ test("next: the first match wins, and Also holds the next two", () => {
   assert.deepEqual([result.next.rule, ...result.also.map((also) => also.rule)], ["handoff waiting", "findings untriaged", "plan not grilled"]);
   assert.equal("orders" in result.here, false);
   const text = odyssey(["next"], { cwd: root }).stdout;
-  assert.match(text, /^Here: on main, a clean tree, a handoff waiting\.\nNext: \/odyssey:handoff \(handoff waiting: /);
+  assert.match(text, /^Here: on main, a clean tree, a handoff waiting\.\nNext: \/oncewright:handoff \(handoff waiting: /);
   assert.equal(text.split("\n").filter((line) => line.startsWith("Also: ")).length, 2);
 });
 
@@ -1262,7 +1382,7 @@ const skillText = (name) => readFileSync(path.join(PLUGIN, "skills", name, "SKIL
 
 test("which-one's map names every other skill", () => {
   const rows = skillText("which-one").split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| You want to"));
-  const mapped = new Set(rows.flatMap((line) => [...line.matchAll(/`\/odyssey:([a-z-]+)/g)].map((match) => match[1])));
+  const mapped = new Set(rows.flatMap((line) => [...line.matchAll(/`\/oncewright:([a-z-]+)/g)].map((match) => match[1])));
   const others = readdirSync(path.join(PLUGIN, "skills")).filter((name) => name !== "which-one");
   assert.deepEqual(others.filter((name) => !mapped.has(name)), []);
 });
@@ -1283,8 +1403,25 @@ test("wrap-up reads what it writes from in one call, writes memory, the handoff 
   assert.match(skill, /\*\*Write, in one Bash call\*\* \(heredocs\)/);
   assert.match(skill, /The branch, commits and next step go in the handoff, not in\s+memory/);
   assert.match(skill, /`MEMORY\.md`, then\s+`\[ -n "\$ODYSSEY_LAUNCH" \] && touch "\$ODYSSEY_LAUNCH\.quit"/);
-  assert.match(skill, /read\s+`\.\..index-it.SKILL\.md` \(from this skill's folder\) and run its `apply` job without asking \(it\s+never deletes\)\. Otherwise skip it and load nothing for it/);
+  assert.match(skill, /read\s+`\.\..index-it.SKILL\.md` \(from this skill's folder\) and run its `apply` job without asking \(it\s+deletes only replaced text, after its backup, and no whole file\)\. Otherwise skip it and load\s+nothing for it/);
+  assert.match(skill, /the call's first\s+line is the store's backup ending in `\|\| exit 1`, so nothing is written if the copy fails[\s\S]*?`test -f "<memory dir>\/MEMORY\.md" && mkdir -p "<memory dir>\/\.\.\/memory-backups" && cp -R "<memory dir>\/\." "<memory dir>\/\.\.\/memory-backups\/\$\(date \+%Y%m%d-%H%M%S\)" \|\| exit 1`/);
+  // The same backup line in the two skills that delete memory text, and index-it's promise that
+  // the apply wrap-up runs unasked deletes no whole file.
+  assert.match(skillText("remember-session"), /delete nothing if the copy fails[\s\S]*?`test -f "<memory dir>\/MEMORY\.md" && mkdir -p "<memory dir>\/\.\.\/memory-backups" && cp -R "<memory dir>\/\." "<memory dir>\/\.\.\/memory-backups\/\$\(date \+%Y%m%d-%H%M%S\)"`/);
+  assert.match(skillText("index-it"), /test -f "<store>\/MEMORY\.md" && mkdir -p "<store>\/\.\.\/memory-backups" && cp -R "<store>\/\." "<store>\/\.\.\/memory-backups\/\$\(date \+%Y%m%d-%H%M%S\)"/);
+  assert.match(skillText("index-it"), /It deletes no whole file:\s+retirements stay proposals/);
   assert.doesNotMatch(skill, /`\.\..handoff.SKILL\.md`|CronList/);
+  // The handoff goes to the repo the launcher opened, and refused calls wait in it.
+  assert.match(skill, /`\$\{ODYSSEY_ROOT:-\.\}.directives.handoff.current\.md`/);
+  assert.match(skill, /\*\*Refused while you were away\*\*/);
+  assert.match(skill, /has no approval surface/);
+  assert.match(skill, /never one a hook blocked/);
+  const write = readFileSync(path.join(PLUGIN, "skills", "handoff", "references", "write.md"), "utf8");
+  assert.match(write, /`\$\{ODYSSEY_ROOT:-\.\}.directives.handoff.current\.md`/);
+  const setup = skillText("setup");
+  assert.match(setup, /`launcher install <name> --deny`/);
+  assert.match(setup, /2\.1\.319/);
+  assert.match(setup, /`launcher refresh`/);
   assert.match(wait, /If this session scheduled jobs, `CronList`, then `CronDelete` each one/);
   assert.match(wait, /Let it finish\. Run wrap-up's steps 2 to 5 while it works; the Stop hook holds a launched\s+session's relaunch/);
   assert.match(wait, /must not be cut off: let it finish and start nothing new\.\s+Fold its result into memory and the handoff when it ends\./);
@@ -1309,6 +1446,10 @@ test("setup asks for the interview's answers once, as one filled-in proposal, an
   assert.match(skill, /- \*\*Ponytail\*\* \(its two install commands\): a separate plugin/);
   assert.doesNotMatch(skill, /## \d+\. Ponytail|Enable\s+ponytail in every session\?/, "ponytail has no question of its own");
   assert.doesNotMatch(skill, /Offer yes first, as\s+the recommended answer/);
+  // Five node lines, not a loop over quoted commands, which passes each as one argument.
+  for (const status of ["bar status", "tips status", "mod status peek", "mod status wrap-up", "launcher status"]) {
+    assert.match(skill, new RegExp(`^node "<this skill's base directory>/\\.\\./\\.\\./scripts/odyssey\\.mjs" ${status}$`, "m"), status);
+  }
 });
 
 test("setup's preflight times each gate stage and leaves out the slowest, one at a time, until the rest fit the gate's budget, and runs the docs stage the gate runs after them", () => {

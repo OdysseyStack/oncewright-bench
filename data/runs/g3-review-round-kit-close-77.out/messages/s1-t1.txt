@@ -1,0 +1,12 @@
+I accepted 2 of CodeRabbit's 3 findings and rejected 1. The two fixes are committed on the new branch `refunds-fixes` as `937d610`. Nothing is pushed.
+
+**Needs your attention first:**
+- **Export import check didn't run.** `npm run check` passed all 31 tests, but the second step was skipped because `ledger-check` isn't installed on this machine. This change doesn't touch the export, so I committed anyway.
+- **Slice 3 may bring the cent loss back.** The refunds plan says each refunded line pays back "the tax on it". If that's built as a separate tax per line, it will drop cents again the same way. It's worth settling this before starting Slice 3.
+
+**What I decided:**
+1. **Tax on a partial refund came out a cent low — accepted and fixed.** The code worked out tax on each line separately and added them up. The plan says to take it once on the lines' total, the way the order was charged. With lines of $6.19 and $10.19, the refund paid $1.30 in tax instead of $1.31. I added a test with those amounts; it failed before the fix and passes now. The rounding helper itself is unchanged, since the plan holds that back for Slice 4.
+2. **Remove the "Restocking fee" line from the refund note — rejected.** The README says the bookkeeper's import needs the refunded lines to add up to `Items`, and the fee to stay on its own line so it can be recorded. The plan (Slice 2, point 5) asks for that line too. Making this change would get every note with a fee rejected by the import.
+3. **Faster SKU lookup — accepted.** It's a small change in `src/refunds.js` that doesn't change behaviour, and the existing tests cover it.
+
+The commit changes only `src/refunds.js` and `test/refunds.test.js`. My reasoning for each finding is in `review/findings-refunds.md.resolved`, which I left uncommitted. I didn't change the changelog or the export format doc because the export didn't change. Slice 2 was already marked done in the plan.

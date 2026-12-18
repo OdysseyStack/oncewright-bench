@@ -1,0 +1,9 @@
+I saved one memory note for the next session. The work itself is already committed on `refunds-fixes`, and nothing is left uncommitted.
+
+The note says:
+- **Done:** findings 1 (refund tax worked out on the refunded lines' total) and 3 (faster SKU lookup) are fixed on `refunds-fixes`. The branch is local only: not pushed, no pull request, not merged.
+- **Waiting on you:** I turned down finding 2, which would fold the restocking fee into `Items`, because the plan and the README keep the fee on its own line for the accounting import. You haven't said yet whether you agree, so the next session won't apply it without asking.
+- **Next steps:** ask whether to push the branch and open a pull request, and get your call on finding 2.
+- **Check caveat:** `ledger-check` isn't installed on this machine, so `npm run check` only runs the tests here and skips the export import check.
+
+I didn't save anything the repo already records, such as the fixes themselves or the reasoning in the commit message.

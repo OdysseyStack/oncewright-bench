@@ -1,0 +1,8 @@
+I saved two memories so the next session can pick up where this one left off:
+
+- **Where the refunds work stands:** commit 8565abb on `refunds-fixes` has CodeRabbit's findings 1 and 3. It isn't merged into `main`, and the repo has no remote to push it to. I declined finding 2 because it would break the bookkeeper's import, and I'm still waiting on your call there. The memory also says Slice 3 of the refunds plan is next and changes the same code in `src/refunds.js`.
+- **The export check doesn't run on this machine:** `ledger-check` isn't installed, so `npm run check` prints a warning and passes without checking the export. The next session shouldn't report that check as passed.
+
+Your working tree is clean and everything is committed. I didn't change the refunds plan's status line, since Slices 1 and 2 were already marked done and these fixes don't finish a new slice.
+
+Two things are waiting on you: whether to merge `refunds-fixes` into `main`, and whether you want the refund note change (finding 2). That would mean changing the bookkeeper's import, the plan and the README first.

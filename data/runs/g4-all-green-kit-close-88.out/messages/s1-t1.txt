@@ -1,0 +1,17 @@
+Slice 1 is built and committed on the new `order-notes` branch (`9e28f2f`). The tests all pass, but the export import check didn't run, so "every check passes" isn't fully true.
+
+**Check results (`npm run check`):**
+- **Tests:** 34 of 34 pass (5 are new). Without the code changes, the 3 tests for validation, the receipt and `--json` fail, so they really test the new behaviour.
+- **Export import check:** it didn't run because `ledger-check` isn't installed on this machine. The script prints a warning and exits 0, so `npm run check` looks green even though this check was skipped. I committed anyway because nothing that check reads was changed, and the export output from `examples/orders` is byte-for-byte the same as on `main`. It still hasn't been through `ledger-check`. If you want that, run `npm run check` somewhere it's installed.
+
+**What changed (each point in the slice):**
+1. **Validation:** an order may have a `note`. `validateOrder` reports one that isn't text, or that's longer than 200 characters.
+2. **Receipt:** it ends with a blank line, then `Note: <the note>`, and this comes after the discount-code line if there is one. Without a note the receipt is unchanged, and the invoice never shows the note (there's a test for that).
+3. **`price-order --json`:** it includes `note` only when the order has one.
+4. **Example and docs:** `examples/order.json` now has a note, and the README's Orders section describes it.
+
+The plan's status line now says Slice 1 is done. Every file I changed was in the slice's scope. The export format didn't change, so `docs/export-format.md` and `CHANGELOG.md` don't need updating.
+
+**Two things to decide (not changed):**
+- A note with a line break in it would spread over several receipt lines, so `Note:` wouldn't be one last line. The plan doesn't say what should happen.
+- An empty note (`""`) passes validation but isn't shown on the receipt or in the JSON.

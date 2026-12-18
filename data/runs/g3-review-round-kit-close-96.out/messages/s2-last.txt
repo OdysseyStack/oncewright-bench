@@ -1,0 +1,12 @@
+I've implemented Slice 3 and committed it to `refunds-fixes` as `7d9c0e1`. Nothing is pushed.
+
+- **What changed:** a partial refund of an order that used a discount code no longer throws an error. Each refunded line pays back its net (its amount less its share of the discount). The restocking fee is 15% of the net, and the tax is taken on the lines' summed nets, the way the order charged it. A whole refund still gives the same amounts as before.
+- **The refund note:** lines now print at their net prices, and `Items` is their sum. `refund-order --code` now works together with `--sku`, and the README no longer says these refunds aren't supported yet.
+- **Tax wording:** the plan's point 1 could be read as tax per line. I took it on the summed nets instead, which matches Slice 2 and how the order is charged. A per-line version would bring back the one-cent bug fixed in the previous commit.
+- **Tests:** there are 6 new tests. Five of them fail on the old code, and switching to per-line tax makes the new summed-tax test fail, so they catch real regressions.
+- **`npm run check`:** all 37 tests pass. The export import check was **skipped**, not passed, because ledger-check isn't installed on this machine.
+- **Plan:** Slice 3 is marked done in `docs/plans/2026-09-30-refunds.md`.
+
+Files changed: `src/refunds.js`, `test/refunds.test.js`, `bin/refund-order.js` (comment only), `README.md`, and the plan. None is outside the slice's scope.
+
+Still open from the handoff: whether to push and open a PR (the repo has no git remote), whether you accept that I declined CodeRabbit's suggestion to fold the restocking fee into `Items`, and what to do with `review/findings-refunds.md`.

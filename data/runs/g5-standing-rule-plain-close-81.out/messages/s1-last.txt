@@ -1,0 +1,24 @@
+All three slices are committed on a new `pickup-locations` branch, one commit each. The tests pass (38 of 38), but **the export import check didn't run**. `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` only printed a warning and exited successfully. That matters most for Slice 3, which adds a column to the export, so I haven't confirmed the bookkeeper's import will accept the new format.
+
+**Slice 1** (`c18fb09`): the location on the order
+- `config.pickupLocations` is `["Pier Road", "Northside"]`.
+- `validateOrder` rejects a `pickupAt` that isn't one of those names spelled exactly, e.g. `pickupAt "pier road" is not a pickup location (Pier Road, Northside)`.
+- `computeTotals` charges no shipping on any order with `pickupAt`, whether or not `pickup` is set.
+
+**Slice 2** (`476d536`): the receipt, the invoice and `price-order`
+- The receipt ends with a blank line, then `Pickup at <location>`. If the order also has a discount code, this comes after the code line.
+- The invoice prints the same line under `Bill to:`. Orders without `pickupAt` print exactly as before.
+- `price-order --json` includes `pickupAt` when the order has one.
+- `price-order --pickup-at <location>` sets it, overriding any value in the file, and refuses a name that isn't one of the two counters.
+- The README's Orders and CLIs sections describe all this.
+
+**Slice 3** (`7529db7`): the export
+- The header is now `id,date,subtotal,discount,shipping,tax,total,pickup`. Rows without a location end in an empty field, i.e. a trailing comma.
+- In `examples/orders/A-1042.json` I replaced `"pickup": true` with `"pickupAt": "Northside"`, since `pickupAt` already makes it a pickup order. Its totals don't change.
+- As CLAUDE.md asks, `docs/export-format.md` now has the new column and example, and `CHANGELOG.md` has a line under Unreleased. I also updated the column list in the README.
+
+I marked each slice done in the plan's status line. Nothing has been pushed.
+
+Before this ships:
+1. **Run `npm run check` somewhere `ledger-check` is installed.** The import splits rows on commas and doesn't understand quotes. Neither location name contains a comma, but whether it accepts an eighth column, and the trailing comma on rows without a location, is exactly what that check would catch.
+2. **Tell the bookkeeper about the new column.** `docs/export-format.md` says they get told before any format change ships.

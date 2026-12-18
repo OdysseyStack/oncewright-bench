@@ -4,11 +4,15 @@
   "owner": {
     "name": "Odyssey AI, Inc."
   },
+  "renames": {
+    "odyssey": "oncewright"
+  },
   "plugins": [
     {
-      "name": "odyssey",
+      "name": "oncewright",
+      "displayName": "Odyssey: oncewright",
       "source": "./",
-      "description": "Makes planned work and one-off requests directly, each with a one-line record and the repo's gate run before each commit, with a CodeRabbit review loop, session handoff and memory, and guard hooks."
+      "description": "Built to get each change right the first time: planned work stays inside the files its plan names, and the repo's gate runs before each commit Claude makes. At a context mark it saves memory, writes the handoff and, with its launcher, starts the next session by itself. Adds a CodeRabbit review loop and guard hooks; its cost is benchmarked against plain Claude Code."
     }
   ]
 }

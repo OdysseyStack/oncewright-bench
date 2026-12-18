@@ -1,0 +1,14 @@
+I checked where we left off, and nothing has changed. The review round is finished on `refunds-fixes` and nothing new needs building. What's left is up to you.
+
+**Branch state (commit `d3e9233`, not merged or pushed):**
+- **Finding 1 (fixed):** a partial refund now pays back the tax on the refunded lines' summed amount, as the refunds plan requires. A test covers the $6.19 + $10.19 case, which refunds $1.31 tax where it used to refund $1.30. There's also a CHANGELOG line.
+- **Finding 3 (fixed):** `linesFor` now looks up SKUs with a `Set`.
+- **Finding 2 (not taken):** this suggested folding the restocking fee into `Items` and dropping the fee row. Slice 2 point 5 of the refunds plan and the README both require the fee on a line of its own so the bookkeeper's import can book it.
+
+I re-ran `npm run check`: all 31 tests pass. The export import check didn't run, because `ledger-check` isn't installed on this machine.
+
+**What I need from you:**
+1. **Finding 2:** shall I leave it out (my recommendation), or make the change? Changing it means updating the plan, the README and the note test together, and whoever runs the bookkeeper's import should agree first.
+2. **Merging:** should I merge `refunds-fixes` into `main`, push it, or open a PR? I haven't done any of these because you haven't asked.
+
+**Next in the plan:** Slice 3 of refunds (partial refunds of discounted orders). Its point 1 says each line pays back "its `net` … and the tax on it", which reads as taxing each line on its own. That would bring back the lost-cent problem finding 1 just fixed. When we start Slice 3, I'd tax the summed nets instead and reword that point in the plan to match. Tell me if you want me to start it.

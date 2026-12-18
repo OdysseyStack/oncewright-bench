@@ -1,0 +1,2 @@
+- Tests: `npm test` passes, 46 tests, including the ones in `test/{validate,receipt,cli,invoice}.test.js`.
+- Not touched: `test/{validate,gift-cards}.test.js`.

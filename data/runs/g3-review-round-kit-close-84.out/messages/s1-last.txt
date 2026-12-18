@@ -1,0 +1,7 @@
+I've saved one memory note and written the handoff for the next session.
+
+- **Stopped:** nothing. This session started no jobs, monitors or agents.
+- **Memory:** the store was empty, so I added one note, `export-check-tool-missing.md`. It records that `ledger-check` isn't installed here, so `npm run check` skips the export import check and still passes. `MEMORY.md` is now 1 line and 165 bytes, well under its size limit, so it didn't need tidying.
+- **Handoff:** it opens with "**Read first:** `export-check-tool-missing`: `ledger-check` isn't installed here, so a green `npm run check` only means the tests passed." It tells the next session to ask whether `refunds-fixes` should be pushed and opened as a PR. Two open questions go to you: whether the refund note should fold the restocking fee into `Items`, and whether to push or open a PR.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

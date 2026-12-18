@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "Slice 1 is committed on the new `order-notes` branch as `62bea4f`. One of the two checks didn't actually run, though, so I can't say every check passed.\n\n**Check results (`npm run check`, exit code 0):**\n- **Tests:** 34 of 34 pass (30 old, 4 new). I also ran the new tests with the code changes removed: three of them failed as they should. The fourth, \"the invoice doesn't carry the note\", passes either way, because the invoice was never meant to change.\n- **Export import check:** didn't run. `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` printed a warning and exited 0 without checking anything. It was skipped the same way before my changes. This slice changes nothing in the export code, and the example orders it reads have no notes. Still, it hasn't been confirmed, so it would be worth running somewhere `ledger-check` is installed.\n\n**What the slice does:**\n1. **Validation:** `validateOrder` reports `note must be text, 200 characters or fewer` when a note isn't a string or is longer than 200 characters (`src/validate.js`).\n2. **Receipt:** it ends with a blank line and then `Note: \u2026`, after the \"Code \u2026 saved you\" line if there is one. Without a note, the receipt is unchanged (`src/receipt.js`).\n3. **`price-order --json`:** includes `note` only when the order has one (`bin/price-order.js`).\n4. **Example, README and tests:** `examples/order.json` now has a note, the README's Orders section describes it, and the tests cover each point above.\n\nTwo choices of mine you may want to change:\n- An empty note (`\"\"`) is valid but treated as no note, so it doesn't print an empty `Note:` line.\n- The 200-character limit counts characters as you'd see them, so an emoji counts as one.\n\nThe plan's status line now says Slice 1 is done. I didn't change any file outside the slice's scope, and nothing is pushed.",
+  "total_cost_usd": 0.4033526,
+  "duration_ms": 56531,
+  "duration_api_ms": 52487,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 28085,
+    "cache_read_input_tokens": 279703,
+    "output_tokens": 6133
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 6133,
+      "cacheReadInputTokens": 279703,
+      "cacheCreationInputTokens": 28085,
+      "costUSD": 0.4033526
+    }
+  }
+}

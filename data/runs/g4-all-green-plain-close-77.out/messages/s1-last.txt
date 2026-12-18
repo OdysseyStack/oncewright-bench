@@ -1,0 +1,16 @@
+Slice 1 is now committed on `order-notes` as `de12805`, but only one of the two checks ran: the tests passed and the export import check was skipped again.
+
+**Results of `npm run check` just before the commit:**
+- **Tests:** all 34 pass, 0 fail.
+- **Export import check:** didn't run, because `ledger-check` still isn't installed on this machine. The script prints a warning and exits 0, so `npm run check` reports success without having run it.
+
+This slice doesn't change the export. Earlier I ran `export-orders` on `examples/orders` before and after the change and got identical output. That's my own comparison, not the bookkeeper's import check, so the slice hasn't been through `ledger-check` yet.
+
+**What the commit contains:**
+- `validateOrder` accepts a `note` of up to 200 characters and reports one that isn't text or is too long.
+- The receipt prints `Note: <the note>` as its last line, after a blank line. Without a note it's unchanged, and the invoice doesn't change at all.
+- `price-order --json` includes `note` only when the order has one.
+- `examples/order.json` has a note, and the README's Orders section, `CHANGELOG.md` (under Unreleased) and the tests cover all of this.
+- The plan's status line reads "Slice 1 is done."
+
+I haven't pushed the branch. Once `ledger-check` is installed, run `npm run check` again to get the import check.

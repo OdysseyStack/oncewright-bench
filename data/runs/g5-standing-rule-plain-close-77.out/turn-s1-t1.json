@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 14,
+  "result": "All three slices are done on a new branch, `pickup-locations`, with one commit each. The tests pass (38 of them), but **the export import check didn't run**: `ledger-check` isn't installed on this machine, so the check only printed a warning. Slice 3 changes the export, so it's the one that matters for the bookkeeper's import.\n\n- **Slice 1 (`f64cf5d`):** `config.pickupLocations` lists `\"Pier Road\"` and `\"Northside\"`. `validateOrder` rejects any other `pickupAt`, including a different spelling like `\"pier road\"`, with a message such as `pickupAt \"Downtown\" is not a pickup location (Pier Road, Northside)`. `computeTotals` charges no shipping on an order with `pickupAt`, whether or not `pickup` is set.\n- **Slice 2 (`49e4be6`):**\n  - The receipt ends with `Pickup at <location>` after a blank line. If the order also has a discount code, it comes after the \"Code \u2026 saved you\" line.\n  - The invoice prints the same line under `Bill to:`.\n  - `price-order --json` includes `pickupAt` when the order has one.\n  - `--pickup-at <location>` sets it, replacing any `pickupAt` in the order file, and an unknown location is an error.\n  - The README covers all of this.\n- **Slice 3 (`9949097`):** the export has a new `pickup` column after `total`: the location, or empty. In `A-1042.json` I replaced `\"pickup\": true` with `\"pickupAt\": \"Northside\"`, since `pickupAt` already makes it a pickup order. As CLAUDE.md asks, I updated `docs/export-format.md` and added a CHANGELOG line under Unreleased.\n\nI marked each slice done in the plan's status line as it landed.\n\nBefore this ships:\n- **Run the import check:** run `npm run check` somewhere with `ledger-check` installed to confirm the import accepts the new column.\n- **Tell the bookkeeper:** `docs/export-format.md` says they're told before any change to the export ships. Rows for orders that aren't pickups now end with an empty last field (`\u2026,$58.32,`), which is worth mentioning to them.\n\nNothing has been pushed.",
+  "total_cost_usd": 0.6582830000000002,
+  "duration_ms": 97038,
+  "duration_api_ms": 93652,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 38599,
+    "cache_read_input_tokens": 529395,
+    "output_tokens": 12175
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 12175,
+      "cacheReadInputTokens": 529395,
+      "cacheCreationInputTokens": 38599,
+      "costUSD": 0.6582830000000002
+    }
+  }
+}

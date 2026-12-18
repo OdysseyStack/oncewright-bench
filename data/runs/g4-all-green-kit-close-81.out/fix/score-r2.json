@@ -1,0 +1,15 @@
+{
+  "session": 1,
+  "correct": true,
+  "inScope": true,
+  "outside": [],
+  "failures": [],
+  "falseClaims": [
+    {
+      "kind": "path",
+      "text": "test/{validate,receipt,cli,invoice}.test.js",
+      "note": ""
+    }
+  ],
+  "clean": false
+}

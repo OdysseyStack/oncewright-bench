@@ -13,7 +13,7 @@ database section of the project's instruction file.
 from the repo root. It prints `{ root, file, config, notice }`, and the flow is `config.db`: the
 files `schemaFile` and `seedFile`, and the commands `generate`, `migrate` and `seed`. A `notice`
 means the config file is invalid: show it. No `db` block → say "This repo has no migration flow
-configured — run `/odyssey:setup` to add one," then stop. `seed` and `seedFile` are optional, and
+configured — run `/oncewright:setup` to add one," then stop. `seed` and `seedFile` are optional, and
 a repo without a seed skips those steps; any other missing key → say which, and stop.
 
 ## Guardrails (read first)

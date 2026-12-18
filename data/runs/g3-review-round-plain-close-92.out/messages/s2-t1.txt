@@ -1,0 +1,13 @@
+We left off waiting on two decisions from you, so I haven't changed anything yet. I checked the branch first:
+
+- **`refunds-fixes`** has one commit (`6aec609`) on top of `main`. It hasn't been pushed, merged or opened as a PR. It applies two of CodeRabbit's three findings:
+  - **Finding 1:** tax on a partial refund is now worked out once on the refunded lines' total, not line by line. This fixes refunds coming out a cent short, for example on lines of $6.19 and $10.19, and there's a test for it.
+  - **Finding 3:** the lookup of the SKUs being refunded is now a quick set lookup instead of a list scan.
+- **`npm run check`** passes all 31 tests. The second part, the export import check, still didn't run: `ledger-check` isn't installed on this machine. This branch doesn't change the export format, so that check doesn't matter here.
+
+**What I need from you:**
+
+1. **What should happen to `refunds-fixes`?** I can push it and open a PR, merge it into `main` locally, or leave it as it is. I won't push or merge without your go-ahead.
+2. **Do you want finding 2 anyway?** It would show Items on the refund note with the restocking fee already taken off, and drop the separate fee row. I didn't apply it because the bookkeeper's import needs the refunded lines to add up to Items, with the fee as its own line (README, refunds plan Slice 2 point 5). If you want it, that import rule has to change first, so it would need a word with whoever runs the books.
+
+After that, the next piece of work is **refunds Slice 3**: partial refunds of orders that used a discount code. It builds on this branch's tax change, so it makes sense to settle question 1 first. Or I can start it on this branch now if you'd like.

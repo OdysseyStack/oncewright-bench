@@ -40,6 +40,7 @@ const HOOKS = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HOOKS, "..", "scripts", "odyssey.mjs");
 // Spelled as the file system spells it, which is how the hooks name a repo's root.
 const scratch = realpathSync.native(mkdtempSync(path.join(tmpdir(), "odyssey-hooks-")));
+delete process.env.CLAUDE_CONFIG_DIR; // the copies setup makes follow it; every hook here gets HOME at scratch
 const home = path.join(scratch, "home");
 mkdirSync(home);
 
@@ -108,35 +109,69 @@ const STUB_GATE =
   'require("node:fs").appendFileSync("gate-runs.txt", "ran\\n");\n' +
   'console.error("TYPE ERROR in src/a.ts");\nprocess.exit(1);\n';
 
-test("hooks.json wires every hook in exec form, with the spec's matchers and timeouts", () => {
+test("hooks.json wires every Node hook in exec form and the Node check in shell form, with the spec's matchers and timeouts, and the secrets guard blocks when it can't start", () => {
   const wiring = JSON.parse(readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks;
   const seen = [];
   for (const [event, groups] of Object.entries(wiring)) {
     for (const group of groups) {
       for (const h of group.hooks) {
-        assert.equal(h.command, "node");
-        const script = h.args[0].replace("${CLAUDE_PLUGIN_ROOT}/hooks/", "");
-        seen.push(`${event} ${group.matcher ?? "(all)"} ${script} ${h.timeout}`);
+        if (h.args) assert.equal(h.command, "node");
+        else assert.equal(h.command, 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/node-check.sh"', "the one hook that must run without Node");
+        const script = (h.args?.[0] ?? "${CLAUDE_PLUGIN_ROOT}/hooks/node-check.sh").replace("${CLAUDE_PLUGIN_ROOT}/hooks/", "");
+        seen.push(`${event} ${group.matcher ?? "(all)"} ${script} ${h.timeout}${h.onFailure ? ` onFailure:${h.onFailure}` : ""}`);
       }
     }
   }
   assert.deepEqual(seen, [
+    "SessionStart (all) node-check.sh 10",
     "SessionStart (all) session-start.mjs 10",
     "InstructionsLoaded (all) load-log.mjs 10",
-    "PreToolUse Edit|Write|MultiEdit|NotebookEdit protect-env.mjs 10",
+    "PreToolUse Edit|Write|MultiEdit|NotebookEdit protect-env.mjs 10 onFailure:block",
     "PreToolUse Edit|Write|MultiEdit|NotebookEdit protect-managed.mjs 10",
     "PreToolUse Edit|Write|MultiEdit|NotebookEdit protect-manifest.mjs 10",
     "PreToolUse Edit|Write|MultiEdit|NotebookEdit protect-append-only.mjs 10",
-    "PreToolUse Bash|PowerShell protect-env.mjs 10",
+    "PreToolUse Bash|PowerShell protect-env.mjs 10 onFailure:block",
     "PreToolUse Bash|PowerShell bash-guard.mjs 600",
-    "PreToolUse mcp__.*__(write_file|edit_file|move_file|edit_block) protect-env.mjs 10",
+    "PreToolUse mcp__.*__(write_file|edit_file|move_file|edit_block) protect-env.mjs 10 onFailure:block",
     "PostToolUse Edit|Write|MultiEdit post-edit.mjs 30",
+    "PostToolUse (all) agent-mark.mjs 10",
+    "PreCompact (all) pre-compact.mjs 10",
     "Stop (all) typecheck-gate.mjs 600",
     "Stop (all) wrap-up-stop.mjs 10",
   ]);
-  const wired = new Set(seen.map((line) => line.split(" ").at(-2)));
-  const scripts = readdirSync(HOOKS).filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs"));
+  const wired = new Set(seen.map((line) => line.split(" ")[2]));
+  const scripts = readdirSync(HOOKS).filter((f) => f.endsWith(".sh") || (f.endsWith(".mjs") && !f.endsWith(".test.mjs")));
   assert.deepEqual(scripts.sort(), [...wired].sort(), "every hook script is wired, and only those");
+});
+
+test("the Node check says nothing with Node 22 or later, and tells the user what an older Node or none means and how to turn the kit off", () => {
+  if (process.platform === "win32") return; // a POSIX shell and a stand-in node script; CI counts a skipped test as a failure
+  // null: no node command; otherwise the stand-in prints each line (echo, a builtin: PATH holds only this folder).
+  const bin = (output) => {
+    const dir = mkdtempSync(path.join(scratch, "node-"));
+    const echo = (line) => `echo '${line}'`;
+    if (output !== null) writeFileSync(path.join(dir, "node"), `#!/bin/sh\n${output.split("\n").map(echo).join("\n")}\n`, { mode: 0o755 });
+    return dir;
+  };
+  const run = (PATH) => spawnSync("/bin/sh", [path.join(HOOKS, "node-check.sh")], { env: { PATH }, encoding: "utf8" });
+  for (const PATH of [process.env.PATH, bin("v22.0.0"), bin("v24.11.1"), bin("Warning: x\nv22.1.0"), bin("v22.1.0\r\n"), bin("v24.0.0-nightly20250101abc"), bin("v22.3.0-rc.1")]) {
+    const ok = run(PATH);
+    assert.equal(ok.status, 0);
+    assert.equal(ok.stdout, "", "no output, so nothing reaches the context");
+  }
+  const old = run(bin("v20.11.1"));
+  assert.equal(old.status, 0);
+  assert.equal(noticeOf(old), "Odyssey: the kit's hooks need Node.js 22 or later, and found Node.js v20.11.1, so some may not work. Install Node.js 22 or later, then start a new session, or turn the kit off with claude plugin disable oncewright.");
+  const none = run(bin(null));
+  assert.equal(none.status, 0);
+  assert.equal(noticeOf(none), "Odyssey: the kit's hooks need Node.js 22 or later, and found no node command, so from Claude Code 2.1.295 the secrets guard blocks every edit and shell command (an older release lets them through unguarded). Install Node.js 22 or later, then start a new session, or turn the kit off with claude plugin disable oncewright.");
+  assert.match(noticeOf(run(bin("v9.11.2"))), /found Node\.js v9\.11\.2, /, "compared as a number, not as text");
+  assert.match(noticeOf(run(bin("v20.11.1\r"))), /found Node\.js v20\.11\.1, /, "a Windows line ending still gives valid JSON");
+  assert.match(noticeOf(run(bin("Warning: x\nv20.11.1"))), /found Node\.js v20\.11\.1, /, "the version line, not a warning a shim prints first");
+  assert.match(noticeOf(run(bin("v20.11.1\nv8 flags: x"))), /found Node\.js v20\.11\.1, /, "nor a later line that only starts like one");
+  assert.match(noticeOf(run(bin("v20.11.1\nv8-options"))), /found Node\.js v20\.11\.1, /, "with a dash in it too");
+  assert.equal(run(bin("v22.1.0\nv8 flags: x")).stdout, "", "so Node 22 stays silent");
+  for (const output of ["Warning: x", "", "v", "\"quoted\" v22"]) assert.match(noticeOf(run(bin(output))), /and found no node command, /, JSON.stringify(output));
 });
 
 test("protect-manifest is off with no config, and blocks manifests when switched on", () => {
@@ -579,7 +614,7 @@ test("a start folder that is gone switches the opt-in hooks off, and says so", (
   assert.match(noticeOf(result), /can't be read \(ENOENT\), so its opt-in hooks are off/);
 });
 
-// The placeholder /odyssey:setup writes into the handoff.
+// The placeholder /oncewright:setup writes into the handoff.
 const PLACEHOLDER = (slot) => readFileSync(path.join(HOOKS, "..", "scaffold", "directives", slot, "current.md"), "utf8");
 const start = (source) => ({ hook_event_name: "SessionStart", source });
 
@@ -588,7 +623,7 @@ const said = (result) => (result.stdout ? JSON.parse(result.stdout) : null);
 const context = (result) => said(result)?.hookSpecificOutput?.additionalContext;
 const CLAUDE_LINES = {
   compact: "Odyssey: this session was compacted: a summary replaced its earlier turns.",
-  handoff: "Odyssey: a handoff message is waiting in directives/handoff/current.md; /odyssey:handoff reads it.",
+  handoff: "Odyssey: a handoff message is waiting in directives/handoff/current.md; /oncewright:handoff reads it.",
 };
 
 test("the session-start hook tells Claude of a compaction, and a waiting handoff, shows the user the handoff, and says nothing the file says", () => {
@@ -605,13 +640,59 @@ test("the session-start hook tells Claude of a compaction, and a waiting handoff
     const result = hook("session-start.mjs", dir, start(source));
     assert.equal(result.status, 0);
     assert.equal(context(result), CLAUDE_LINES.handoff, source);
-    assert.equal(said(result).systemMessage, "Odyssey: a handoff message is waiting; run /odyssey:handoff to read it.", source);
+    assert.equal(said(result).systemMessage, "Odyssey: a handoff message is waiting; run /oncewright:handoff to read it.", source);
     assert.doesNotMatch(result.stdout, /MESSAGE-TEXT/, source);
   }
   const handoffOnly = repo(null, { "directives/handoff/current.md": "MESSAGE-TEXT\n" });
-  assert.equal(said(hook("session-start.mjs", handoffOnly, start("startup"))).systemMessage, "Odyssey: a handoff message is waiting; run /odyssey:handoff to read it.");
+  assert.equal(said(hook("session-start.mjs", handoffOnly, start("startup"))).systemMessage, "Odyssey: a handoff message is waiting; run /oncewright:handoff to read it.");
   const oldOrder = repo(null, { "directives/layer_3_work_orders/current.md": "ORDER-TEXT\n" });
   assert.equal(hook("session-start.mjs", oldOrder, start("resume")).stdout, "", "a work order an older kit left is not reported");
+});
+
+test("the session-start hook tells Claude and the user when a timer waits in timers.md, with or without a handoff, and counts the entries", () => {
+  const entry = (id) => `## ${id} · \`30 9 8 12 *\`\nTIMER-TEXT: run the sweep.\n\n`;
+  const one = repo(null, { "directives/handoff/timers.md": entry("sweep") });
+  const alone = hook("session-start.mjs", one, start("startup"));
+  assert.equal(context(alone), "Odyssey: 1 timer waits in directives/handoff/timers.md; /oncewright:handoff arms it.");
+  assert.equal(said(alone).systemMessage, "Odyssey: 1 timer waits in directives/handoff/timers.md; /oncewright:handoff arms it.");
+  assert.doesNotMatch(alone.stdout, /TIMER-TEXT/, "nothing the file says");
+  const both = repo(null, { "directives/handoff/timers.md": entry("a") + entry("b"), "directives/handoff/current.md": "MESSAGE\n" });
+  assert.equal(context(hook("session-start.mjs", both, start("resume"))), [CLAUDE_LINES.handoff, "Odyssey: 2 timers wait in directives/handoff/timers.md; /oncewright:handoff arms them."].join("\n"));
+  assert.equal(
+    said(hook("session-start.mjs", both, start("startup"))).systemMessage,
+    "Odyssey: a handoff message is waiting; run /oncewright:handoff to read it. 2 timers wait in directives/handoff/timers.md; /oncewright:handoff arms them.",
+  );
+  assert.equal(said(hook("session-start.mjs", one, start("compact"))).systemMessage, undefined, "no line for the user after a compaction");
+  const none = repo(null, { "directives/handoff/timers.md": "# Timers\n\nNothing set. ## is not an entry mid-line\n" });
+  assert.equal(hook("session-start.mjs", none, start("startup")).stdout, "", "a file with no entry");
+});
+
+test("the session-start hook tells the user when a copy setup made differs from this kit version's, as after a plugin update, and names /oncewright:setup", () => {
+  const at = path.join(scratch, "copies-home");
+  const claude = path.join(at, ".claude");
+  mkdirSync(path.join(claude, "odyssey-peek"), { recursive: true });
+  const bar = path.join(claude, "odyssey-statusline.mjs");
+  const launcher = path.join(claude, "odyssey-launch.mjs");
+  const peek = path.join(claude, "odyssey-peek");
+  writeFileSync(path.join(claude, "settings.json"), JSON.stringify({ statusLine: { type: "command", command: `node "${bar}"` }, env: { CLAUDE_CODE_PLUGIN_DIRS: peek } }));
+  writeFileSync(bar, "// the bar 1.0.0 copied\n");
+  writeFileSync(launcher, "// the launcher 1.0.0 copied\n");
+  mkdirSync(path.join(at, ".local", "bin"), { recursive: true });
+  writeFileSync(path.join(at, ".local", "bin", "zq"), `#!/bin/sh\n# odyssey-launcher: ${at}\n`); // the copy counts only when a launcher is installed
+  const dir = repo(null);
+  const run = (source) => hook("session-start.mjs", dir, start(source), { HOME: at, USERPROFILE: at });
+  assert.equal(
+    said(run("startup")).systemMessage,
+    `Odyssey: ${bar}, ${peek} and ${launcher} differ from this kit version's, so the old copies still run; /oncewright:setup refreshes them.`,
+  );
+  assert.equal(context(run("startup")), undefined, "nothing for Claude");
+  assert.equal(said(run("compact")).systemMessage, undefined, "not repeated after a compaction");
+  writeFileSync(bar, readFileSync(path.join(HOOKS, "..", "scripts", "statusline.mjs")));
+  writeFileSync(launcher, readFileSync(path.join(HOOKS, "..", "scripts", "launch.mjs")));
+  writeFileSync(path.join(claude, "settings.json"), JSON.stringify({ statusLine: { type: "command", command: `node "${bar}"` } }));
+  assert.equal(run("startup").stdout, "", "copies that match, and a mod the settings don't load: nothing");
+  writeFileSync(launcher, "// edited\n");
+  assert.equal(said(run("resume")).systemMessage, `Odyssey: ${launcher} differs from this kit version's, so the old copy still runs; /oncewright:setup refreshes it.`);
 });
 
 test("the session-start hook says nothing when there is nothing to say", () => {
@@ -720,6 +801,45 @@ test("the commit gate lets a commit through with no gate, when switched off, and
   assert.equal(bash(dir, "git commit -m wip").status, 2, "trusted, it runs");
 });
 
+test("a push to a branch under triage names the wait for its review, to the session and not an agent", () => {
+  const triaged = { "references/CR reviews/pr12-retry-backoff-round1.md.resolved": "" };
+  const on = (branch, files = triaged, config = null) => {
+    const dir = repo(config, { ...GATE_FILES, ...files });
+    spawnSync("git", ["checkout", "-q", "-b", branch], { cwd: dir });
+    return dir;
+  };
+  const dir = on("fix/retry-backoff-0901");
+  for (const command of ["git push", "npm test && git -C . push -u origin HEAD", 'git commit -m "wip" && git push']) {
+    const run = bash(dir, command);
+    assert.equal(run.status, 0, command);
+    const hint = context(run);
+    assert.match(hint, /^PR #12 is under CodeRabbit triage\. If the user asked to automate it, .*odyssey\.mjs" cr wait 12` with run_in_background and timeout 4800000; when it reports reviewed, start one background agent to triage/, command);
+    assert.match(hint, /Otherwise .*\/oncewright:cr-triage #12/, "a round the user didn't ask for is theirs to start");
+  }
+  const quiet = [
+    ["a commit", dir, "git commit -m wip"],
+    ["another git command", dir, "git stash push -m wip"],
+    ["quoted text", dir, 'echo "git push"'],
+    ["another branch", on("fix/other"), "git push"],
+    ["findings not triaged yet", on("retry-backoff", { "references/CR reviews/pr12-retry-backoff-round1.md": "" }), "git push"],
+    ["no findings files", on("retry-backoff", {}), "git push"],
+    ["a push from another repo", dir, `git -C '${elsewhere}' push`],
+  ];
+  for (const [why, at, command] of quiet) {
+    const run = bash(at, command);
+    assert.deepEqual([run.status, run.stdout], [0, ""], why);
+  }
+  const agent = hook("bash-guard.mjs", dir, { tool_name: "Bash", tool_input: { command: "git push" }, cwd: dir, agent_id: "a1" });
+  assert.equal(agent.stdout, "", "an agent reports its push, and the session that started it waits");
+
+  const red = on("retry-backoff", triaged, { version: 1, gate: { stages: [LINT] } });
+  const untrusted = bash(red, "git commit -m wip && git push");
+  assert.match(noticeOf(untrusted), /did not run, because you have not trusted it/, "one hook prints one JSON object, and the user's notice comes first");
+  assert.equal(approve(red).status, 0);
+  const blocked = bash(red, "git commit -m wip && git push");
+  assert.deepEqual([blocked.status, blocked.stdout], [2, ""], "a blocked commit pushes nothing");
+});
+
 test("the commit gate fires on each way of running git commit, and not on commit-tree, quoted text or other commands", () => {
   const dir = repo({ version: 1, gate: { stages: [LINT] } }, GATE_FILES);
   assert.equal(approve(dir).status, 0);
@@ -741,9 +861,47 @@ test("the commit gate fires on each way of running git commit, and not on commit
     "git status && npm test",
     "cat > notes.txt <<'EOF'\ngit commit -m wip\nEOF",
     "# git commit -m wip",
-    `git -C ${elsewhere} commit -m wip`,
+    `git -C '${elsewhere}' commit -m wip`,
   ];
   for (const command of others) assert.equal(bash(dir, command).status, 0, command);
+
+  // A cd before the commit adds the folder it moved to; the folder the command started in is always
+  // checked too, so leaving and coming back, or a cd the hook can't follow, never skips the gate.
+  // Folders are single-quoted: unquoted, Bash drops a Windows path's backslashes.
+  const from = (cwd, command) => hook("bash-guard.mjs", dir, { tool_name: "Bash", tool_input: { command }, cwd });
+  for (const command of [`cd '${dir}' && git commit -m wip`, `cd -P -- '${dir}'; git -C . commit -m wip`, `cd '${elsewhere}' && cd '${dir}' && git commit -m wip`]) {
+    assert.equal(from(elsewhere, command).status, 2, command);
+  }
+  const stays = [
+    'cd "$SOMEWHERE" && git commit -m wip',
+    `cd '${elsewhere}' && git commit -m wip`,
+    `(cd '${elsewhere}' && ls) && git commit -m wip`,
+    `OUT=$(cd '${elsewhere}' && pwd); git commit -m wip`,
+    `cd '${elsewhere}' && ls && cd - && git commit -m wip`,
+    `pushd '${elsewhere}' >/dev/null && ls && popd >/dev/null && git commit -m wip`,
+    "cd `git rev-parse --show-toplevel` && git commit -m wip",
+    "cd no-such-folder 2>/dev/null; git commit -m wip",
+    "if ! git diff --cached --quiet; then git commit -m wip; fi",
+    "{ git commit -m wip; }",
+  ];
+  for (const command of stays) assert.equal(from(dir, command).status, 2, command);
+  for (const command of ["git add -A; if ($?) { git commit -m wip }", `pushd '${elsewhere}'; npm test; popd; git commit -m wip`]) {
+    const ps = hook("bash-guard.mjs", dir, { tool_name: "PowerShell", tool_input: { command }, cwd: dir });
+    assert.equal(ps.status, 2, `PowerShell: ${command}`);
+  }
+});
+
+test("the commit gate checks the linked worktree a cd moved into, as well as the folder the command started in", () => {
+  const dir = repo({ version: 1, gate: { stages: [TEST] } }, GATE_FILES);
+  assert.equal(approve(dir).status, 0);
+  const wt = worktree(dir, path.join(scratch, "wt-commit"));
+  const ran = (at) => existsSync(path.join(at, "test-runs.txt"));
+  assert.equal(bash(dir, `cd '${wt}' && git commit -m wip`).status, 0);
+  assert.deepEqual([ran(wt), ran(dir)], [true, true], "the worktree's files are checked, and the main checkout's as before");
+  rmSync(path.join(wt, "test-runs.txt"));
+  rmSync(path.join(dir, "test-runs.txt"));
+  assert.equal(bash(dir, "git commit -m wip").status, 0);
+  assert.deepEqual([ran(wt), ran(dir)], [false, true], "no cd: only the folder the command runs in");
 });
 
 test("the zsh guard blocks zsh's (P) and (f) expansion flags in Bash, and lets plain tests and other languages' ${( strings through", () => {
@@ -756,5 +914,61 @@ test("the zsh guard blocks zsh's (P) and (f) expansion flags in Bash, and lets p
   for (const command of ['[ -n "$NAME" ] && echo set || echo unset', "echo ${HOME} ${#PATH}", "echo ${x:-(fallback)}",
     "python3 -c 'n = 3; fixed = 1; print(f\"${(n - fixed) / 2:.2f}\")'", "node -e 'console.log(`${(n).toFixed(2)}`)'"]) {
     assert.equal(bash(dir, command).status, 0, command);
+  }
+});
+
+test("agent-mark tells a helper agent past the wrap-up mark to checkpoint, once and again 100k tokens on, and says nothing for the main session, under the mark, or without a whole transcript line", () => {
+  const dir = path.join(scratch, "agent-mark");
+  mkdirSync(path.join(dir, "s1", "subagents"), { recursive: true });
+  const project = repo(null);
+  const other = repo(null);
+  // An agent's transcript line: every entry in its file is a sidechain one.
+  const line = (tokens) =>
+    `${JSON.stringify({ type: "assistant", isSidechain: true, message: { usage: { input_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: tokens - 1 } } })}\n`;
+  const log = {};
+  const add = (id, text) => writeFileSync(path.join(dir, "s1", "subagents", `agent-${id}.jsonl`), (log[id] = (log[id] ?? "") + text));
+  const run = (id, extra = {}) => {
+    const payload = { hook_event_name: "PostToolUse", tool_name: "Read", session_id: "s1", transcript_path: path.join(dir, "s1.jsonl"), agent_id: id };
+    const r = hook("agent-mark.mjs", project, payload, { ODYSSEY_WRAPUP_PCT: "", ODYSSEY_ROOT: "", ...extra });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.additionalContext : null;
+  };
+  const handoff = (root, id) => path.join(root, "directives", "handoff", "agents", `agent-${id}.md`);
+
+  assert.equal(run("a1"), null, "no transcript yet");
+  add("a1", line(250000));
+  assert.equal(run("a1"), null, "under the mark: 300k tokens on a 1M window");
+  add("a1", line(310000));
+  assert.equal(run(undefined), null, "the main session's calls carry no agent_id");
+  add("a1", '{"type":"assistant","isSidechain":true,"mess');
+  const note = run("a1");
+  assert.match(note, /^Wrap-up mark \(oncewright\): your context is at 310k tokens, past the 300k mark/);
+  assert.ok(note.includes(`\`CHECKPOINT ${handoff(project, "a1")}\``), note);
+  assert.equal(run("a1"), null, "said once");
+  add("a1", `\n${line(390000)}`);
+  assert.equal(run("a1"), null, "not again inside the same 100k tokens");
+  add("a1", line(410000));
+  assert.match(run("a1"), /at 410k tokens/, "again 100k tokens on");
+  add("a2", line(320000));
+  assert.ok(run("a2", { ODYSSEY_ROOT: other, ODYSSEY_WRAPUP_PCT: "20" }).includes(`past the 200k mark`), "the mark follows ODYSSEY_WRAPUP_PCT");
+  assert.ok(run("a3") === null && run("../x") === null, "no file, or an id that isn't a plain name");
+  add("a4", line(320000));
+  assert.ok(run("a4", { ODYSSEY_ROOT: other }).includes(handoff(other, "a4")), "the handoff goes to the launcher's repo when there is one");
+  if (process.platform === "win32") return; // a symlink needs extra rights there; CI counts a skipped test as a failure
+  const victim = path.join(scratch, "agent-mark-victim.txt");
+  writeFileSync(victim, "keep");
+  symlinkSync(victim, path.join(scratch, "odyssey-agent-mark-a5-0")); // TMPDIR is the scratch dir
+  add("a5", line(320000));
+  assert.equal(run("a5"), null, "a planted mark counts as told");
+  assert.equal(readFileSync(victim, "utf8"), "keep", "and the hook never writes through it");
+});
+
+test("pre-compact prints, as plain text, what the compaction summary must keep, well under Claude Code's 10,000-character cap", () => {
+  for (const trigger of ["manual", "auto"]) {
+    const r = hook("pre-compact.mjs", elsewhere, { hook_event_name: "PreCompact", trigger, custom_instructions: null });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^When you summarize this conversation, keep:/);
+    for (const item of ["plan", "branch", "decision", "open question", "next step"]) assert.ok(r.stdout.includes(item), item);
+    assert.ok(r.stdout.length < 2000, "short");
   }
 });

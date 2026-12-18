@@ -1,0 +1,15 @@
+I've implemented Slice 1 and committed it on the new `order-notes` branch (`d974b5d`). One part of `npm run check` didn't actually run: the export import check is skipped on this machine.
+
+**Check results**
+- **Tests:** all 35 pass (30 already existed, 5 are new).
+- **Export import check:** skipped. `ledger-check` isn't installed here, so `scripts/check-export.sh` printed "ledger-check is not installed, so the export import check did not run" and exited 0. I committed anyway because this change can't affect the export: I didn't touch `src/export.js` or the orders in `examples/orders/`, and `export-orders` gives byte-identical output to `main`. To get a real pass, run `npm run check` somewhere `ledger-check` is installed.
+
+**What changed, by plan point**
+1. **Validation:** an order may now include a `note`. `validateOrder` reports "note must be text of 200 characters or fewer" when the note isn't a string (including `null`) or is longer than 200 characters. Characters are counted so that an emoji counts as one.
+2. **Receipt:** when there's a note, the receipt ends with a blank line and then `Note: …`, after the "Code … saved you" line if there is one. Receipts without a note and the invoice are unchanged, and tests cover both.
+3. **`price-order --json`:** includes `note` when the order has one and leaves it out otherwise.
+4. **Example and README:** `examples/order.json` now has the note "Leave it at the side door", and the README's Orders section describes it. Every point has a test, including the CLI refusing an order with a bad note.
+
+**Choices you may want to revisit**
+- An empty note (`""`) passes validation but is treated as no note, so it doesn't appear on the receipt or in `--json`.
+- I marked the plan's status line "Slice 1 is done." I didn't add a `CHANGELOG.md` entry, since CLAUDE.md only requires one when the export format changes.

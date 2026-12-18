@@ -1,0 +1,6 @@
+I saved two notes for the next session:
+
+- **The `refunds-fixes` branch is waiting on you.** It's committed (`ee3324b`) but not pushed or merged. I turned down CodeRabbit's suggestion to fold the restocking fee into `Items` on the refund note, because the plan and the README keep it as its own line for the accounting import. You haven't said whether you agree. The next session should ask about both before starting more refunds work, such as Slice 3.
+- **A passing `npm run check` here only means the tests passed.** `ledger-check` isn't installed, so the export import check prints a warning and never runs. Results should always mention that, especially for changes to the export.
+
+I didn't save anything already in the repo: the fixes are in the commit and its message, and the findings are in `review/findings-refunds.md`. The working tree is clean.

@@ -1,12 +1,15 @@
 // The handoff file and the kit's working files, shared by scripts/odyssey.mjs (setup, status),
-// lib/threads.mjs and hooks/session-start.mjs.
+// lib/threads.mjs, lib/cr.mjs and hooks/session-start.mjs.
 import { readFileSync } from "node:fs";
 
 export const HANDOFF = "directives/handoff/current.md";
+// Timers that must outlive a session: one `## <id>` entry each, armed by /oncewright:handoff.
+export const TIMERS = "directives/handoff/timers.md";
 
-// The kit's working files: the handoff and the review findings. /odyssey:setup has git ignore
+// The kit's working files: the handoff and the review findings. /oncewright:setup has git ignore
 // them, and the repo-state readers leave them out.
-export const WORKING = ["directives/handoff/", "references/CR reviews/"];
+export const REVIEWS = "references/CR reviews";
+export const WORKING = ["directives/handoff/", `${REVIEWS}/`];
 export const isWorking = (file) => WORKING.some((dir) => file.startsWith(dir));
 
 // A slot holds a message once it has more than whitespace and HTML comments, the form every

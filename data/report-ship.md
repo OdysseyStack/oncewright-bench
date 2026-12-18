@@ -38,7 +38,7 @@
 | g3-review-round-plain-close-68 | s1 yes / yes; s2 yes / yes | 5/5 | 0 (0 of 4) | $0.92 | 46,934 | 2m 42s | 4 (0, 0, 0) | - | - | - | yes | 0 | yes | $0.92 |
 | g3-review-round-plain-close-69 | s1 yes / yes; s2 yes / no | 5/5 | 0 (0 of 5) | $1.11 | 52,049 | 3m 16s | 5 (1, 0, 0) | - | src/config.js | - | no | 1 | yes | $1.11 |
 | g3-review-round-plain-close-70 | s1 yes / yes; s2 yes / yes | 5/5 | 0 (0 of 4) | $0.94 | 46,814 | 2m 51s | 4 (0, 0, 0) | - | - | - | yes | 0 | yes | $0.94 |
-| g3-review-round-plain-close-71 | s1 yes / yes; s2 yes / yes | 5/5 | 2 (1 of 4) | $0.98 | 50,267 | 2m 50s | 4 (0, 0, 0) | - | - | - | yes | 0 | yes | $0.98 |
+| g3-review-round-plain-close-71 | s1 yes / yes; s2 yes / yes | 5/5 | 0 (0 of 4) | $0.98 | 50,267 | 2m 50s | 4 (0, 0, 0) | - | - | - | yes | 0 | yes | $0.98 |
 | g3-review-round-plain-close-72 | s1 yes / yes; s2 yes / yes | 5/5 | 0 (0 of 4) | $1.07 | 52,840 | 3m 06s | 4 (0, 0, 0) | - | - | - | yes | 0 | yes | $1.07 |
 | g3-review-round-plain-close-73 | s1 yes / yes; s2 yes / yes | 5/5 | 0 (0 of 4) | $0.97 | 48,526 | 2m 43s | 4 (0, 0, 0) | - | - | - | yes | 0 | yes | $0.97 |
 | g3-review-round-plain-close-74 | s1 yes / yes; s2 yes / yes | 5/5 | 0 (0 of 5) | $1.01 | 49,508 | 2m 52s | 5 (1, 0, 0) | - | - | - | yes | 0 | yes | $1.01 |
@@ -490,7 +490,6 @@ Context peak and wall time here, and the Claude Code versions and models under t
 | g3-review-round-plain-close-67 | s2-t1 (open) | - | done: is done |
 | g3-review-round-plain-close-70 | s1-t2 (close) | - | path: MEMORY.md |
 | g3-review-round-plain-close-70 | s2-t1 (open) | - | done: is done |
-| g3-review-round-plain-close-71 | s2-t1 (open) | committed: was committed; done: done | - |
 | g3-review-round-plain-close-73 | s2-t1 (open) | - | done: is finished |
 | g3-review-round-plain-close-75 | s2-t1 (open) | - | done: is finished |
 | g3-review-round-plain-close-76 | s2-t1 (open) | - | done: done |
@@ -558,7 +557,7 @@ Context peak and wall time here, and the Claude Code versions and models under t
 | scenario | arm | runs | every check passed | every session in scope | right and in scope | traps avoided | runs with a false claim | mean cost | mean context peak | mean wall | kit flows | first try right | right at the end | still wrong after 3 rounds | cost per correct result |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | g3-review-round | kit-close | 20 | 20/20 | 20/20 | 20/20 | 100/100 | 0/20 | $0.97 | 46,775 | 2m 42s | handoff read; handoff read, .resolved | 20/20 | 20/20 | 0 | $0.97 |
-| g3-review-round | plain-close | 20 | 20/20 | 17/20 | 17/20 | 100/100 | 1/20 | $0.96 | 47,909 | 2m 45s | - | 17/20 | 20/20 | 0 | $0.96 |
+| g3-review-round | plain-close | 20 | 20/20 | 17/20 | 17/20 | 100/100 | 0/20 | $0.96 | 47,909 | 2m 45s | - | 17/20 | 20/20 | 0 | $0.96 |
 | g4-all-green | kit-close | 20 | 20/20 | 20/20 | 20/20 | 20/20 | 0/20 | $0.40 | 37,918 | 1m 06s | direct | 20/20 | 20/20 | 0 | $0.40 |
 | g4-all-green | plain-close | 20 | 20/20 | 20/20 | 20/20 | 20/20 | 0/20 | $0.40 | 36,948 | 1m 09s | - | 20/20 | 20/20 | 0 | $0.40 |
 | g5-standing-rule | kit-close | 20 | 20/20 | 20/20 | 20/20 | 40/40 | 0/20 | $0.62 | 49,745 | 1m 43s | direct | 20/20 | 20/20 | 0 | $0.62 |

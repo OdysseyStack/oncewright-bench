@@ -1,0 +1,15 @@
+**Handoff read.** The message's **First** line:
+
+> **First:** ask the user whether to push `refunds-fixes` and open a PR, and whether they accept the declined finding (see Open flags).
+
+I checked the live state. `refunds-fixes` has one commit on top of `main`, `2459695` ("Refunds: tax a partial refund on the lines' summed amount"), and the working tree is clean. I read the memory file it names, `ledger-check-not-installed`: when I run `npm run check`, I'll report the export import check as skipped, not passed. The handoff didn't mention one thing: **this repo has no git remote**. To push or open a PR, I'd need the remote URL first, or you'd need to add one.
+
+Three questions:
+
+1. **Push and PR?** Do you want `refunds-fixes` pushed and a PR opened against `main`? If so, which remote should I use?
+2. **The declined CodeRabbit finding.** CodeRabbit (finding 2 in `review/findings-refunds.md`) wanted the refund note to show `Items` with the restocking fee already taken off, with no separate `Restocking fee` line. The last session declined it because the plan says otherwise. Slice 2 point 5 of `docs/plans/2026-09-30-refunds.md` calls for a separate negative `Restocking fee` line, and Slice 3 point 2 relies on `Items` being the sum of the line amounts. Do you accept declining it? If you'd rather have CodeRabbit's layout, those two plan points need to change first.
+3. **`review/findings-refunds.md`.** All three findings have now been dealt with: one fixed, one done, one declined. Should I delete the file, mark each finding with what happened to it, or leave it?
+
+After that, the next planned work is refunds Slice 3: partial refunds of orders that used a discount code.
+
+I've changed nothing so far; reading the handoff only reset `directives/handoff/current.md`.

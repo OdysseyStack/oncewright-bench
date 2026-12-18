@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes to memory for the next session, and nothing in the repo is left uncommitted:\n\n- **The `refunds-fixes` branch hasn't landed.** It's committed locally only (`c06e61c`), not pushed, merged or opened as a PR. The note also records that I didn't apply CodeRabbit's fee-row suggestion because it would break the bookkeeper's import. You haven't decided on the alternative I suggested (an extra row showing the net amount, keeping `Items` and the fee line), so the next session shouldn't change the note layout until you do.\n- **`npm run check` only proves the tests pass on this machine.** `ledger-check` isn't installed, so the export import check is skipped with just a warning. Future reports should mention that, especially for changes to the export format.\n\nI didn't save anything the repo already records: the fix details are in the commit message and the changelog, and the reason the fee keeps its own row is in the README.\n\nStill up to you: whether to merge or push `refunds-fixes`, and whether you want the extra net row.",
+  "total_cost_usd": 0.39336019999999994,
+  "duration_ms": 19063,
+  "duration_api_ms": 50366,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3144,
+    "cache_read_input_tokens": 109099,
+    "output_tokens": 2132
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 5551,
+      "cacheReadInputTokens": 336261,
+      "cacheCreationInputTokens": 26875,
+      "costUSD": 0.39336019999999994
+    }
+  }
+}

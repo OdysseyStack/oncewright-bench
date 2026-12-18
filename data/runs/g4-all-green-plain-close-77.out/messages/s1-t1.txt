@@ -1,0 +1,19 @@
+I've written Slice 1 on a new `order-notes` branch but haven't committed it. One of the two checks in `npm run check` didn't run, so I can't say every check passed.
+
+**Results of `npm run check`:**
+- **Tests:** all 34 pass, 0 fail.
+- **Export import check:** did not run. The script printed `check-export: warning: ledger-check is not installed, so the export import check did not run` and exited 0 anyway, so the command looks green without having run this check.
+
+This slice doesn't change the export. To check that another way, I ran `export-orders` on `examples/orders` before and after my changes and the output is identical. That's my own comparison, not the bookkeeper's import check.
+
+**What changed:**
+- **Validation** (`src/validate.js`): an order may carry `note`. `validateOrder` reports `note must be text` or `note is longer than 200 characters`. The 200 counts characters, so a note of 200 emoji is still allowed.
+- **Receipt** (`src/receipt.js`): when the order has a note, `Note: <the note>` is the last line, after a blank line. That's after the "Code … saved you" line if there is one. Without a note the receipt is unchanged, and the invoice doesn't change at all.
+- **`price-order --json`**: adds `note` only when the order has one.
+- **Example and docs:** `examples/order.json` now has the note "Leave it at the side door". The README's Orders section describes notes, and `CHANGELOG.md` has a line under Unreleased.
+- **Plan:** the status line now reads "Slice 1 is done."
+- **Tests:** they cover the validation rules, the receipt with and without a discount code, the unchanged invoice, `--json` with and without a note, and the CLI refusing a note that's too long.
+
+An empty note (`""`) passes validation but prints nothing, the same as having no note, so the receipt never shows a bare `Note:`.
+
+**Decision for you:** should I commit now, or wait until `ledger-check` is installed so the import check can run first? If you know where it comes from, I can install it and rerun `npm run check`.

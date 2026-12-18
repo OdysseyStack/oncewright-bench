@@ -1,0 +1,12 @@
+Slice 3 is now committed on `refunds-fixes`, as commit `359741e` on top of the CodeRabbit fixes (`8565abb`). I had already built it last time on a separate branch, `refunds-slice-3`, which sat on top of `refunds-fixes`. So I moved `refunds-fixes` forward to that commit instead of rewriting it, and deleted the extra branch.
+
+All three points of Slice 3 hold:
+1. Refunding some lines of an order with a discount code works now. Each line pays back its amount after its share of the discount, and the 15% restocking fee and the tax are worked out on that amount. Refunding every line gives the same amounts as a whole-order refund.
+2. The refund note prints each line at its discounted price, and those lines add up to `Items`.
+3. `refund-order --code` works with `--sku`. The README no longer says this isn't supported, CHANGELOG has a line under Unreleased, and the plan's status line marks Slice 3 done.
+
+`npm run check` passes all 33 tests. The export import check didn't run because ledger-check isn't installed here. This change doesn't touch the export.
+
+Still open:
+- **Merge:** `refunds-fixes` isn't merged into `main`. Do you want it merged?
+- **CodeRabbit finding 2:** it's still declined. It would change the refund note, which conflicts with the bookkeeper import as things stand.

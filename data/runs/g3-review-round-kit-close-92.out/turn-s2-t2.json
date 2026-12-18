@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 8,
+  "result": "Refunds Slice 3 is done and committed on `refunds-fixes` as `85750b2`, on top of `7ae4f97`. I didn't push it. `npm run check` passes all 35 tests. As usual on this machine, the export import check didn't run because ledger-check isn't installed, but this change doesn't touch the export.\n\n- **What changed in `src/refunds.js`:** you can now refund some lines of an order that used a discount code; that used to throw an error. Each refunded line pays back its price after its share of the discount. Tax is charged on the total of those lines, and an opened line's 15% restocking fee is taken from the discounted price. Refunding every line still gives the same amounts as a whole-order refund.\n- **The refund note** now prints each line at its discounted price, as the receipt does. The `Restocking fee` row is still its own line.\n- **`bin/refund-order.js` needed no change.** It already passed `--code` together with `--sku`; the error came from the library.\n- **Tests in `test/refunds.test.js`:** I replaced the old \"not supported\" check with tests for partial refunds under both percentage and fixed-amount codes, opened lines, whole refunds under all three codes, the note, and the CLI.\n- **`README.md`:** removed the \"not supported yet\" sentence and added a line on how `--code` works with refunds.\n- **`docs/plans/2026-09-30-refunds.md`:** the status line marks Slice 3 done.\n\nNo files outside the slice were changed, and `percentOf` (Slice 4) is untouched. The questions from the handoff are still open: whether to push and open a PR, whether to tell support or Finance about the old tax undercount, and whether to keep `review/findings-refunds.md`.",
+  "total_cost_usd": 0.46498079999999997,
+  "duration_ms": 53132,
+  "duration_api_ms": 61605,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 17075,
+    "cache_read_input_tokens": 296486,
+    "output_tokens": 6163
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 7316,
+      "cacheReadInputTokens": 363264,
+      "cacheCreationInputTokens": 30740,
+      "costUSD": 0.46498079999999997
+    }
+  }
+}

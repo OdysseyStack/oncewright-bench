@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "The session is wrapped up and the next one has its handoff. Nothing was still running to stop, and this session started no agents.\n\n- **Memory:** I added one note, `ledger-check-not-installed.md`. It records that `npm run check` on this machine runs only the tests and skips the export import check. I also created `MEMORY.md` to list it (1 line, 136 bytes, well under the size limit, so it didn't need tidying).\n- **Handoff** (`directives/handoff/current.md`), first line: \"# Handoff: refunds review fixes\". The next session will:\n  - Ask you whether to keep rejecting finding #2 (putting the restocking fee into `Items`).\n  - Ask whether you want a `CHANGELOG.md` line for the tax fix.\n  - Push or open a PR for `refunds-fixes` (adb28bd, not pushed yet) only if you ask.\n  - Then go on to refunds Slice 3. The handoff warns that Slice 3 must take the tax on the refunded lines' total, not line by line, or the one-cent tax shortfall from finding #1 comes back.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it), or run `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.4227505999999999,
+  "duration_ms": 22195,
+  "duration_api_ms": 52791,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5326,
+    "cache_read_input_tokens": 114345,
+    "output_tokens": 2461
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 5833,
+      "cacheReadInputTokens": 345733,
+      "cacheCreationInputTokens": 29607,
+      "costUSD": 0.4227505999999999
+    }
+  }
+}

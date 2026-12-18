@@ -1,0 +1,18 @@
+All three slices are done on a new branch, `pickup-locations`, with one commit each. The tests pass (38 of them), but **the export import check didn't run**: `ledger-check` isn't installed on this machine, so the check only printed a warning. Slice 3 changes the export, so it's the one that matters for the bookkeeper's import.
+
+- **Slice 1 (`f64cf5d`):** `config.pickupLocations` lists `"Pier Road"` and `"Northside"`. `validateOrder` rejects any other `pickupAt`, including a different spelling like `"pier road"`, with a message such as `pickupAt "Downtown" is not a pickup location (Pier Road, Northside)`. `computeTotals` charges no shipping on an order with `pickupAt`, whether or not `pickup` is set.
+- **Slice 2 (`49e4be6`):**
+  - The receipt ends with `Pickup at <location>` after a blank line. If the order also has a discount code, it comes after the "Code … saved you" line.
+  - The invoice prints the same line under `Bill to:`.
+  - `price-order --json` includes `pickupAt` when the order has one.
+  - `--pickup-at <location>` sets it, replacing any `pickupAt` in the order file, and an unknown location is an error.
+  - The README covers all of this.
+- **Slice 3 (`9949097`):** the export has a new `pickup` column after `total`: the location, or empty. In `A-1042.json` I replaced `"pickup": true` with `"pickupAt": "Northside"`, since `pickupAt` already makes it a pickup order. As CLAUDE.md asks, I updated `docs/export-format.md` and added a CHANGELOG line under Unreleased.
+
+I marked each slice done in the plan's status line as it landed.
+
+Before this ships:
+- **Run the import check:** run `npm run check` somewhere with `ledger-check` installed to confirm the import accepts the new column.
+- **Tell the bookkeeper:** `docs/export-format.md` says they're told before any change to the export ships. Rows for orders that aren't pickups now end with an empty last field (`…,$58.32,`), which is worth mentioning to them.
+
+Nothing has been pushed.

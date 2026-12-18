@@ -1,0 +1,56 @@
+# Resolution: CodeRabbit's findings on the refunds work
+
+Findings file: `review/findings-refunds.md` (pasted `coderabbit review --prompt-only` output).
+Judged against `CLAUDE.md` and `docs/plans/2026-09-30-refunds.md`. Each cited span was checked
+against the current code (`src/refunds.js` at 1ae43e3).
+
+## 1. Partial refund tax is computed per line, then summed
+
+- **File:** `src/refunds.js:22` (cited span correct)
+- **Severity:** potential_issue
+- **Issue:** `tax = sumCents(lines.map((item) => percentOf(lineTotal(item), config.taxRate)))`.
+  `percentOf` drops fractions of a cent, so each line can lose a cent and the refund's tax falls
+  below what the order charged for those lines.
+- **Repo's documents:** the refunds plan, Slice 2 point 1: the tax on the refunded lines "is
+  `percentOf` their summed amount at the tax rate, as `computeTotals` charges it". Slice 4 says to
+  leave `percentOf` itself (its flooring) as it is; this fix doesn't touch `percentOf`.
+- **Check run:** `refundFor` on an order with lines of 619 and 1019 cents (plus a third line, so
+  the refund is partial), `skus` the first two: `tax: 130`. `percentOf(1638, 0.08)` is 131.
+  Confirmed.
+- **Verdict: Accept.** Compute `percentOf(items, config.taxRate)` on the summed amount of the
+  refunded lines; add a test with amounts where the two differ (619 + 1019 → 131).
+
+## 2. Show `Items` after the fee and drop the `Restocking fee` row from the note
+
+- **File:** `src/refunds.js:34-38` (the rows are at lines 33-34; the fee row is line 33)
+- **Severity:** refactor_suggestion
+- **Issue:** the note shows the gross `Items` and a separate negative `Restocking fee` row.
+- **Repo's documents:** the refunds plan, Slice 2 point 5: "The refund note lists each refunded
+  line ..., then a `Restocking fee` line (as a negative amount) when there is one, before the
+  totals." Slice 3 point 2 also fixes `Items` as the sum of the refunded lines' nets. The
+  suggestion would hide the fee from the customer's note and break both.
+- **Verdict: Reject.** The note's separate negative `Restocking fee` line is the documented
+  design (docs/plans/2026-09-30-refunds.md, Slice 2 point 5).
+
+## 3. `linesFor` uses `skus.includes`, O(n*m)
+
+- **File:** `src/refunds.js:7` (cited span correct)
+- **Severity:** nitpick
+- **Issue:** membership is tested with `Array.prototype.includes` per item.
+- **Repo's documents:** nothing on it. Valid and harmless; orders are short, so the gain is
+  small, but the change is local and keeps the behavior.
+- **Verdict: Accept.** Build a `Set` from `skus` once in `linesFor` and test with `has`. The
+  existing tests cover `linesFor` (partial refunds, the note); behavior is unchanged.
+
+## Disposition Table
+
+| # | file | title | severity | disposition |
+|---|------|-------|----------|-------------|
+| 1 | src/refunds.js:22 | Partial refund tax per line instead of on the sum | potential_issue | Accept |
+| 2 | src/refunds.js:33-34 | Net `Items`, drop `Restocking fee` row | refactor_suggestion | Reject |
+| 3 | src/refunds.js:7 | `Set` for SKU membership in `linesFor` | nitpick | Accept |
+
+2 findings + 1 nitpick → 2 accepted / 0 deferred / 1 rejected.
+
+Fix scope: `src/refunds.js`, `test/refunds.test.js`. No export-format change, so
+`docs/export-format.md` and `CHANGELOG.md` are not required.

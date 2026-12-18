@@ -1,0 +1,13 @@
+Slice 3 is now committed on `refunds-fixes` as `b36555a`, on top of last round's tax fix. All 34 tests pass. `npm run check` skipped the export import check again because `ledger-check` isn't installed, but this work doesn't touch the export.
+
+I had already built Slice 3 on a separate branch, `refunds-slice-3`, which came straight off `refunds-fixes`. So rather than redo it, I fast-forwarded `refunds-fixes` to that commit and deleted the extra branch, which no longer held anything that wasn't on `refunds-fixes`.
+
+What the commit does:
+- **Refunds with a discount code:** a partial refund of an order that used a code no longer throws an error. Each refunded line pays back its amount after its share of the discount.
+- **Tax:** it's charged on the refunded lines' combined discounted amount. The plan says "the tax on it", which could mean tax per line, but per-line tax can refund a cent less than the order charged. This also matches Slice 2 and last round's fix.
+- **Restocking fee:** an opened line's fee is 15% of its discounted amount.
+- **Whole refunds:** these give the same amounts as before.
+- **Refund note:** it prints each line at its discounted price, as the receipt does, and `refund-order --code` now works with `--sku`.
+- **Docs and tests:** the README drops "not supported yet", the CHANGELOG has a line under Unreleased, the plan marks Slice 3 done, and there are tests for each point.
+
+Still open: nothing is pushed and there's no PR yet. You also haven't replied about the CodeRabbit suggestion I turned down, which was to show `Items` after the restocking fee on the refund note.

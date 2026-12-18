@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "The session is wrapped up: one memory note saved and the handoff written for the next session.\n\n- **Jobs and agents:** none were running, so nothing had to be stopped.\n- **Memory:** I added `ledger-check-not-installed.md`. It records that a passing `npm run check` on this machine skips the export import check. It's linked from `MEMORY.md`, which is 1 line and 149 bytes, well under its target, so I didn't tidy the index.\n- **Handoff:** written to `directives/handoff/current.md`. Its first line is \"# Handoff: after triaging CodeRabbit's refunds findings\". It notes:\n  - `refunds-fixes` (commit `937d610`) is not pushed.\n  - `review/findings-refunds.md.resolved` is still uncommitted.\n  - You still need to decide how Slice 3 calculates tax: once on the refunded lines' total, or per line, which would drop cents again.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.5930753999999998,
+  "duration_ms": 18625,
+  "duration_api_ms": 76009,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5267,
+    "cache_read_input_tokens": 142223,
+    "output_tokens": 2119
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 8523,
+      "cacheReadInputTokens": 562957,
+      "cacheCreationInputTokens": 38738,
+      "costUSD": 0.5930753999999998
+    }
+  }
+}

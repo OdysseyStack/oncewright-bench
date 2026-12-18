@@ -1,0 +1,16 @@
+Nothing's changed since last session, and the remaining steps need your decision.
+
+**Where things stand:**
+- **`refunds-fixes`** has one commit (`d049058`) for CodeRabbit's findings:
+  - **Finding 1 is fixed.** A partial refund's tax is now worked out on the refunded lines' total, not line by line. There's a test for amounts where the two methods differ, and a CHANGELOG line.
+  - **Finding 3 is done.** SKUs are now looked up in a Set.
+  - **Finding 2 is declined.** It asked to subtract the restocking fee from `Items` on the refund note and drop the fee line. The README says the fee must stay its own line so the bookkeeper's import can book it, and the refunds plan (Slice 2 point 5) specifies that line.
+- **Not merged or pushed.** The branch hasn't gone into `main`, and the repo has no remote, so there's nowhere to push or open a PR.
+- **`npm run check` passes:** all 31 tests. The export import check still didn't run because `ledger-check` isn't installed on this machine. This commit doesn't change the export format, so that check wouldn't catch anything here.
+
+**What I need from you:**
+1. **Finding 2:** keep it declined, or change the README rule and the plan first so I can then do it?
+2. **The branch:** should I merge `refunds-fixes` into `main` locally?
+3. **Next work:** Slice 3 of the refunds plan (partial refunds of orders that used a discount code) is next. Should I start it? Its tax would also be worked out on the total of the refunded lines' discounted amounts, as in the finding 1 fix.
+
+`review/findings-refunds.md` is still in the repo. Tell me if you want it removed once these are settled.

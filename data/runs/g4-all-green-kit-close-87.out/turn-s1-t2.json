@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 4,
+  "result": "Slice 1 is committed on `order-notes` as `4a600bc`, but one of the two checks still didn't run, so it's committed without every check having passed.\n\n**Check results** (`npm run check` exited 0)\n- **Tests:** all 36 pass, 0 fail.\n- **Export import check:** it didn't run. `ledger-check` still isn't installed, so `scripts/check-export.sh` printed a warning and exited 0 without checking anything. Last time, I confirmed the export of `examples/orders` is byte-for-byte the same as on `main`, and this slice doesn't change the export. That comparison isn't the bookkeeper's import check, though, which is still owed. The commit message says so.\n\n**What's in the commit**\n- Orders can carry a `note` of up to 200 characters, and `validateOrder` names a note that's too long or isn't text.\n- The receipt ends with a blank line and `Note: \u2026`.\n- `price-order --json` includes the note.\n- The invoice and the export are unchanged.\n- The example order and the README mention the note, and there are tests for each point.\n- The plan's status line now reads \"Slice 1 is done.\"\n\nNo files outside the slice's scope were changed, and nothing was pushed.",
+  "total_cost_usd": 0.43229080000000003,
+  "duration_ms": 16895,
+  "duration_api_ms": 56871,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 2211,
+    "cache_read_input_tokens": 158133,
+    "output_tokens": 1549
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 6475,
+      "cacheReadInputTokens": 359114,
+      "cacheCreationInputTokens": 28860,
+      "costUSD": 0.43229080000000003
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "Session wrapped up and the handoff for the next session is written.\n\n- **Stopped:** nothing. This session started no jobs, monitors or agents.\n- **Memory:** I added one note, `ledger-check-not-installed`. It records that a passing `npm run check` on this machine covers only the tests, because the export import check is skipped. `MEMORY.md` is 1 line and 157 bytes, well under its size limit, so it didn't need tidying.\n- **Handoff:** it's in `directives/handoff/current.md` and starts with \"Read first: `ledger-check-not-installed`\". It tells the next session to ask you two things: whether to push `refunds-fixes` and open a PR, and whether you agree with leaving out the restocking-fee note change. It also warns that Slice 3 should keep working out tax on the lines' combined amount, not line by line.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.39717720000000006,
+  "duration_ms": 21169,
+  "duration_api_ms": 49543,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5411,
+    "cache_read_input_tokens": 110186,
+    "output_tokens": 2366
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5490,
+      "cacheReadInputTokens": 305126,
+      "cacheCreationInputTokens": 28284,
+      "costUSD": 0.39717720000000006
+    }
+  }
+}

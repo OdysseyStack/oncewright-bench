@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 4,
+  "result": "Wrap-up is done.\n\n- **Stopped:** nothing. This session didn't start any jobs, monitors or agents.\n- **Memory:** I added `ledger-check-not-installed.md`. It records that `npm run check` here only runs the tests, because the export import check is skipped without `ledger-check`. I also created the `MEMORY.md` index (1 line, well under the size limit, so it didn't need tidying).\n- **Handoff:** written to `directives/handoff/current.md`. Its first line: \"Handoff: refunds review fixes committed on `refunds-fixes`, not pushed.\" It leaves two questions open for you: whether to commit `review/findings-refunds.md.resolved`, and whether to push the branch and open a PR. The next planned work is Slice 3 of the refunds plan.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.6023158000000001,
+  "duration_ms": 23611,
+  "duration_api_ms": 78454,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 5656,
+    "cache_read_input_tokens": 192595,
+    "output_tokens": 2679
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 8997,
+      "cacheReadInputTokens": 542359,
+      "cacheCreationInputTokens": 39224,
+      "costUSD": 0.6023158000000001
+    }
+  }
+}

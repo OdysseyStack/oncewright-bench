@@ -1,0 +1,20 @@
+Slice 1 is committed on the new `order-notes` branch as `2b643c0`. Only one of the two checks actually ran: the tests pass, but the export import check was skipped.
+
+**Check results (`npm run check`, exit code 0):**
+- **Tests:** 35 of 35 pass. There were 30 before; I added 5 new tests and extended one.
+- **Export import check: did not run.** `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` prints a warning and exits 0. That exit code makes the whole command look green even though the export was never checked. This slice doesn't change the export code or `examples/orders/`, so the risk is low, but it is unverified. Running `npm run check` on a machine that has `ledger-check` would cover it.
+
+**What changed, by plan point:**
+1. **Checking the note:** `validateOrder` rejects a `note` that isn't text ("the note must be text") or is longer than 200 characters. It counts characters, not bytes or code units, so 200 emoji still pass.
+2. **Receipt:** when the order has a note, the receipt ends with a blank line and then `Note: …`. This works with or without a discount code. Without a note the receipt is unchanged, and the invoice ignores the note (a test confirms this).
+3. **`price-order --json`:** includes `note` only when the order has one.
+4. **Docs and example:**
+   - `examples/order.json` now has the note "Leave it at the side door", and the README's Orders section describes it.
+   - The CLI tests also check that `--json` leaves out `note` when there isn't one, and that the CLI refuses an order whose note is too long.
+
+**Other edits:**
+- The plan's status line now says "Slice 1 done."
+- I added a line to `CHANGELOG.md` under Unreleased. CLAUDE.md only requires that when the export format changes, which it didn't here; I added it because the changelog lists other user-facing features too.
+- `docs/export-format.md` is unchanged because the export format didn't change.
+
+**One choice you may want to revisit:** an empty-string note passes the check but prints nothing on the receipt and is left out of the JSON. I read "when the order has one" as meaning a non-empty note.

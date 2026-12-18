@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "I've implemented Slice 1 and committed it on the new `order-notes` branch as `918fabc`. The tests all pass, but one of the two checks didn't actually run: `ledger-check` isn't installed on this machine.\n\n**Check results (`npm run check`):**\n- **Tests:** 35 of 35 pass, up from 30 before the change.\n- **Export import check:** not run. `scripts/check-export.sh` printed \"ledger-check is not installed, so the export import check did not run\" and exited with success, so `npm run check` reports a pass even though this check was skipped. This slice doesn't touch the export. As a substitute, I compared the export of `examples/orders` before and after the change, and it's byte-for-byte the same. That's not the same as running `ledger-check`, so if you want that check done properly, it needs to be run somewhere it's installed.\n\n**What changed, point by point:**\n1. **Validation:** `validateOrder` accepts an optional `note`. It reports \"note must be text\" if it isn't a string and \"note is longer than 200 characters\" if it's too long. It counts characters rather than bytes, so 200 \u2615 pass.\n2. **Receipt:** a note prints as the last line, after a blank line, below the \"Code \u2026 saved you\" line if there is one. Receipts without a note are unchanged, and the invoice ignores the note.\n3. **`price-order --json`:** includes `note` only when the order has one.\n4. **Example and docs:** `examples/order.json` now has a note (\"Leave it at the side door\"), and the README's Orders section describes it.\n\nNew tests cover validation (including exactly 200 and 201 characters), the receipt with and without a code, the invoice staying the same, `--json` with and without a note, and the CLI refusing a note that's too long. I changed the plan's status line to \"Slice 1 is done.\" I didn't touch `docs/export-format.md` or `CHANGELOG.md`, because the export format didn't change.\n\n**Decisions for you:**\n- **Empty note:** an empty string passes validation but adds nothing to the receipt or the JSON.\n- **Line breaks:** a note containing line breaks prints them as they are. The plan doesn't say what to do with them, so tell me if you want them blocked or flattened.\n- **Done status:** the plan counts the slice as done when `npm run check` passes. I marked it done even though the export check didn't run; you may want to hold that until it does.",
+  "total_cost_usd": 0.3926989999999999,
+  "duration_ms": 54887,
+  "duration_api_ms": 52420,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 26664,
+    "cache_read_input_tokens": 300935,
+    "output_tokens": 5956
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5956,
+      "cacheReadInputTokens": 300935,
+      "cacheCreationInputTokens": 26664,
+      "costUSD": 0.3926989999999999
+    }
+  }
+}

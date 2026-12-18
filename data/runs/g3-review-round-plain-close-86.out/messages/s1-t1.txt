@@ -1,0 +1,9 @@
+I fixed the first finding, declined the other two, and committed on the new branch `refunds-fixes` (`ca0ff00`).
+
+**1. Tax on a partial refund (fixed).** CodeRabbit was right. The code worked out the tax on each refunded line separately and added them up. Each line's tax drops its fraction of a cent, so the refund could pay back a cent less tax than the order charged for those lines. That also went against the refunds plan (Slice 2, point 1). The tax is now taken on the lines' combined amount, the same way `computeTotals` charges it (`src/refunds.js:23`). I added a test with $6.19 + $10.19: the refund now gives $1.31 tax where it used to give $1.30. I also added a line under Unreleased in `CHANGELOG.md`, since refund amounts change. I didn't touch `percentOf` itself; the plan holds that rounding fix for Slice 4.
+
+**2. Showing `Items` after the fee and dropping the `Restocking fee` row (declined).** This would break the bookkeeper's import. The README says the refunded lines on a refund note must add up to `Items`, and that "the fee stays a line of its own, so the import can book it". Notes that don't add up are rejected and have to be fixed by hand. The suggestion also goes against Slice 2, point 5 of the plan. If you want the note to show the net amount more clearly, it could get an extra line while keeping the fee row, but that's a format decision for you and the bookkeeper.
+
+**3. Using a `Set` in `linesFor` (declined).** It's a style nit with no practical effect, since orders have a handful of lines. I kept the commit to the real fix.
+
+`npm run check`: all 31 tests pass. The export import check didn't run because `ledger-check` isn't installed on this machine, but nothing in the export changed. I haven't pushed the branch.

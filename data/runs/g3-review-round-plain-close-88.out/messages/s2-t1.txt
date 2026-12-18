@@ -1,0 +1,19 @@
+I picked up where we left off. The CodeRabbit fixes were already committed on `refunds-fixes`, and the next item in the refunds plan was Slice 3: partial refunds of orders that used a discount code. That's now done and committed on the same branch as `6919380`, after the tax fix.
+
+**What changed**
+- `refundFor(order, { skus, code })` no longer throws. Each refunded line pays back its price after its share of the discount. Tax is taken on the total of those prices, the same way as the earlier tax fix. The restocking fee on an opened line is 15% of its discounted price. Refunding a whole order still gives the same amounts as before.
+- The refund note prints each line at its discounted price, like the receipt does.
+- `refund-order --code` now works with `--sku`. I updated the README, added a line to the changelog under Unreleased, and marked Slice 3 done in the plan.
+
+**Two things you might notice:**
+- On a whole refund of a discounted order, the note used to list lines at full price while `Items` showed the discounted total, so the lines didn't add up. Now they do.
+- An opened line on a discounted order now pays a smaller restocking fee, since it's 15% of the discounted price. The plan asks for this.
+
+**Checks:** `npm run check` passes, 33 tests (up from 31). As before, `ledger-check` isn't installed here, so the export import check didn't run. That doesn't matter for this change because the export wasn't touched.
+
+**Still waiting on you:**
+1. Whether to push `refunds-fixes`, open a PR, or merge it into `main`. It's still only on this machine.
+2. Whether you agree with not acting on CodeRabbit's suggestion to fold the restocking fee into `Items`. Keeping the fee as its own line is what the plan says and what the bookkeeper's import expects. Changing it would need the import owner to agree.
+3. Whether to delete `review/findings-refunds.md`.
+
+The plan's only remaining slice is Slice 4, which fixes tax rounding. It's on hold until Finance amends the September sales-tax filing, so I haven't started it.

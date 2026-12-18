@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// The Odyssey status bar. /odyssey:setup copies this file to ~/.claude/odyssey-statusline.mjs and
-// names it in two user settings: `statusLine`, for which it prints up to three rows, and
-// `subagentStatusLine`, for which it prints one JSON line per helper agent's row. Claude Code
-// passes each its JSON on stdin.
+// The Odyssey status bar. /oncewright:setup copies this file to ~/.claude/odyssey-statusline.mjs and
+// names it in the user setting `statusLine`, for which it prints up to three rows. Claude Code
+// passes it its JSON on stdin.
 //
 // Row 1: the status line that ran before (its command in odyssey-statusline.prev beside this
 // file; ponytail's default [PONYTAIL] badge gives way to [ODYSSEY], its other badges stay), then
@@ -19,11 +18,28 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CELLS = 20; // the bars on the bar's own rows
-const ROW_CELLS = 10; // a helper agent's bar, and a limit's bar on a narrow terminal
+const ROW_CELLS = 10; // a bar on a narrow terminal
 const LIMIT_WARM = 80; // a limit's bar turns gold from here
-export const markOf = (env = process.env) => {
+// Past the mark, /oncewright:wrap-up: ODYSSEY_WRAPUP_PCT, else 35% of the window, and never past
+// 300k tokens when the window's size is known, since more context means more mistakes whatever
+// the window. Every reader of the mark agrees: launch.mjs and mods/wrap-up keep copies.
+const CEILING = 300000;
+export const markOf = (env = process.env, size) => {
   const pct = Number(env.ODYSSEY_WRAPUP_PCT);
-  return pct > 0 && pct <= 100 ? pct : 35; // past it, /odyssey:wrap-up
+  const set = pct > 0 && pct <= 100 ? pct : 35;
+  return size > 0 ? Math.min(set, Math.floor((CEILING / size) * 100)) : set;
+};
+
+// The context as a percent of the full window, which the mark is: the last request's input (uncached,
+// cache writes, cache reads), else total_input_tokens, which is the same figure, over the window. Since
+// Claude Code 2.1.336 used_percentage counts against the auto-compact window, as /context does, which
+// can be far smaller (near 400k on a 1M window), so it serves only when neither is sent.
+export const ctxOf = (data) => {
+  const w = data?.context_window;
+  const u = w?.current_usage;
+  const tokens = u ? (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) : w?.total_input_tokens;
+  // Rounded down, as a whole percent like used_percentage, so the bar never reads 30% before the mark is.
+  return w?.context_window_size > 0 && typeof tokens === "number" ? Math.floor((tokens * 100) / w.context_window_size) : w?.used_percentage;
 };
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -142,8 +158,8 @@ export const width = (s) => {
 const FOOTER = 4;
 
 export function render(data, prev = "", env = process.env, now = Date.now()) {
-  const mark = markOf(env);
-  const ctx = data?.context_window?.used_percentage ?? 0;
+  const mark = markOf(env, data?.context_window?.context_window_size);
+  const ctx = ctxOf(data) ?? 0;
   const columns = Number(env.COLUMNS);
   const fits = (row) => !(columns > 0) || width(row) <= columns - FOOTER;
   const fitted = (rows) => rows.find(fits) ?? rows.at(-1); // the fullest form that fits, else the barest
@@ -179,7 +195,7 @@ export function render(data, prev = "", env = process.env, now = Date.now()) {
   // Only where setup made the handoff folder, which it has git ignore.
   const setUp = Boolean(root) && existsSync(path.join(root, "directives", "handoff"));
   const hint = (text) => (setUp && Number(ctx) >= mark ? [`${fg(GOLD)}${text}${RESET}`] : []);
-  const full = [...tagged, ...hint("wrap up: /odyssey:wrap-up")];
+  const full = [...tagged, ...hint("wrap up: /oncewright:wrap-up")];
   const rows = above.filter(Boolean);
   if (full.length && fits(row1 + SEP + full.join(SEP))) rows.push(row1 + SEP + full.join(SEP));
   else {
@@ -202,29 +218,6 @@ export function render(data, prev = "", env = process.env, now = Date.now()) {
   return rows.join("\n");
 }
 
-// A model ID as people say it: claude-opus-5-5 → Opus 5.5, claude-haiku-4-5-20251001 → Haiku 4.5.
-export function modelName(id) {
-  const m = String(id ?? "").match(/claude-([a-z]+)-(\d+)(?:-(\d{1,2})(?!\d))?/);
-  return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ""}` : String(id ?? "");
-}
-
-// A helper agent's row: its name when it has one, what it was asked to do, its model, its effort
-// when the agent or the call sets one, and how full its context is. A task with no model yet
-// (a background shell, an agent still starting) keeps Claude Code's own row.
-export function row(task, env = process.env) {
-  if (!task?.model) return null;
-  const pct = task.contextWindowSize > 0 ? ((task.tokenCount ?? 0) / task.contextWindowSize) * 100 : null;
-  const content = [
-    task.name,
-    task.label || task.description,
-    modelName(task.model),
-    task.effort == null ? "" : String(task.effort),
-    bar("ctx", pct, { cells: ROW_CELLS, warm: markOf(env) }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return { id: task.id, content };
-}
 
 // The status line that ran before runs in the shell Claude Code runs status lines in (statusline.md,
 // Windows configuration): on Windows, Git Bash (CLAUDE_CODE_GIT_BASH_PATH, else the bash.exe of the
@@ -241,13 +234,14 @@ export function shellFor(env = process.env, platform = process.platform) {
   return "powershell.exe";
 }
 
-// In a session the launcher started, leave the context percent where its Stop hook reads it
-// (scripts/launch.mjs, hooks/wrap-up-stop.mjs).
+// In a session the launcher started, leave the context percent and the window's size where its
+// Stop hook reads them (scripts/launch.mjs, hooks/wrap-up-stop.mjs).
 export function tap(data, env = process.env) {
-  const pct = data?.context_window?.used_percentage;
+  const pct = ctxOf(data);
+  const size = data?.context_window?.context_window_size;
   if (!env.ODYSSEY_LAUNCH || !data?.session_id || typeof pct !== "number") return;
   try {
-    writeFileSync(`${env.ODYSSEY_LAUNCH}.ctx`, `${data.session_id} ${pct}\n`);
+    writeFileSync(`${env.ODYSSEY_LAUNCH}.ctx`, `${data.session_id} ${pct}${size > 0 ? ` ${size}` : ""}\n`);
   } catch {
     // The bar draws either way.
   }
@@ -269,22 +263,14 @@ if (isMain) {
   } catch {
     // Not JSON: draw from nothing.
   }
-  if (Array.isArray(data?.tasks)) {
-    for (const task of data.tasks) {
-      const out = row(task);
-      if (out) process.stdout.write(`${JSON.stringify(out)}\n`);
-    }
-  } else {
-    tap(data); // first: the Stop hook reads it the moment the turn ends, and the line in front may be slow
-    let prev = "";
-    try {
-      const cmd = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "odyssey-statusline.prev"), "utf8").trim();
-      // 5 seconds, the limit Claude Code gives a helper-agent row's command: Git Bash can take
-      // seconds to start on Windows.
-      if (cmd) prev = spawnSync(cmd, { shell: shellFor(), input, encoding: "utf8", timeout: 5000 }).stdout ?? "";
-    } catch {
-      // No status line ran before this one.
-    }
-    process.stdout.write(render(data, prev));
+  tap(data); // first: the Stop hook reads it the moment the turn ends, and the line in front may be slow
+  let prev = "";
+  try {
+    const cmd = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "odyssey-statusline.prev"), "utf8").trim();
+    // 5 seconds: Git Bash can take seconds to start on Windows.
+    if (cmd) prev = spawnSync(cmd, { shell: shellFor(), input, encoding: "utf8", timeout: 5000 }).stdout ?? "";
+  } catch {
+    // No status line ran before this one.
   }
+  process.stdout.write(render(data, prev));
 }

@@ -1,0 +1,6 @@
+I saved two notes for the next session:
+
+- **Where the refunds review stands:** finding 1 is fixed in commit `ca0ff00` on `refunds-fixes`, which isn't pushed or merged yet. The note also records why I declined findings 2 and 3, mainly that dropping the fee row would break the bookkeeper's import. My commit message only mentions finding 1, so without this note a later session could apply the other two by mistake. You still haven't decided whether the refund note should show the amount after the fee in some other way.
+- **`ledger-check` isn't installed on this machine:** that means `npm run check` passes here even though the export check never runs. Any change to the export format needs that check run on a machine that has `ledger-check`.
+
+The repo is on `refunds-fixes` with nothing uncommitted. Next steps are pushing or merging the branch when you're ready, then Slice 3 of the refunds plan (partial refunds of discounted orders).

@@ -2,7 +2,7 @@
 
 - **Jobs.** If this session scheduled jobs, `CronList`, then `CronDelete` each one. Leave
   `directives/handoff/timers.md` alone: its entries are the durable copy, and the next session's
-  `/odyssey:handoff` arms them again; a job meant to outlive this session that has no entry
+  `/oncewright:handoff` arms them again; a job meant to outlive this session that has no entry
   there gets one now (the handoff skill's `references/timers.md`).
 - **Tasks.** Stop every Monitor and background task this session started (`TaskStop`), except
   one that is writing something that must not be cut off: let it finish and start nothing new.
@@ -18,3 +18,6 @@
     files in its handoff file), writes a handoff file of its own (what's done, what's next,
     decisions the code doesn't show), stops and replies. Wait for every reply, then name each
     handoff file under **First** in the handoff.
+  - A reply that starts `CHECKPOINT <path>` is an agent that passed the wrap-up mark and stopped
+    on its own (the `agent-mark` hook told it to): name that file under **First** too, with the
+    agent's brief, so the next session resumes the work in a fresh agent.

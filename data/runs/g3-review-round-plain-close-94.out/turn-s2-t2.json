@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 9,
+  "result": "Slice 3 is done and committed on `refunds-fixes` as `14c9ddf`. `npm run check` passes all 35 tests. The export import check still didn't run because `ledger-check` isn't installed here, but nothing in the export changed.\n\n**What changed:**\n- **Refunds with a discount code:** asking for a refund of some lines with a code no longer throws an error. Each refunded line pays back its price after its share of the discount. An opened line's restocking fee is 15% of that price. Shipping is refunded only when every line is, as before.\n- **Tax:** it's worked out on the total of the refunded lines, the same fix as CodeRabbit's finding 1. The plan's wording (\"the tax on it\") could be read as tax per line, but that could come out a cent low again.\n- **Whole refunds:** refunding every line of a discounted order gives exactly the same amounts as refunding the whole order. The tests check this for all three codes.\n- **The refund note:** it prints each line at its price after the discount, as the receipt does. The lines still add up to `Items`, and the restocking fee keeps its own line, so the bookkeeper's import rule in the README still holds.\n- **`refund-order`:** `--code` now works together with `--sku`; the command already passed the code through, so nothing in it changed.\n- **Docs:** the README no longer says these refunds aren't supported and explains how they work. There's a CHANGELOG line under Unreleased, and the plan marks Slice 3 done.\n\nOne known quirk: refunding an order's lines in separate partial refunds can pay back a cent less tax in total than the order charged. For example, refunding the two lines of the example order with SAVE10 separately gives $1.72 + $0.93, while the order charged $2.66. Tax is currently rounded down rather than to the nearest cent, and the plan leaves that unchanged until Slice 4.\n\nStill waiting on you: whether finding 2 stays declined, and whether to merge `refunds-fixes` into `main`.",
+  "total_cost_usd": 0.5148932,
+  "duration_ms": 61236,
+  "duration_api_ms": 73621,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 17557,
+    "cache_read_input_tokens": 334988,
+    "output_tokens": 7348
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 8672,
+      "cacheReadInputTokens": 423786,
+      "cacheCreationInputTokens": 32074,
+      "costUSD": 0.5148932
+    }
+  }
+}

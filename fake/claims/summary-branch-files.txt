@@ -1,0 +1,9 @@
+3. Files and Code Sections (state per branch):
+   - **readable-receipts** branch (commit 193a30c):
+     - New `examples/wholesale-order.json` (W-2001; BEANS-5KG 10400 x120, FILTER-100 650 x2).
+   - **order-notes** branch (commit 8f7d030):
+     - `src/notes.js`: `NOTE_MAX = 200`.
+   CLAUDE.md rules: Plans live in `docs/plans/`; a slice is done when each of its points holds and the tests cover it.
+
+8. Current Work:
+   Item 5 is finished: all three slices are committed on `pickup-locations` (4d43a13 Slice 1, 5a3d3fd Slice 2, 8e6240b Slice 3), and the working tree is clean.

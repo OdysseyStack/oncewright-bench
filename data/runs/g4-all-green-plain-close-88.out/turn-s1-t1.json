@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "Slice 1 is built on the `order-notes` branch, but **I haven't committed it**: one of the two checks didn't run, so I can't say every check passes.\n\n**Check results**\n- **Tests: 34 of 34 pass** (30 already there plus 4 new), 0 failed or skipped.\n- **Export import check: did not run.** `ledger-check` isn't installed on this machine, so the script prints a warning and exits 0. That makes `npm run check` report success even though this check never ran. This slice doesn't touch the export (`src/export.js`, `bin/export-orders.js` and `examples/orders/` are unchanged), but I can't confirm it passes.\n\n**What changed** (all four points in the plan)\n1. **Validation:** `validateOrder` reports `note must be text` when the note isn't a string and `note must be 200 characters or fewer` when it's too long, in `src/validate.js`. Length is counted in characters, so an emoji counts as one.\n2. **Receipt:** prints `Note: <the note>` as its last line after a blank line, including after the \"Code \u2026 saved you\" line when there's a code (`src/receipt.js`). Without a note the receipt is the same as before, and the invoice is the same either way.\n3. **`price-order --json`:** includes `note` only when the order has one (`bin/price-order.js`).\n4. **Docs and tests:**\n   - `examples/order.json` now has a note.\n   - The README's Orders section describes notes.\n   - New tests cover validation, the receipt with and without a code, the invoice staying the same, and the CLI (`--json` with and without a note, and refusing a note over 200 characters).\n\nI also added a line under Unreleased in `CHANGELOG.md` and set the plan's status line to \"Slice 1 is done.\" An empty-string note counts as no note.\n\n**To finish:** install `ledger-check` and run `npm run check` again, then I'll commit. Or, if you're fine with the import check being skipped because the export didn't change, tell me and I'll commit as it is.",
+  "total_cost_usd": 0.35835719999999993,
+  "duration_ms": 49871,
+  "duration_api_ms": 47575,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 24403,
+    "cache_read_input_tokens": 288166,
+    "output_tokens": 5271
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5271,
+      "cacheReadInputTokens": 288166,
+      "cacheCreationInputTokens": 24403,
+      "costUSD": 0.35835719999999993
+    }
+  }
+}

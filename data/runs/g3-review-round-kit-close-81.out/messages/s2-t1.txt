@@ -1,0 +1,17 @@
+**Handoff read**
+
+> **First:** ask the user whether they accept the rejection of finding #2, and whether to push `refunds-fixes` and open a PR.
+
+I checked the current state: the branch is `refunds-fixes` with one commit, `be78c70`, on top of `main`, and nothing uncommitted. Two questions for you:
+
+1. **Do you accept rejecting CodeRabbit's finding #2?** It asked for the refund note to show `Items` as the amount after the restocking fee and to drop the separate `Restocking fee` row. I rejected it because the refunds plan (`docs/plans/2026-09-30-refunds.md`, Slice 2 point 5) requires that row as a negative amount before the totals. If you want CodeRabbit's layout, the plan has to change first, and then I'd change the code and its test.
+
+2. **Should I push `refunds-fixes` and open a PR?** This repo has no git remote set up (`git remote -v` prints nothing), so I can't push yet. If you want a PR, tell me the remote to add, or add it yourself.
+
+Two other things are still undecided:
+- Whether `review/findings-refunds.md` stays in the repo.
+- On this machine `npm run check` skips the export import check because `ledger-check` isn't installed. This commit doesn't change the export format, so that doesn't affect it.
+
+The next planned work is refunds Slice 3, partial refunds of discounted orders. I'll wait for your answers before starting it.
+
+No files were changed in this session apart from the handoff reset (`directives/handoff/current.md`, with the message saved in `previous.md`).

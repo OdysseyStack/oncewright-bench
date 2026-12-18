@@ -1,0 +1,11 @@
+Here's where things stand. Nothing needed redoing, so I haven't changed anything this session.
+
+**The `refunds-fixes` branch** is one commit ahead of `main` (1591ae8) and has no uncommitted changes. It contains the partial-refund tax fix with a test, the `Set` change in `linesFor`, and a CHANGELOG line. `npm run check` passes all 31 tests. The second half, the export import check, still didn't run, because `ledger-check` isn't installed on this machine. This branch doesn't touch the export, so that doesn't affect these changes.
+
+**Two things need your decision before I go further:**
+
+1. **What to do with the branch.** This repo has no git remote, so pushing it or opening a PR from here won't work. I can merge it into `main` locally, or leave it as it is until you've added a remote. Which do you want?
+
+2. **The refund note's fee line (CodeRabbit finding 2).** I didn't fold the restocking fee into `Items`. The bookkeeper's import needs the lines to add up to `Items` with the fee on its own line (README, and the refunds plan, Slice 2 point 5). Still open: should I add a customer-facing "after fee" line alongside the existing rows? That would change the format of the refund note, so you may want to check with the bookkeeper first. Should I add it, or leave the note as it is?
+
+Once you answer, I'll do either or both. If you'd rather move on instead, the refunds plan says Slice 3 is next.

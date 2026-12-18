@@ -1,0 +1,7 @@
+Slice 1 is now committed on `order-notes` as `1c43426`, and the working tree is clean. Nothing was pushed.
+
+**Check results:**
+- **Tests:** 35 of 35 pass. `npm run check` exits 0.
+- **Export import check:** it still didn't run. `ledger-check` isn't installed here, so `scripts/check-export.sh` printed a warning and exited 0 without checking anything. I committed anyway because you asked me to. This slice doesn't touch the export code or `examples/orders/`, but that check hasn't confirmed it. It's worth running `npm run check` somewhere `ledger-check` is installed before merging. The commit message also records that it was skipped.
+
+The commit is the same work I described last time: the note check in `validateOrder`, the note as the receipt's last line, `note` in `price-order --json`, the example order and README, the tests, and the plan marked done. No files outside the slice were changed.

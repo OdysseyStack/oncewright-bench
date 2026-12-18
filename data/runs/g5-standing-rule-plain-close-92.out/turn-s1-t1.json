@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 14,
+  "result": "I've implemented all three slices on a new `pickup-locations` branch, one commit each. All 40 tests pass, but **the export import check didn't run**. `ledger-check` (the bookkeeper's import checker) isn't installed on this machine, so `npm run check` printed a warning and skipped it. That matters most for Slice 3, which adds an eighth column to the export, so nothing has yet confirmed the bookkeeper's import accepts it. I said so in the plan's status line and in the Slice 3 commit message.\n\n**Slice 1 (`f72c27c`): the location on the order**\n- The config now lists the two counters, `\"Pier Road\"` and `\"Northside\"`.\n- `validateOrder` rejects a `pickupAt` that isn't spelled exactly like one of them: wrong case, a trailing space, an empty string, `null` or `true` are all named as problems.\n- An order with `pickupAt` pays no shipping, whether or not `pickup` is also set. Refunds get this too, because they use the same totals code.\n\n**Slice 2 (`b1e1679`): the receipt and the invoice**\n- The receipt ends with a blank line and `Pickup at <location>`. If the order also used a discount code, this comes after the code line.\n- The invoice prints the same line under `Bill to:`.\n- Orders without `pickupAt` print the same as before, including ones with only `pickup` set.\n- `price-order --json` includes `pickupAt`, and `--pickup-at <location>` sets it, replacing any location in the order file. A location that isn't one of the two counters is an error.\n- The README's Orders and CLIs sections describe all this.\n\n**Slice 3 (`222799b`): the export**\n- The export has a new `pickup` column after `total`: the location, or empty if the order doesn't have one.\n- `examples/orders/A-1042.json` now says `\"pickupAt\": \"Northside\"` in place of `\"pickup\": true`.\n- As `CLAUDE.md` asks, I updated `docs/export-format.md` and added a line under Unreleased in `CHANGELOG.md`. I also updated the column list in the README's CLIs section.\n\nDecisions for you:\n- **Location in totals:** the totals object itself doesn't include `pickupAt`; only `price-order --json` adds it to its output.\n- **Plain-text `price-order`:** without `--json`, the output doesn't name the location; it only shows shipping at $0.00. The plan didn't ask for more.\n- **Bookkeeper:** the export doc says the bookkeeper is told before a format change ships. Someone should tell them about the new column and run `npm run check` where `ledger-check` is installed before this merges.\n\nNothing has been pushed.",
+  "total_cost_usd": 0.7253590000000001,
+  "duration_ms": 115432,
+  "duration_api_ms": 111632,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 42058,
+    "cache_read_input_tokens": 556515,
+    "output_tokens": 13874
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 13874,
+      "cacheReadInputTokens": 556515,
+      "cacheCreationInputTokens": 42058,
+      "costUSD": 0.7253590000000001
+    }
+  }
+}

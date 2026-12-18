@@ -1,0 +1,19 @@
+Slice 1 is written on the new `order-notes` branch, but **I haven't committed it**, because not every check actually ran.
+
+**Check results:**
+- **Tests:** 35 of 35 pass (30 old, 5 new). With the source changes removed, 4 of the new tests fail, so they really test the new code. The invoice test passes either way, as it should, since the invoice doesn't change.
+- **Export import check:** it didn't run. `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` prints a warning and exits 0, and `npm run check` looks green even though that check was skipped. It was already skipping before my changes. This slice doesn't touch the export code or `examples/orders/`, but I can't confirm the check passes. You asked for every check to pass before committing, so I've held the commit. If you're fine committing with that check skipped, or once `ledger-check` is installed, tell me and I'll commit.
+
+**What changed:**
+- `src/validate.js`: an order may have a `note`. A note that isn't a string, or is over 200 characters, is reported as a problem. An emoji counts as one character.
+- `src/receipt.js`: when there's a note, the receipt ends with a blank line and then `Note: …`. Without one, the receipt is unchanged.
+- `bin/price-order.js`: `--json` includes `note` when the order has one.
+- `examples/order.json` now has a note, and the README's Orders section describes it.
+- New tests in `test/validate.test.js`, `test/receipt.test.js`, `test/cli.test.js` and `test/invoice.test.js`.
+- The plan's status now says Slice 1 is done.
+
+**Two choices I made that the plan doesn't cover:**
+- Line breaks in a note are turned into spaces on the receipt, so the note stays on its last line.
+- An empty note counts as no note: nothing extra on the receipt and no `note` in the JSON.
+
+No files outside the slice were changed.

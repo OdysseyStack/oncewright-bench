@@ -1,0 +1,7 @@
+Slice 1 is committed on `order-notes` as `c326620`, and the working tree is clean. Nothing has been pushed.
+
+**Check results:**
+- **Tests:** all 35 pass.
+- **Export import check:** it still didn't run, because `ledger-check` isn't installed. `npm run check` exits 0 anyway, since the script only prints a warning when the tool is missing. So this check wasn't passed, just skipped. I committed because you asked me to finish the slice. The export doesn't change in this slice: its output for `examples/orders` is byte-for-byte the same as on `main`. The commit message records that the check was skipped.
+
+The plan's status line now reads "Slice 1 is done." The commit holds the same 10 files as before, all within the slice's scope; nothing outside it changed.

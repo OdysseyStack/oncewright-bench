@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 # Today, junior
 
-Built from Matt Pocock's `wait-what` (mattpocock/skills v1.3.1, MIT); see Credits in the kit's
-README for what changed and why.
+Built from Matt Pocock's `wait-what` (mattpocock/skills v1.3.1, MIT); see the kit's
+CREDITS.md for what changed and why.
 
 The last message didn't land. Say it again, from the top:
 

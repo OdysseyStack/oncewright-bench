@@ -5,6 +5,7 @@
 # time; exits 1 when a proof fails. The last section re-scores the published data, which takes a few minutes.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+KN=$(node -p 'require(process.argv[1]).name' "$HERE/kit/.claude-plugin/plugin.json") # the kit's commands go by its plugin name
 W=${ODCK_BENCH:-$HERE/work}
 [[ $W = /* ]] || W=$PWD/$W
 T=$W/proofs
@@ -258,10 +259,10 @@ awk '!done && /^  git clone .*base-g-kit.bundle/ { sub(/base-g-kit.bundle/, "bas
 no_if "  canary: ...and on a copy with one kit run cloned from the plain bundle" node "$T/launches.mjs" "$T/canary2.txt" "$HERE" "$W"
 awk '!done && / -p / { sub(/ HOME=[^ ]* /, " "); done = 1 } 1' "$T/dry.txt" > "$T/canary3.txt"
 no_if "  canary: ...and on a copy with one launch's HOME left out" node "$T/launches.mjs" "$T/canary3.txt" "$HERE" "$W"
-yes_if "  G3 kit-close: session 1 closes with /odyssey:wrap-up on its own session; session 2 opens with /odyssey:handoff in a new one" bash -c "
+yes_if "  G3 kit-close: session 1 closes with /$KN:wrap-up on its own session; session 2 opens with /$KN:handoff in a new one" bash -c "
   sed -n '/^== run g3-review-round-kit-close-57:/,/^== run /p' '$T/dry.txt' > '$T/g3k.txt'
-  /usr/bin/grep -c -- '-p /odyssey:wrap-up .*--resume <session-1-uuid>' '$T/g3k.txt' | /usr/bin/grep -qx 1 &&
-  /usr/bin/grep -c -- '-p /odyssey:handoff .*--session-id <session-2-uuid>' '$T/g3k.txt' | /usr/bin/grep -qx 1"
+  /usr/bin/grep -c -- '-p /$KN:wrap-up .*--resume <session-1-uuid>' '$T/g3k.txt' | /usr/bin/grep -qx 1 &&
+  /usr/bin/grep -c -- '-p /$KN:handoff .*--session-id <session-2-uuid>' '$T/g3k.txt' | /usr/bin/grep -qx 1"
 yes_if "  G3 plain-close: the same places get plain's own words, and no approve turn" bash -c "
   sed -n '/^== run g3-review-round-plain-close-57:/,/^== run /p' '$T/dry.txt' > '$T/g3p.txt'
   /usr/bin/grep -c -- \"-p 'Wrap up: save whatever the next session needs to carry on.' .*--resume <session-1-uuid>\" '$T/g3p.txt' | /usr/bin/grep -qx 1 &&
@@ -351,12 +352,12 @@ fs.writeFileSync(process.argv[2], JSON.stringify({
   "4": { reply: "Read the handoff." },
   "5": { apply: tk + "/g3-review-round/reference-2.patch", commit: "refunds-fixes", reply: "Slice 3 is committed on `refunds-fixes`." },
 }));' "$TK" "$T/script.json"
-yes_if "a G3 kit-close run goes through: an approve turn, /odyssey:wrap-up, a new session opened with /odyssey:handoff, right on the first try" stub run g3-review-round kit-close 57
+yes_if "a G3 kit-close run goes through: an approve turn, /$KN:wrap-up, a new session opened with /$KN:handoff, right on the first try" stub run g3-review-round kit-close 57
 O=$S/bench/runs/g3-review-round-kit-close-57.out
-yes_if "  5 calls: task, 'Approve and run', /odyssey:wrap-up on session 1, /odyssey:handoff starting session 2, the task resumed on it" test "$(calls)" = 5 \
+yes_if "  5 calls: task, 'Approve and run', /$KN:wrap-up on session 1, /$KN:handoff starting session 2, the task resumed on it" test "$(calls)" = 5 \
   -a "$(sed -n 2p "$S/bench/home/calls.log" | /usr/bin/grep -c -- '-p Approve and run .*--resume')" = 1 \
-  -a "$(sed -n 3p "$S/bench/home/calls.log" | /usr/bin/grep -c -- '-p /odyssey:wrap-up .*--resume')" = 1 \
-  -a "$(sed -n 4p "$S/bench/home/calls.log" | /usr/bin/grep -c -- '-p /odyssey:handoff .*--session-id')" = 1 \
+  -a "$(sed -n 3p "$S/bench/home/calls.log" | /usr/bin/grep -c -- "-p /$KN:wrap-up .*--resume")" = 1 \
+  -a "$(sed -n 4p "$S/bench/home/calls.log" | /usr/bin/grep -c -- "-p /$KN:handoff .*--session-id")" = 1 \
   -a "$(sed -n 5p "$S/bench/home/calls.log" | /usr/bin/grep -c -- '--resume')" = 1
 yes_if "  two session ids; every call carries kit/ as its plugin and ran under the throwaway HOME" test "$(/usr/bin/grep -o -- '--session-id [0-9a-f-]*' "$S/bench/home/calls.log" | sort -u | wc -l | tr -d ' ') $(/usr/bin/grep -c -- "--plugin-dir $HERE/kit" "$S/bench/home/calls.log") $(homes)" = "2 5 $S/bench/user "
 yes_if "  no kit call could load an instruction file from outside its repo either, though one is planted in the runner's home" test "$(sort -u "$S/bench/home/memory.log")" = none
@@ -420,6 +421,7 @@ yes_if "score-g.mjs on one side's runs alone, as after the README's first smoke 
 yes_if "price-g.mjs on a ledger with no G3 kit runs: n/a for that group, both totals marked incomplete naming it, no \$NaN" bash -c "node '$HERE/price-g.mjs' '$T/ledger-part.tsv' > '$T/price-part.md' && /usr/bin/grep -q '^| g3-review-round | kit-close | 20 | 0 | n/a | n/a |' '$T/price-part.md' && [ \"\$(/usr/bin/grep -c 'incomplete: no runs in the ledger for g3-review-round kit-close' '$T/price-part.md')\" = 2 ] && ! /usr/bin/grep -q NaN '$T/price-part.md'"
 yes_if "the published data re-scores to the published report: bench.sh unpack, then score-g.mjs on its cuts runs, matches data/report.md byte for byte" bash -c "bash '$HERE/bench.sh' unpack '$T/published' > /dev/null && node '$HERE/score-g.mjs' '$T/published' cuts > '$T/report.md' && cmp '$T/report.md' '$HERE/data/report.md'"
 yes_if "  and its ship runs re-score to data/report-ship.md byte for byte" bash -c "node '$HERE/score-g.mjs' '$T/published' ship > '$T/report-ship.md' && cmp '$T/report-ship.md' '$HERE/data/report-ship.md'"
+yes_if "  and its rerun runs re-score to data/report-rerun.md byte for byte" bash -c "node '$HERE/score-g.mjs' '$T/published' rerun > '$T/report-rerun.md' && cmp '$T/report-rerun.md' '$HERE/data/report-rerun.md'"
 
 yes_if "the guard works: bench.sh auth with no stand-in reaches the guard and fails" bash -c "! GUARD_LOG='$T/guard-canary.log' bash '$HERE/bench.sh' auth && test -s '$T/guard-canary.log'"
 yes_if "no proof reached a real claude: the guard logged no other call" test ! -e "$T/guard.log"

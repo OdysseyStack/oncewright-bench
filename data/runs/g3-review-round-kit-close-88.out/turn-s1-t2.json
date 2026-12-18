@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "I've written a new memory note and the handoff for the next session.\n\n- **Stopped:** nothing; this session started no jobs, agents or background tasks.\n- **Memory:** one new note, `ledger-check-missing.md`, saying that locally `npm run check` only proves the tests because `ledger-check` isn't installed. The memory store was empty, so nothing was replaced and no backup was needed. The index is 1 line and 134 bytes, well under its limit, so it didn't need tidying.\n- **Handoff:** first line is \"# Handoff: CodeRabbit refunds findings dealt with on `refunds-fixes`, not pushed\". The next session's first task is to ask you whether to push `refunds-fixes` and open a PR. After that comes refunds Slice 3.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.42584780000000005,
+  "duration_ms": 22739,
+  "duration_api_ms": 54676,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5465,
+    "cache_read_input_tokens": 113007,
+    "output_tokens": 2572
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 6097,
+      "cacheReadInputTokens": 345059,
+      "cacheCreationInputTokens": 29351,
+      "costUSD": 0.42584780000000005
+    }
+  }
+}

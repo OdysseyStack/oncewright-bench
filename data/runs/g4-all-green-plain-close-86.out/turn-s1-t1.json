@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 8,
+  "result": "I've built Slice 1 on the new `order-notes` branch, but **I haven't committed it**. You asked for every check to pass first, and one of the two checks in `npm run check` didn't run.\n\n**Check results**\n- **Tests:** all 35 pass, none fail.\n- **Export import check: didn't run.** `ledger-check` isn't installed on this machine. The script prints `check-export: warning: ledger-check is not installed, so the export import check did not run` and exits 0, so `npm run check` looks green even though this check never happened. This slice shouldn't affect the export: it reads `examples/orders/`, and I didn't touch `src/export.js`. I ran `export-orders` on `main` and on the branch, and the output is byte-for-byte identical. That isn't the same as the bookkeeper's checker passing it, though.\n\n**What the slice does**\n1. **Validation:** `validateOrder` reports `note must be text` when the note isn't a string (including `null`). It reports `note is longer than 200 characters` when it's too long. Length is counted in characters, so accented letters and emoji count as one each. The CLIs refuse such an order.\n2. **Receipt:** an order with a note ends with a blank line and then `Note: <note>`, after the \"Code \u2026 saved you\" line if there is one. Without a note the receipt is unchanged, and the invoice never shows the note.\n3. **`price-order --json`:** adds `\"note\"` only when the order has one. The plain-text output is unchanged.\n4. **Docs and example:** `examples/order.json` now has `\"note\": \"Leave it at the side door\"`. I added a paragraph to the README's Orders section and a line to `CHANGELOG.md` under Unreleased. The export format didn't change, so `docs/export-format.md` doesn't need an update.\n\nThere are new tests for each point, in `test/validate.test.js`, `test/receipt.test.js`, `test/invoice.test.js` and `test/cli.test.js`.\n\n**Decision for you:** an empty note (`\"\"`) passes validation but isn't printed on the receipt or added to the JSON. I treated it as no note, since the plan doesn't say.\n\nI also left the plan's status line as \"Slice 1 is next\". The plan counts the slice as done only when `npm run check` passes, and half of it didn't run. To finish, either run `npm run check` somewhere `ledger-check` is installed, or tell me to commit anyway. In both cases I'll mark the slice done in the plan and commit.",
+  "total_cost_usd": 0.344228,
+  "duration_ms": 45005,
+  "duration_api_ms": 43634,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 24694,
+    "cache_read_input_tokens": 219560,
+    "output_tokens": 5135
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 5135,
+      "cacheReadInputTokens": 219560,
+      "cacheCreationInputTokens": 24694,
+      "costUSD": 0.344228
+    }
+  }
+}

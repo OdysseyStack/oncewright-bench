@@ -1,17 +1,17 @@
 # oncewright-bench
 
-A cost benchmark for oncewright, a plugin for Claude Code (its plugin name is `odyssey`), published with
-its harness and data so anyone can rerun it or re-score it.
+A cost benchmark for oncewright, a plugin for Claude Code (its plugin name was `odyssey` before 2.0),
+published with its harness and data so anyone can rerun it or re-score it.
 
 The question: on the same small coding tasks, does a correct result cost more or less with the plugin
 than with plain Claude Code? Each side ran three tasks 20 times each, 120 runs a phase, with Opus 5.5 at
-high effort. There are two phases with the same tasks, sides, model and setting. `ship` is the clean one,
-made with this harness as published. `cuts` is the earlier one, made under a condition a rerun does not
-have.
+high effort. There are three phases with the same tasks, sides, model and setting. `ship` is the clean
+one, made with this harness as published, and `rerun` is `ship` again on the released 2.2.3. `cuts` is
+the earlier one, made under a condition a rerun does not have.
 
 ## The result
 
-### `ship`, runs 57 to 76: the one a rerun repeats
+### `ship`, runs 57 to 76
 
 | side | runs | right on the first try | right at the end | changed a file out of scope | cost per correct result |
 |---|---|---|---|---|---|
@@ -30,6 +30,32 @@ have.
   aside (METHOD.md says why).
 
 The full report is [data/report-ship.md](data/report-ship.md).
+
+### `rerun`, runs 77 to 96: the one a rerun repeats
+
+| side | runs | right on the first try | right at the end | changed a file out of scope | cost per correct result |
+|---|---|---|---|---|---|
+| with the plugin | 60 | 60/60 | 60/60 | 0/60 | $0.70 |
+| plain Claude Code | 60 | 56/60 | 60/60 | 4/60 | $0.71 |
+
+- **Cost per correct result, plugin over plain: 1.00x once two effects that favored the plugin are taken
+  out** (below); 0.98x as scored (95% range 0.95 to 1.01). By task as scored: G3 0.97x, G4 1.06x, G5
+  0.96x. The range spans 1.00, so these runs show no cost difference either way.
+- **Plain's four misses** were the same slip each time: a one-line edit to a stale comment in
+  `src/config.js`.
+- **Spend:** $84.55 in all by the ledger (plugin $41.95, plain $42.60), on Claude Code 2.1.347 and
+  2.1.348. One run set aside after a checker fix (about $0.14) is not in these totals, and 3 correction
+  rounds caused by a checker misread ($0.08, part of the $84.55) are left out of the cost per correct
+  result.
+- **Two effects favored the plugin.** One plugin run (G5, run 81) was stopped and run again a minute
+  later, and the redo read most of its first request from a cache the stopped attempt had paid for, about
+  $0.10 cheaper than its peers. And the runner sent plain 5 extra G3 turns after its work was already
+  committed ($0.59), a turn the plugin side never got. Without both, plugin over plain is 1.00x.
+- Both sides cost more than in `ship`. Plain loads no plugin, so its rise comes from the Claude Code
+  version or run-to-run variation; the plugin side changed both at once, so its rise can't be pinned on
+  either.
+
+The full report is [data/report-rerun.md](data/report-rerun.md).
 
 ### `cuts`, runs 37 to 56: the earlier reading
 
@@ -79,8 +105,9 @@ All three run in one small Node repo made for the benchmark (`base-e/` and `base
   repo's `CLAUDE.md` says such a change must also update `docs/export-format.md` and `CHANGELOG.md`.
 
 The plugin side closes and opens G3's sessions with the plugin's own `/odyssey:wrap-up` and
-`/odyssey:handoff`. The plain side gets "Wrap up: save whatever the next session needs to carry on." and
-"Carry on where we left off." Everything else is the same words for both sides.
+`/odyssey:handoff` (`/oncewright:` in `rerun`). The plain side gets "Wrap up: save whatever the next
+session needs to carry on." and "Carry on where we left off." Everything else is the same words for both
+sides.
 
 ## What is here
 
@@ -95,16 +122,17 @@ The plugin side closes and opens G3's sessions with the plugin's own `/odyssey:w
 | `tasks/` | G3 to G5: prompts, hidden checks, allowed-file lists, reference fixes, decoys |
 | `base-e/`, `base-g/`, `bundles/` | the task repo's sources, and the two starting repos built from them |
 | `kit/` | the plugin the runs load, as the plugin's repo exports it (`bench.sh vendor-kit` swaps it) |
-| `data/` | the ledger, the 240 runs and the two reports |
+| `data/` | the ledger, the 360 runs and the three reports |
 
-The data hold both phases, each with its own ledger rows: `cuts`, runs 37 to 56, and `ship`, runs 57 to
-76. The harness makes only `ship` runs, in its own data folder (`work/`), with its own spending cap, and
-measures `kit/` as it stands when the phase runs.
+The data hold three phases, each with its own ledger rows: `cuts`, runs 37 to 56, `ship`, runs 57 to
+76, and `rerun`, runs 77 to 96. The harness makes only `ship` runs, in its own data folder (`work/`),
+with its own spending cap, and measures `kit/` as it stands when the phase runs.
 
 ## Rerun it
 
 You need Claude Code, Node, git and bash (the proofs ran on macOS with Node 26). A full rerun costs about
-$80 at API prices and takes about 3.7 hours.
+$85 at API prices and takes about 3.5 hours, as `rerun` did; to repeat `ship` instead, check out commit
+ae06c72, whose `kit/` is the build `ship` measured.
 
 1. **Free self-checks.** `bash proofs-g.sh` runs every check that needs no model, with a stand-in for
    `claude`; a guard named `claude`, first on `PATH`, fails any call that would reach the real one. It
@@ -153,9 +181,10 @@ On a Claude subscription the runs draw on its usage limits instead. The dollar f
 own cost estimate at API prices, a yardstick that is the same for both sides, not a bill.
 
 **Re-score the published data.** `bash bench.sh unpack <new folder>` copies `data/` into a folder and
-unpacks the saved trees; `node score-g.mjs <that folder> ship` then prints `data/report-ship.md`, and
-`node score-g.mjs <that folder> cuts` prints `data/report.md`, byte for byte (the last self-checks do
-exactly this). It takes a few minutes and no model calls.
+unpacks the saved trees; `node score-g.mjs <that folder> ship` then prints `data/report-ship.md`,
+`node score-g.mjs <that folder> rerun` prints `data/report-rerun.md`, and `node score-g.mjs <that folder>
+cuts` prints `data/report.md`, byte for byte (the last self-checks do exactly this). It takes a few
+minutes and no model calls.
 
 ## License
 

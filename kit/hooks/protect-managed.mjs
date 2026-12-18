@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// PreToolUse hook: keep Claude's edit tools off the files /odyssey:setup stamped.
+// PreToolUse hook: keep Claude's edit tools off the files /oncewright:setup stamped.
 //
 // A kit-owned file, such as a rule in .claude/rules/odyssey/, starts with the line
-// <!-- odyssey-managed v<version> sha256:<hash> -->, and re-running /odyssey:setup
+// <!-- odyssey-managed v<version> sha256:<hash> -->, and re-running /oncewright:setup
 // upgrades it by that hash. An edit in place would turn the next upgrade into a diff to
 // approve, so Edit, Write, MultiEdit and NotebookEdit are blocked on any file whose first
 // line is the stamp, whole (lib/stamp.mjs): a first line that only mentions it is the user's.
@@ -23,7 +23,7 @@ try {
   if (STAMP.test(head.toString("utf8", 0, size).split("\n", 1)[0])) {
     process.stderr.write(
       `Blocked: ${filePath} is managed by the Odyssey kit: its first line carries the ` +
-        `odyssey-managed stamp, and /odyssey:setup upgrades it. Put project rules in ` +
+        `odyssey-managed stamp, and /oncewright:setup upgrades it. Put project rules in ` +
         `CLAUDE.md instead. To take the file over, a human removes the stamp line.\n`,
     );
     process.exit(2);

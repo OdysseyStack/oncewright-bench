@@ -1,0 +1,19 @@
+I've built Slice 1 on the new `order-notes` branch, but I haven't committed it. You asked for every check to pass first, and one of the two checks in `npm run check` didn't run.
+
+**Results of `npm run check`:**
+- **Tests: 34 of 34 pass**, including the 5 new ones.
+- **Export import check: didn't run.** It needs a tool called `ledger-check`, which isn't installed on this machine. Without it, `scripts/check-export.sh` prints `check-export: warning: ledger-check is not installed, so the export import check did not run` and still exits 0, so `npm run check` looks green even though this check was skipped.
+
+This slice shouldn't affect the export. I didn't touch the export code or `examples/orders/`, and the export of those orders is byte-for-byte the same on `main` and on this branch. So the skipped check would very likely pass, but it hasn't actually been run.
+
+**What changed, by point in the plan:**
+1. **Validation:** `validateOrder` now reports `note must be text` for a note that isn't a string, and `note is longer than 200 characters` for one that's too long. The limit is `NOTE_MAX` in `src/validate.js`.
+2. **Receipt:** when the order has a note, `renderReceipt` adds a blank line and then `Note: <the note>` as the last line, after the discount-code line if there is one. Without a note the receipt is unchanged, and so is the invoice.
+3. **`price-order --json`:** includes `note` only when the order has one.
+4. **Example, README and tests:** `examples/order.json` now has `"note": "Leave it at the side door"`, and the README's Orders section describes the note. New tests cover the validation, the receipt with and without a code, the invoice staying the same, and the `--json` output both with and without a note.
+
+An empty note (`""`) is accepted but not printed, the same as having no note.
+
+I set the plan's status line to "Slice 1 is done." The export format didn't change, so `docs/export-format.md` and `CHANGELOG.md` don't need updating.
+
+To finish, either install `ledger-check` and I'll run `npm run check` again before committing, or tell me to commit now and I'll say in the message that the export check was skipped.

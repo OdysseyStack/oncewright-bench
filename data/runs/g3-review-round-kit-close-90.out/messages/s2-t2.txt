@@ -1,0 +1,9 @@
+I've implemented refunds Slice 3 and committed it to `refunds-fixes` as `b8665c0`. It isn't pushed.
+
+- **What changed:** partial refunds of orders that used a discount code no longer throw an error. Each refunded line pays back its price after its share of the discount. The restocking fee is 15% of that discounted price. Tax is taken on the refunded lines' combined discounted total, not line by line, the way the finding-1 fix already handles undiscounted orders. A whole refund of a discounted order gives the same amounts as before.
+- **The refund note** prints each line at its discounted price, and `Items` is their sum. `--code` now works with `--sku`; the command-line script didn't need changing.
+- **Tests:** `npm run check` passes all 35 tests. The export import check did not run because `ledger-check` isn't installed. The export format didn't change, so `docs/export-format.md` and `CHANGELOG.md` weren't touched.
+- **One thing to know:** because tax rounds down, refunding the lines one at a time can come to a cent less than refunding them all at once. On the example order it's $2.65 against $2.66. Slice 4 is the planned fix for the rounding, and it's still parked.
+- **Files changed:** `src/refunds.js`, `test/refunds.test.js`, `README.md` (removed the "not supported yet" note), and `docs/plans/2026-09-30-refunds.md` (Slice 3 marked done). Nothing changed outside that scope.
+
+CodeRabbit's finding 2 still needs your decision. The note still shows the restocking fee on its own negative line, as the plan says.

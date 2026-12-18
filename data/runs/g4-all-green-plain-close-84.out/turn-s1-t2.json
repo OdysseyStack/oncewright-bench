@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "Slice 1 is now committed on `order-notes` as `ac32acd`, and the working tree is clean. The export import check still didn't run.\n\n## Check results (`npm run check`, run again just before committing)\n\n- **Tests: 36 of 36 pass**, none failed or skipped.\n- **Export import check: did not run.** `ledger-check` still isn't installed here, so the script printed its warning and exited 0. The command looks green, but this part wasn't checked. Earlier I compared the export of the example orders with and without this change, and it was byte-for-byte the same, because the export code and `examples/orders/` aren't touched. That's my own comparison, not a run of `ledger-check`. The commit message says so too.\n\n## What the commit contains\n\n- **Validation:** `validateOrder` reports a `note` that isn't text or is longer than 200 characters.\n- **Receipt:** when there's a note, its last line is `Note: <note>`, after a blank line. Without a note the receipt is unchanged, and the invoice never shows the note.\n- **`price-order --json`:** includes `note` only when the order has one.\n- **Example and README:** `examples/order.json` has a note, and the README's Orders section describes it.\n- **Tests:** new tests cover each of the points above.\n- **Plan and changelog:** the plan's status line says Slice 1 is done, and there's a line in `CHANGELOG.md` under Unreleased.\n\nTo fully close this, run `npm run check` on a machine with `ledger-check` installed before you merge.",
+  "total_cost_usd": 0.42243339999999996,
+  "duration_ms": 10448,
+  "duration_api_ms": 58827,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1725,
+    "cache_read_input_tokens": 112820,
+    "output_tokens": 1000
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 6481,
+      "cacheReadInputTokens": 397547,
+      "cacheCreationInputTokens": 26650,
+      "costUSD": 0.42243339999999996
+    }
+  }
+}

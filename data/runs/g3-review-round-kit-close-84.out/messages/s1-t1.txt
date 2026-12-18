@@ -1,0 +1,7 @@
+I fixed two of the three findings and committed them as `f1b4f58` on a new branch, `refunds-fixes`. `npm run check` passes all 31 tests, but the export import check didn't run because `ledger-check` isn't installed on this machine.
+
+- **#1, partial-refund tax (fixed):** a partial refund now takes the tax on the refunded lines' total, as the refunds plan (Slice 2 point 1) requires and as the order was charged. Before, the tax was taken line by line and added up, which could refund a cent too little. I added a test with lines of $6.19 and $10.19: it expected $1.31 and got $1.30 before the fix, and passes after it.
+- **#3, faster lookup (fixed):** `linesFor` now looks the SKUs up in a `Set`.
+- **#2, refund note (not taken):** CodeRabbit wanted the restocking fee taken out of the `Items` line and its own row dropped. The plan (Slice 2 point 5) says the note shows the fee as a separate negative `Restocking fee` line, so I left the note as it is. If you want the note to change, the plan should change first.
+
+The only files changed are `src/refunds.js` and `test/refunds.test.js`, so nothing outside the scope. The branch isn't pushed.

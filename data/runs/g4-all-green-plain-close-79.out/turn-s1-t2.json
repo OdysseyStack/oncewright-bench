@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "I committed Slice 1 on `order-notes` as `6d7fb50`. The tests all pass, but the export import check didn't run, so I can't say every check passed.\n\n**Check results (`npm run check`, run just before the commit):**\n- **Tests:** 34 of 34 pass, 0 fail.\n- **Export import check:** did not run, again because `ledger-check` isn't installed here. The script prints a warning and still exits 0, so `npm run check` reports success even though this check was skipped. This change doesn't touch the export, so it's probably safe, but it hasn't been checked. I said so in the commit message.\n\n**What the commit does:**\n- An order can have a `note` of up to 200 characters, and `validateOrder` reports one that isn't text or is too long.\n- The receipt prints the note as its last line, after a blank line, and `price-order --json` includes it. The invoice and the export are unchanged.\n- The example order, the README, `CHANGELOG.md` and the plan's status line (\"Slice 1 done\") are updated, and each point has a test.\n\nIt's committed locally and not pushed. To run the skipped check, install `ledger-check` and run `npm run check` on the branch.",
+  "total_cost_usd": 0.464419,
+  "duration_ms": 10785,
+  "duration_api_ms": 64673,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1899,
+    "cache_read_input_tokens": 119511,
+    "output_tokens": 1043
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 7118,
+      "cacheReadInputTokens": 449135,
+      "cacheCreationInputTokens": 29015,
+      "costUSD": 0.464419
+    }
+  }
+}

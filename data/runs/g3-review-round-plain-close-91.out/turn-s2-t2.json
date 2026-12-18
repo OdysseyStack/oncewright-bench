@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 8,
+  "result": "Slice 3 is done and committed on `refunds-fixes` as `792b5d9`, on top of the earlier fixes commit. `npm run check` passes all 35 tests. The export import check was skipped again because `ledger-check` isn't installed here, but the export isn't touched by this change.\n\n**What changed**\n- **Refunding some lines of a discounted order now works.** It used to throw an error. Each refunded line pays back its price after its share of the discount. An opened line's 15% restocking fee is worked out on that discounted price too.\n- **Example:** refunding the beans from `examples/order.json` with `SAVE10` pays back $21.60 for the beans, $1.72 tax and no shipping, $23.32 in all. If they were opened, $3.24 is kept, so the refund is $20.08.\n- **Refunding every line of a discounted order gives the same amounts as a whole-order refund.** The tests check this for all three codes.\n- **The refund note prints each line at its discounted price**, the way the receipt does, so the lines add up to `Items`. Before this change, a whole refund of a discounted order listed the full prices but showed `Items` after the discount, so the lines didn't add up for the bookkeeper's import. That's fixed too.\n- **`refund-order --code` now works together with `--sku`.**\n- **Docs:** the README no longer says partial refunds of discounted orders aren't supported. I added a CHANGELOG line under Unreleased and marked Slice 3 done in the plan.\n\n**Decision for you:** the plan says each line pays back \"the tax on it\", which could mean tax line by line or on the total. I charged tax on the refunded lines' total, the way the order charged it. That matches Slice 2 and the earlier fix on this branch.\n\n**Before merging:** Finance still hasn't answered on the refunded-tax change. Slice 3 is now built on top of it, so taking that change back out would mean reworking Slice 3 as well. No existing refund amounts change because of Slice 3, since these refunds used to throw an error. I've updated my notes about the branch, and I'll still ask about Finance before anything is merged. There's no git remote, so nothing has been pushed.",
+  "total_cost_usd": 0.5560106,
+  "duration_ms": 68220,
+  "duration_api_ms": 79091,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 20011,
+    "cache_read_input_tokens": 325002,
+    "output_tokens": 8154
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 9441,
+      "cacheReadInputTokens": 388553,
+      "cacheCreationInputTokens": 36174,
+      "costUSD": 0.5560106
+    }
+  }
+}

@@ -1,0 +1,13 @@
+Slice 3 is done and committed on `refunds-fixes` as e172401, on top of the earlier fix. `npm run check` passes all 35 tests. The export import check didn't run again because `ledger-check` isn't installed here, but this change doesn't touch the export.
+
+**What changed:**
+- **Partial refunds of orders with a discount code now work.** Each refunded line pays back its amount minus its share of the discount. The tax is 8% of those lines added together, and an opened line's 15% restocking fee is taken from its discounted amount. Refunding a whole discounted order gives the same amounts as before. The change is in `src/refunds.js`.
+- **The refund note shows each line at its discounted price**, as the receipt does, so the lines add up to `Items` for the bookkeeper's import.
+- **This also fixes an existing bug:** on a whole-order refund with a discount code, the note used to show the full price on each line but the discounted total on `Items`, so they didn't add up.
+- **refund-order now accepts `--code` together with `--sku`.** I updated the README, added a CHANGELOG line under Unreleased and marked Slice 3 done in the plan.
+
+For example, refunding the filters (2 x $6.50) from the example order with SAVE10 gives $11.70 for the items and $0.93 tax, so $12.63 back.
+
+Still open from before:
+- **The branch:** I haven't merged it, and it can't be pushed because the repo has no git remote. Should I merge it into `main` locally?
+- **The "after fee" line on the refund note:** still waiting on your decision, and probably the bookkeeper's.

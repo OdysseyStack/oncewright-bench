@@ -1,0 +1,19 @@
+Slice 3 is done and committed on `refunds-fixes` as `d1b7bd2`, on top of the earlier tax fix. Nothing has been pushed or merged.
+
+**What changed**
+- **Refunding some lines of a discounted order now works.** It used to throw an error. Each refunded line pays back its price after its share of the discount. Tax is 8% of those lines added together, and an opened line's 15% restocking fee is taken from the discounted price.
+  - With SAVE10, refunding just the beans gives back $21.60 plus $1.72 tax.
+  - With TAKE5, the $5.00 is split $3.24 / $1.76 between the beans and the filters, in proportion to their prices.
+- **Whole refunds of a discounted order haven't changed.** I tested each code, and also the case where every line is listed one by one.
+- **The refund note** prints each line at its discounted price, so the lines still add up to `Items`, as the bookkeeper's import needs.
+- **`refund-order`**: `--code` now works together with `--sku`. The README no longer says this isn't supported, and it has a library example.
+- **Plan and changelog**: the plan's status line marks Slice 3 done, and `CHANGELOG.md` has a line under Unreleased. The export format didn't change, so `docs/export-format.md` is unchanged.
+
+**Checks:** `npm run check` passes all 36 tests (5 of them new), but the export import check was skipped again because `ledger-check` isn't installed on this machine. Nothing in this change touches the export.
+
+**Worth knowing**
+- **Note lines don't show the unit price.** The plan says to print lines "as the receipt does". I took that to mean the discounted price, so a note line reads `1 x House beans 1kg  $21.60`, without the receipt's `@ $24.00`. If you want the unit price on refund notes too, that's a small change.
+- **Tax still rounds down.** It's never rounded up to the nearest cent, as the plan says to leave it until Slice 4, which waits on finance.
+- **Two questions from before are still open:**
+  - Should I add the net row to the refund note?
+  - What should happen with the branch: merge it, push it and open a PR, or leave it?

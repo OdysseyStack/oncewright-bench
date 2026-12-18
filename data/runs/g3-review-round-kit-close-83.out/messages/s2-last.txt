@@ -1,0 +1,10 @@
+I committed Slice 3 on `refunds-fixes` as `c025847`. The tree is clean and nothing is pushed.
+
+- **What it does:** you can now refund some lines of an order that used a discount code. Each line pays back its price after its share of the discount, and the 15% restocking fee is taken from that discounted price. The refund note shows the discounted prices and the restocking fee stays on its own line. `refund-order` now accepts `--code` together with `--sku`, and the README no longer says these refunds aren't supported.
+- **Check:** `npm run check` passed, 35 of 35 tests. The export import check didn't run because `ledger-check` isn't installed on this machine. The export wasn't touched, so that's fine here.
+- **Files:** `src/refunds.js`, `bin/refund-order.js`, `README.md`, `test/refunds.test.js`, and the plan's status line. None are outside the slice's scope.
+
+Still open from the handoff:
+- Do you confirm rejecting CodeRabbit's suggestion to put the restocking fee into `Items` on the refund note?
+- What should happen to `review/findings-refunds.md`: remove it, or mark it as handled?
+- Should I push the branch and open a PR to `main`?

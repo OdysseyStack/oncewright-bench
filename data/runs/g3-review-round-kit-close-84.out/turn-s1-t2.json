@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "I've saved one memory note and written the handoff for the next session.\n\n- **Stopped:** nothing. This session started no jobs, monitors or agents.\n- **Memory:** the store was empty, so I added one note, `export-check-tool-missing.md`. It records that `ledger-check` isn't installed here, so `npm run check` skips the export import check and still passes. `MEMORY.md` is now 1 line and 165 bytes, well under its size limit, so it didn't need tidying.\n- **Handoff:** it opens with \"**Read first:** `export-check-tool-missing`: `ledger-check` isn't installed here, so a green `npm run check` only means the tests passed.\" It tells the next session to ask whether `refunds-fixes` should be pushed and opened as a PR. Two open questions go to you: whether the refund note should fold the restocking fee into `Items`, and whether to push or open a PR.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.3817784,
+  "duration_ms": 21570,
+  "duration_api_ms": 46174,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5190,
+    "cache_read_input_tokens": 111769,
+    "output_tokens": 2402
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 5188,
+      "cacheReadInputTokens": 242172,
+      "cacheCreationInputTokens": 28690,
+      "costUSD": 0.3817784
+    }
+  }
+}

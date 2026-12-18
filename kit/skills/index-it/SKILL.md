@@ -8,10 +8,22 @@ disable-model-invocation: true
 
 Restructure the memory store for the project this session is in: `MEMORY.md`
 becomes a **router** whose hooks are good enough to decide relevance without
-opening anything, topic hubs hold the clusters, and supersession is recorded
-where a machine can read it.
+opening anything, topic hubs hold the clusters, and each memory says how things
+stand now.
 
-It never deletes. It proposes.
+It proposes first, and changes the store only when you run it with `apply` or
+`retire`. Text that a newer fact replaces is deleted, not marked or moved to an
+archive, so no session reads old state as current. Before its first change that
+deletes or replaces text, a run copies the whole store to a dated folder beside it
+(`<store>` is the survey's `store` field):
+
+```bash
+test -f "<store>/MEMORY.md" && mkdir -p "<store>/../memory-backups" && cp -R "<store>/." "<store>/../memory-backups/$(date +%Y%m%d-%H%M%S)"
+```
+
+If the copy fails, delete nothing and say so. To restore a deleted file, copy it
+from that run's folder in `memory-backups/` back into the store and put its index
+or hub line back.
 
 ## The three laws
 
@@ -26,31 +38,38 @@ themselves, and the corruption compounds silently because each pass looks
 locally reasonable. If you have not read the file's body this run, you may not
 write its hook: carry the old line through untouched and say so in the report.
 
-**2. Append and mark; do not rewrite bodies.** Memory bodies are append-only.
-When a fact is superseded, you add the new block and stamp the old one — you do
-not edit the old claim into the new one. But a pure append-only store has its
-own failure: the old and new versions coexist and the reader has to guess which
-is current. So every supersession is recorded in frontmatter (below), not left
-as prose the reader has to notice.
+**2. Replace and delete.** A memory says how things stand now. When a fact is
+superseded, the current text stays and the old text is deleted, so the reader
+never has to guess which version is current. Deleting is not paraphrasing:
+before old text goes, every fact in it that is still true is carried into the
+current text word for word (law 1 still holds). The user's rulings stay verbatim
+with their date, and go only when a newer ruling of theirs on the same point
+replaces them.
 
 **3. Route by type before topic.** Episodic memories (dated lane state, session
 handoffs, "where the PR stands") rank by **recency** — newest first, and the
-stale ones belong in an archive hub. Procedural and semantic memories (rules,
+stale ones are retirements. Procedural and semantic memories (rules,
 corrections, vendor facts) rank by **topic** and have no useful recency order.
 Mixing them into one ranked list degrades both. Keep them in separate index
 sections and never sort them together.
 
 ## Run modes
 
-- `/odyssey:index-it` — **propose only.** Survey, read, and produce the plan. Writes
+- `/oncewright:index-it` — **propose only.** Survey, read, and produce the plan. Writes
   nothing except the survey output. This is always the first run on a store.
-- `/odyssey:index-it apply` — apply the restructure: hubs, hooks, supersession stamps,
-  index rewrite. Still never deletes; retirements stay proposals.
-- `/odyssey:index-it retire` — after the user has approved specific retirements by name,
-  move only those files to `archive/`, drop their index lines, and drop or repoint each hub
-  link to them, so the survey's `dangling_links` stays empty.
+- `/oncewright:index-it apply` — apply the restructure: hubs, hooks, supersessions (the old
+  text deleted, after the backup), renames, index rewrite. It deletes no whole file:
+  retirements stay proposals.
+- `/oncewright:index-it retire` — after the user has approved specific retirements by name,
+  delete only those files (after the backup), drop their index lines, and drop or repoint
+  each hub link to them, so the survey's `dangling_links` stays empty.
 
-Arguments naming a path (`/odyssey:index-it ~/some/repo`) survey that project's store
+A store kept under older rules may hold an `archive/` folder (the survey does not list it,
+so look), files stamped `superseded_by` (the survey's field of that name), or stacked state
+blocks marked superseded. The proposal lists the folder and the stamped files as
+retirements, and `apply` collapses the stacked blocks to the current one.
+
+Arguments naming a path (`/oncewright:index-it ~/some/repo`) survey that project's store
 instead of the current one.
 
 ## 1. Survey
@@ -108,12 +127,16 @@ Use the counts for the opposite purpose:
 
 Read every file you intend to touch. Produce four lists:
 
-1. **Supersession** — pairs where a newer memory replaces an older one. Propose
-   a `superseded_by` stamp, never a merge of the two texts.
-2. **Duplication** — two files covering one fact. Propose which is canonical.
-   Do not merge bodies; make one a stamped pointer to the other.
+1. **Supersession** — a newer memory or block replaces an older one. Propose
+   deleting the older text once its still-true facts are carried forward word
+   for word. A file whose name contradicts its body: propose a rename, links
+   included.
+2. **Duplication** — two files covering one fact. Propose which is canonical;
+   any fact only the other holds is carried into it word for word, and the
+   other becomes a retirement.
 3. **Retirement** — closed lanes, spent pointers, provenance nothing will route
-   on. These leave the index, not the disk.
+   on, and an `archive/` folder or files stamped `superseded_by`, left by older
+   rules. These are deleted from the disk, not only from the index.
 4. **Typing and dating** — files missing `metadata.type`, or carrying dated
    state with no `asof`.
 
@@ -121,11 +144,7 @@ On the first run this is the whole output. Present it and stop.
 
 ## 4. Restructure (apply mode)
 
-Back the index up first:
-
-```bash
-cp "<store>/MEMORY.md" "<backup dir>/MEMORY.md.bak"   # <store> = the survey's `store` field
-```
+Back the store up first, with the copy line at the top of this file.
 
 **Index layout**, in this order, by law 3:
 
@@ -136,7 +155,7 @@ cp "<store>/MEMORY.md" "<backup dir>/MEMORY.md.bak"   # <store> = the survey's `
 ## Traps that fire often
 ## Rules and corrections
 ## Domain topics
-## Reference and archive → hubs
+## Reference → hubs
 ```
 
 **Hub rules.** A hub is an ordinary memory file (`type: reference`) whose body
@@ -186,13 +205,11 @@ description: <one line; this is what recall matches on>
 metadata:
   type: user | feedback | project | reference
   asof: 2026-09-18            # when this was last known true — dated state only
-  superseded_by: <slug>       # set when another memory replaces this one
 ---
 ```
 
-A stamped file keeps its body intact and gains a dated block at the end saying
-what replaced it and why. `type` is load-bearing, not decoration: it decides
-which index section the memory routes into (law 3).
+`type` is load-bearing, not decoration: it decides which index section the
+memory routes into (law 3).
 
 ## 6. Verify
 
@@ -202,8 +219,8 @@ Re-run the survey. The run has failed unless:
 - `dangling_links` is empty — no pointer to a file that does not exist.
 - `index.over_target` is false (the bytes and the lines both under target),
   and no hub is over target.
-- The file count is unchanged, or changed only by hubs you created and by the retirements the
-  user approved (the survey doesn't count `archive/`).
+- The file count is unchanged, or changed only by hubs you created, renames, and the
+  retirements the user approved, each named in the report.
 
 ## 7. Report
 
@@ -211,6 +228,6 @@ Re-run the survey. The run has failed unless:
 - Hooks rewritten from source vs. carried through untouched (law 1).
 - The four proposal lists, as decisions the user owes.
 - Any threshold still breached, and what would fix it.
-- Where the backup is.
+- Where the backup is, and each file deleted or renamed.
 
 Never report a store as clean on a survey you did not re-run.

@@ -1,0 +1,9 @@
+I went through CodeRabbit's three findings: I accepted two, rejected one and deferred none. The fixes are committed as `75a4378` on the new branch `refunds-fixes`. `npm run check` passed all 31 tests, but the export import check didn't run because `ledger-check` isn't installed. Nothing was pushed.
+
+1. **Tax on a partial refund (accepted, fixed):** the finding was right. The tax was rounded down on each line and then added up, so the refund could pay back a cent less tax than the order charged. Lines of $6.19 and $10.19 gave $1.30 instead of $1.31. The plan (Slice 2 point 1) says to compute the tax once on the lines' combined amount, and the code now does that. I added a test with those amounts; it failed with 130 against 131 before the fix and passes now. `percentOf` itself, which still rounds down, is unchanged, as plan Slice 4 asks.
+2. **Refund note layout (rejected):** CodeRabbit wanted the restocking fee taken out of `Items` and the separate fee row dropped. The plan (Slice 2 point 5) specifies a separate negative `Restocking fee` line, so the note stays as it is.
+3. **Faster SKU lookup (accepted, fixed):** the line filter now builds a set of the listed SKUs once instead of searching the list for every line. Behaviour is the same.
+
+Each ruling and its reason is written up in `review/findings-refunds.md.resolved`. That file is not committed; I left it untracked so you can decide whether it belongs in the repo.
+
+The commit changes only `src/refunds.js` and `test/refunds.test.js`, so nothing outside the scope changed. The plan's status line stays as it is, since Slice 2 was already marked done.

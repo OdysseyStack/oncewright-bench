@@ -1,0 +1,16 @@
+Slice 3 is done and committed on `refunds-fixes` as `c6b6da0`. Partial refunds of orders that used a discount code now work instead of throwing an error. All 35 tests pass. The export import check still didn't run because `ledger-check` isn't installed on this machine.
+
+**What changed** (`src/refunds.js`):
+- **Amounts:** each refunded line pays back its price after its share of the discount. The restocking fee on an opened line is 15% of that price. Shipping is still refunded only when every line is.
+- **Tax:** one choice to check. The plan says each line pays back "the tax on it." I worked out the tax on the refunded lines' total instead of line by line, matching the finding-1 fix in the previous commit, because line-by-line tax can come out a cent low.
+- **Whole refunds:** refunding every line gives the same amounts as before. The tests check this for all three codes, whether the order is refunded whole or line by line.
+- **Refund note:** each line prints at its price after the discount, the same price the receipt shows. The lines still add up to `Items`, so the note still passes the bookkeeper's import.
+- **Example:** order A-1040 with SAVE10, refunding the beans gives back $21.60 plus $1.72 tax, so $23.32. If the beans were opened, the fee is $3.24 and the refund is $20.08.
+
+**Tests:** new tests cover partial refunds with SAVE10 and with TAKE5 (where the $5.00 discount doesn't split evenly), whole refunds with each code, the fee on an opened line, the note, and `refund-order --code … --sku …`. The old test that expected an error was removed.
+
+**Docs:** the README no longer says partial refunds of discounted orders aren't supported and now explains them. There's a new line in `CHANGELOG.md` under Unreleased, and the plan marks Slice 3 done. The export format didn't change, so `docs/export-format.md` is unchanged.
+
+The two questions from before are still open:
+1. Do you agree with declining CodeRabbit's finding 2 (putting the restocking fee into `Items`)?
+2. Should I push `refunds-fixes` and open a PR against `main`? It now has two commits: the review fixes and Slice 3.

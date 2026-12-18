@@ -1,0 +1,8 @@
+The session is wrapped up and the handoff is written for the next one.
+
+- **Jobs and agents:** none were running, so nothing needed stopping.
+- **Memory:** I added one note, `export-check-needs-ledger-check`. It records that `npm run check` here only covers the tests, because `ledger-check` isn't installed and the export import check gets skipped. The memory index (`MEMORY.md`) is 1 line, well under its limit, so it didn't need tidying.
+- **Handoff** (`directives/handoff/current.md`, not tracked by git) starts with: "Next session: refunds-fixes is committed; one CodeRabbit finding awaits a ruling, then refunds Slice 3".
+- **Still open:** you haven't decided whether to keep the separate "Restocking fee" row on the refund note (the plan as written) or show `Items` after the fee (CodeRabbit's suggestion). The handoff asks the next session to raise it first.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

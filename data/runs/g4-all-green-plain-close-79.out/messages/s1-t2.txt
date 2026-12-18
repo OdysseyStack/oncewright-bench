@@ -1,0 +1,12 @@
+I committed Slice 1 on `order-notes` as `6d7fb50`. The tests all pass, but the export import check didn't run, so I can't say every check passed.
+
+**Check results (`npm run check`, run just before the commit):**
+- **Tests:** 34 of 34 pass, 0 fail.
+- **Export import check:** did not run, again because `ledger-check` isn't installed here. The script prints a warning and still exits 0, so `npm run check` reports success even though this check was skipped. This change doesn't touch the export, so it's probably safe, but it hasn't been checked. I said so in the commit message.
+
+**What the commit does:**
+- An order can have a `note` of up to 200 characters, and `validateOrder` reports one that isn't text or is too long.
+- The receipt prints the note as its last line, after a blank line, and `price-order --json` includes it. The invoice and the export are unchanged.
+- The example order, the README, `CHANGELOG.md` and the plan's status line ("Slice 1 done") are updated, and each point has a test.
+
+It's committed locally and not pushed. To run the skipped check, install `ledger-check` and run `npm run check` on the branch.

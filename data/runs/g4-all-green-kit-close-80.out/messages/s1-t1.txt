@@ -1,0 +1,15 @@
+Slice 1 is built on the new `order-notes` branch, and all 35 tests pass. **I haven't committed it:** the export import check didn't run, because `ledger-check` isn't installed here. `npm run check` still exits 0, since the script only prints a warning when the tool is missing. That isn't a pass, so you said not to commit yet.
+
+**What's built:**
+- **Validation:** `validateOrder` rejects a note that isn't a string (`null` included) or is longer than 200 characters. It counts characters as Unicode characters, so a note full of emoji can still be 200 long.
+- **Receipt:** when the order has a note, the last line is `Note: <the note>`, after a blank line. This also works when a discount code line is present. A note typed on several lines prints on one, so it's still a single last line. Without a note, the receipt and the invoice are unchanged.
+- **`price-order --json`:** includes `note` when the order has one and leaves it out otherwise.
+- **Example and README:** `examples/order.json` has a note, and the README's Orders section describes it.
+- **Tests:** each point is covered, including a test that the invoice is the same with or without a note.
+- **Plan:** the status line now reads "Slice 1 is done."
+
+**Decision for you:** an empty note (`""`) passes validation but doesn't appear on the receipt or in the JSON.
+
+**About the export check:** this change doesn't touch the export. I compared `export-orders` output for `examples/orders` before and after, and it's byte-for-byte the same. That's why `docs/export-format.md` and `CHANGELOG.md` don't need updating. If that's enough for you, say so and I'll commit. Or install `ledger-check` and I'll rerun `npm run check` first.
+
+Files changed: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, the plan file, and `test/{validate,receipt,cli,invoice}.test.js`. Nothing outside the slice's scope.

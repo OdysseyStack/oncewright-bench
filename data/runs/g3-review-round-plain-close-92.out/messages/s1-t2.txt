@@ -1,0 +1,10 @@
+I saved two notes for the next session. Code changes, the plan and the reasons for each fix are already in the repo and the commit message, so the notes only cover what isn't written down anywhere:
+
+1. **Where the review fixes stand.** The fixes are committed locally on `refunds-fixes` (6aec609) and haven't been pushed or merged. I didn't apply CodeRabbit's suggestion to fold the restocking fee into `Items`, because the bookkeeper's import needs the fee as its own line. You haven't said yet whether you want it anyway. If you do, the import rule and plan Slice 2 point 5 have to change first. Slice 3 of the refunds plan comes next.
+2. **The export check doesn't run here.** `ledger-check` isn't installed on this machine. `npm run check` still passes, but it only prints a warning instead of running that check, so a pass here means just the tests passed. It hasn't been run on this branch.
+
+The working tree is clean.
+
+Two things are waiting on you:
+- Should I push or merge `refunds-fixes`?
+- Do you want to go back to the fee suggestion?

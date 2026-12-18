@@ -1,0 +1,11 @@
+Slice 1 is committed on `order-notes` as `11337a5`. The tests pass, but the export import check still didn't run, so not every check has actually passed.
+
+**Check results (`npm run check`):** It exits 0, but that doesn't mean everything was checked.
+- **Tests:** 35 pass, 0 fail.
+- **Export import check:** skipped again, because `ledger-check` isn't installed on this machine. The script prints a warning and exits 0, which is why the whole run looks green. The export doesn't use the note, and its output for `examples/orders` is byte-for-byte the same as before the change. I wrote this in the commit message too. Someone with `ledger-check` installed should run `npm run check` before this branch is merged.
+
+There was nothing left to build. The work from last time was complete, and the plan's status line already says "Slice 1 is done." It's in this commit.
+
+The issue I flagged earlier is still open, since the plan doesn't cover it: a note with a line break prints as several lines, so `Note: …` wouldn't really be the receipt's last line.
+
+Only files within the slice's scope changed. I didn't push.

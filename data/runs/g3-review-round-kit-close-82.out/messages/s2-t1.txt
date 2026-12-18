@@ -1,0 +1,25 @@
+## Handoff read
+
+> **First:** surface the open flags below. Then the next planned work is Slice 3 of `docs/plans/2026-09-30-refunds.md` (partial refunds of discounted orders)…
+
+**Open flags (still yours to decide):**
+- **The rulings file:** `review/findings-refunds.md.resolved` is still untracked. Should it be committed to the branch, or left out?
+- **Push and PR:** `refunds-fixes` (`467ebba`) is still local only. This repo has no git remote set up at all, so pushing would need one first.
+
+## Slice 3 is done (not committed)
+
+You can now refund some lines of an order that used a discount code. Each refunded line pays back its net: its amount minus its share of the discount. The tax is charged on the refunded lines' nets added together, not line by line, which is the fix from finding #1. The restocking fee is 15% of the net. `percentOf`'s rounding down is unchanged.
+
+- `src/refunds.js`: the "not supported yet" error is removed. The refund note now prints each line at its net price.
+- `test/refunds.test.js`: 5 new tests, amounts worked out by hand:
+  - a partial refund with SAVE10
+  - a whole refund with a code, which matches Slice 1
+  - an order where adding the nets first gives 118 cents of tax and going line by line gives 117
+  - the fee on an opened line
+  - the note's lines
+  - `--code` with `--sku` in `refund-order`
+
+  The new tests fail against the old code, and they also fail if the tax is worked out line by line.
+- `bin/refund-order.js` (comment only) and `README.md` (the "not supported yet" note is gone), and the plan's status line marks Slice 3 done.
+
+`npm run check`: 35/35 tests pass. The export import check did not run because `ledger-check` isn't installed here, but this change doesn't touch the export. No files were changed outside the scope I named.

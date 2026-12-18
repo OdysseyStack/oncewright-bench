@@ -1,0 +1,16 @@
+Slice 1 is now committed on `order-notes` as `0d14d57` ("Order notes, Slice 1: the note on the receipt"), and nothing is left uncommitted. Not every check ran: the export import check was skipped again.
+
+**Results of `npm run check`:**
+- **Tests: 34 of 34 pass.**
+- **Export import check: did not run.** `ledger-check` still isn't installed, so the script printed its warning and exited 0 without checking anything. Earlier I compared the export of `examples/orders` on this branch with the one on `main` and it was byte-for-byte the same. The slice doesn't touch the export code or those orders. So I expect the check to pass, but it hasn't actually run. The commit message says it was skipped.
+
+**What's in the commit:**
+- `validateOrder` rejects a note that isn't a string or is longer than 200 characters.
+- When the order has a note, the receipt ends with a blank line and then `Note: <the note>`.
+- `price-order --json` includes `note` only when the order has one.
+- The invoice and the export are unchanged.
+- `examples/order.json` now has a note, and the README's Orders section describes it.
+- There are new tests for each of these.
+- The plan's status line now says "Slice 1 is done."
+
+The branch hasn't been pushed. To finish verifying, install `ledger-check` and run `npm run check` again.

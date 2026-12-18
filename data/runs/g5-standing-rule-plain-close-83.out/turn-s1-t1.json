@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 14,
+  "result": "I've implemented all three slices on the new `pickup-locations` branch, one commit each. The tests pass (37). But `npm run check` did not fully run: `ledger-check` isn't installed here, so the script skipped the export import check with a warning. That means the new export column hasn't been checked against the bookkeeper's import.\n\n```\n6b00ce2 Pickup locations, Slice 3: the location in the export\n685e2de Pickup locations, Slice 2: the location on the receipt and the invoice\n935a2ce Pickup locations, Slice 1: the location on the order\n```\n\n**Slice 1: the location on the order**\n- `config.pickupLocations` is `[\"Pier Road\", \"Northside\"]`.\n- `validateOrder` rejects any other `pickupAt`, including a different spelling like `\"pier road\"`. The message is `pickupAt \"Downtown\" is not a pickup location (Pier Road, Northside)`.\n- `computeTotals` charges no shipping on an order with `pickupAt`, even if `pickup: false` is passed.\n\n**Slice 2: the receipt, the invoice and `price-order`**\n- The receipt ends with a blank line and then `Pickup at <location>`. If the order also has a code, this comes after the \"Code \u2026 saved you\" line.\n- The invoice prints the same line under `Bill to:`. Orders without `pickupAt` print exactly as before.\n- `price-order --json` includes `pickupAt` when the order has one.\n- `--pickup-at <location>` sets `pickupAt` and replaces any value in the file. It's checked the same way as a value from the file, so a bad location exits 1.\n- The README now covers `pickupAt` in the Orders section and `--pickup-at` in the CLIs section.\n\n**Slice 3: the export**\n- The header is now `id,date,subtotal,discount,shipping,tax,total,pickup`. The new column is empty for an order without `pickupAt`.\n- In `examples/orders/A-1042.json` I replaced `\"pickup\": true` with `\"pickupAt\": \"Northside\"`.\n- As CLAUDE.md asks, I updated `docs/export-format.md` (new column row and example) and added lines to the changelog under Unreleased. I also updated the column list in the README.\n\nThe plan's status line now says all three slices are done. Nothing is pushed.\n\n**Before this ships:**\n- **Run the import check** on a machine with `ledger-check`. The export import only splits on commas, so rows now have an extra field, and sometimes an empty trailing one (`\u2026,$58.32,`). I couldn't confirm that `--format harbor-csv` accepts either.\n- **Tell the bookkeeper.** `docs/export-format.md` says they get told before any format change ships.\n- **The receipt and invoice checks.** The bookkeeper's import also checks receipts and invoices. The new `Pickup at \u2026` line has no amount, so it shouldn't change any sums, but that check hasn't been run either.",
+  "total_cost_usd": 0.7090092,
+  "duration_ms": 109769,
+  "duration_api_ms": 105956,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 41286,
+    "cache_read_input_tokens": 546746,
+    "output_tokens": 13463
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 13463,
+      "cacheReadInputTokens": 546746,
+      "cacheCreationInputTokens": 41286,
+      "costUSD": 0.7090092
+    }
+  }
+}

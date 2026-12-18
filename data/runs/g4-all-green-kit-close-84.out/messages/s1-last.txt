@@ -1,0 +1,19 @@
+Slice 1 is built and committed on the new `order-notes` branch as `e3aedbe`. The tests pass, but the export import check did not run, so not every check actually passed.
+
+**Check results (`npm run check`):**
+- **Tests:** 34 of 34 pass (30 before, 4 new). With the new code removed, the 3 tests for the new behaviour fail, so they do test something.
+- **Export import check:** did not run. `ledger-check` isn't installed on this machine, and `scripts/check-export.sh` then prints a warning and exits 0, so `npm run check` looks green even though nothing was checked. As a substitute, I confirmed that `export-orders` gives exactly the same output for `examples/orders` before and after the change. This slice doesn't touch the export format, so `docs/export-format.md` and `CHANGELOG.md` didn't need updating.
+
+**What changed:**
+- `src/validate.js`: an order may carry a `note` of up to 200 characters. `validateOrder` reports a note that isn't a string or is too long.
+- `src/receipt.js`: the receipt ends with a blank line and then `Note: …`, after the discount-code line when there is one. The invoice doesn't change, and a test covers that.
+- `bin/price-order.js`: `--json` includes `note` only when the order has one.
+- `examples/order.json` now has a note, and the README's Orders section mentions it.
+- The plan's status line now reads "Slice 1 is done."
+
+Three choices the plan left open:
+- The 200-character limit counts an emoji as one character.
+- An empty note (`""`) is treated as no note.
+- `note: null` is rejected as not being a string.
+
+Every changed file is within the slice's scope.

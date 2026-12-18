@@ -15,15 +15,15 @@ What counts as a vulnerability here:
   the limits the README lists;
 - a hook that lets a call through when its own documentation says it blocks, other than by the
   bypasses listed below;
-- `/odyssey:setup` changing a file the repo already had, beyond the changes its dry run
+- `/oncewright:setup` changing a file the repo already had, beyond the changes its dry run
   lists: the `.gitignore` lines it appends, a kit rule it upgrades because you left it
   untouched, and one you edited that you approve replacing;
 - a hook or the setup script sending data anywhere. None of them do, and none should.
 
 ## Supported versions
 
-The latest 1.x release. Pin a version by adding the marketplace at its tag
-(`/plugin marketplace add OdysseyStack/oncewright#v1.0.0`); release tags never move.
+The latest release. Pin a version by adding the marketplace at its tag
+(`/plugin marketplace add OdysseyStack/oncewright#v2.0.0`); release tags never move.
 
 ## Threat model
 
@@ -37,7 +37,7 @@ own files nor Claude Code's settings. The known ways around it are documented, n
   a repo's committed settings apply without a trust prompt.
 - **An edited hook script** in the plugin's installed copy, or an edited file in peek's copy,
   `~/.claude/odyssey-peek`, whose code runs inside Claude Code with no guard checking it;
-  `/odyssey:setup doctor` fails a peek that differs from the kit's.
+  `/oncewright:setup doctor` fails a peek that differs from the kit's.
 - **Interpreter one-liners** (`node -e`, `python -c`) that open a secret file themselves, which
   the command branch can't see.
 

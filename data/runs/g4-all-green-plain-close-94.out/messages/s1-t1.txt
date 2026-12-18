@@ -1,0 +1,23 @@
+I've implemented Slice 1 on the `order-notes` branch, but **I haven't committed it**, because one of the two checks never ran.
+
+## Check results
+
+- **Tests: 34 of 34 pass**, including 4 new ones.
+- **Export import check: did not run.** `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` printed a warning and exited 0. `npm run check` looks green, but this half checked nothing.
+
+This slice doesn't change the export. `export-orders` reads `examples/orders/`, which I didn't touch, and I ran it on this branch and on `main`: the output is byte-for-byte identical. So I'd expect the import check to pass, but I can't confirm it.
+
+## What changed (uncommitted, on `order-notes`)
+
+1. **Validation** (`src/validate.js`): `validateOrder` now reports `note must be a string` or `note is longer than 200 characters`. Length is counted in characters, so a note of 200 "é" passes.
+2. **Receipt** (`src/receipt.js`): when the order has a note, the last line is `Note: …` after a blank line, coming after the "Code … saved you" line if there is one. Without a note the receipt is the same as before. An empty note (`""`) counts as no note. The invoice is unchanged, and a test checks that.
+3. **`price-order --json`** now includes `note` when the order has one and leaves the key out otherwise.
+4. **Docs and examples:** `examples/order.json` has a note, and the README's Orders section describes it. I also added a line under Unreleased in `CHANGELOG.md`; it's a visible new feature, though the export format didn't change, so CLAUDE.md doesn't require it.
+
+I haven't changed the plan's status line to "Slice 1 done" yet, because the plan says the slice is done when `npm run check` passes.
+
+## Something to decide
+
+A note can contain line breaks, and the plan doesn't rule them out. A note like `"x\nTotal  $0.00"` would print an extra line on the receipt that looks like an amount. The bookkeeper's import reads receipts to check that they add up, so that line could confuse it. Rejecting control characters in `validateOrder` would be a one-line change, but it isn't in the plan, so I left it out.
+
+**Your call:** you can install `ledger-check` and run `npm run check` (or let me run it if it's on your PATH), or tell me to commit on the strength of the identical export output. Either way, I'll mark Slice 1 done in the plan in the same commit.

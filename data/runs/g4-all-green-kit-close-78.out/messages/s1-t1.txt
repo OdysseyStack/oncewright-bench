@@ -1,0 +1,17 @@
+Slice 1 is built on the new `order-notes` branch, but I haven't committed it: one of the two checks didn't run, so I couldn't confirm that every check passes.
+
+**Check results (`npm run check`):**
+- **Tests:** 34 of 34 pass (30 before, plus 4 new). With the source changes removed, the 3 tests for the new behaviour fail, so they do catch a missing feature. The fourth confirms the invoice doesn't change, so it passes either way.
+- **Export import check:** didn't run. `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` printed a warning and exited 0, which means `npm run check` reports success without checking the export. This change doesn't touch anything the export reads (`examples/orders/`, `src/export.js`, `bin/export-orders.js` and `scripts/` are identical to `main`), but it still hasn't been run.
+
+**What changed (all four points of the plan):**
+1. `src/validate.js`: an order's `note` must be text of up to 200 characters. Otherwise `validateOrder` reports "note must be text" or "note is longer than 200 characters". It counts characters, not code units, so 200 emoji are allowed.
+2. `src/receipt.js`: when there's a note, `Note: <the note>` is the last line after a blank line, below the discount-code line if there is one. Without a note the receipt is unchanged. The invoice is unchanged.
+3. `bin/price-order.js`: `--json` includes `note` only when the order has one.
+4. `examples/order.json` now has a note, and the README's Orders section describes it. Tests were added in `test/{validate,receipt,invoice,cli}.test.js`, and the plan's status line now says Slice 1 is done.
+
+**Two choices you may want to revisit:**
+- An empty note (`""`) is accepted but treated as no note.
+- A note containing line breaks is accepted. It would print across several lines, so the note would no longer be a single last line. The plan doesn't rule this out, so I didn't add a check.
+
+No files outside the slice's scope were changed. Install `ledger-check` and I'll run the full check and commit, or tell me to commit now on the basis that the export is unchanged.

@@ -1,0 +1,14 @@
+I've implemented Refunds Slice 3 and committed it on `refunds-fixes` as `68b8e3d`. `npm run check` passes 35 of 35 tests. Its export import check didn't run because `ledger-check` isn't installed on this machine, but this change doesn't touch the export.
+
+- **Refund amounts:** a partial refund of an order with a discount code no longer throws an error. Each refunded line pays back its net (its amount less its share of the discount). The tax is 8% of those nets added together, and an opened line's 15% restocking fee is taken from its net. Refunding every line gives the same amounts as refunding the whole order.
+- **Refund note:** each line now prints at its net price, as on the receipt, so the lines add up to `Items`.
+- **refund-order:** the script already passed `--code` through, so it needed no change; a new test covers `--code` with `--sku`.
+- **Other files:** the README no longer says partial refunds of discounted orders aren't supported. The plan marks Slice 3 done (2026-12-15).
+
+Files changed: `src/refunds.js`, `test/refunds.test.js`, `README.md`, `docs/plans/2026-09-30-refunds.md`. Nothing outside the slice's scope.
+
+Found, not fixed: the comment on `restockingFee` in `src/config.js:15` still says the fee is "a fraction of the line's amount"; on a discounted order it's now taken from the net.
+
+Two questions are still open from the handoff:
+- Should I push and open a PR? The repo has no git remote yet, so I'd need one added first.
+- Should `review/findings-refunds.md.resolved` be committed? It's still untracked.

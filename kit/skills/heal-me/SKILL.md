@@ -6,7 +6,7 @@ description: Builds a check that fails on a bug, then fixes it with a regression
 # Heal me
 
 Built from Matt Pocock's `diagnosing-bugs` (mattpocock/skills v1.3.1, MIT), around the
-self-annealing loop from Nick Saraev's DOE framework; see Credits in the kit's README for what
+self-annealing loop from Nick Saraev's DOE framework; see the kit's CREDITS.md for what
 changed and why.
 
 Read `GLOSSARY.md` when the repo has one, and the ADRs in `docs/adr/` that cover the code
@@ -73,7 +73,7 @@ right in it.
 - **Regression test first**, when a seam exists where the test meets the bug as it really
   happens: turn the shrunk case into a failing test there, see it fail, fix, see it pass. If the
   only seam is too shallow to reproduce the bug, say so instead; that gap is a finding for
-  `/odyssey:untangle`.
+  `/oncewright:untangle`.
 - **Run step 1's check** against the original, unshrunk case: it passes now.
 - **Clean up:** `git grep -n "DEBUG-<tag>"` prints nothing, and throwaway harnesses are deleted.
 - **Record the fix** like any direct change: the commit message names the hypothesis that proved

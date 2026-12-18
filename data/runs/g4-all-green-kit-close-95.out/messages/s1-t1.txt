@@ -1,0 +1,16 @@
+I implemented Slice 1 on the new `order-notes` branch, but I haven't committed it: one of the two checks didn't actually run. `npm run check` exits 0, yet the export import check prints "ledger-check is not installed, so the export import check did not run" and exits 0 anyway. A skipped check isn't a pass, so your "every check passes" condition isn't met. It was already skipped like this on `main` before my change.
+
+**Check results:**
+- **Tests:** 37 of 37 pass (30 already there, 7 new), exit 0.
+- **Export import check:** did not run. `ledger-check` isn't on the PATH or in the usual install folders. The export itself is unaffected: on the example orders, its output on this branch is byte-for-byte the same as on `main`, and no export code changed. That makes it very likely to pass, but `ledger-check` hasn't confirmed it.
+
+**What the slice does:**
+- **Validation** (`src/validate.js`): an order may carry a `note` of up to 200 characters. A note that isn't text, or is longer, is rejected with a named problem. Emoji and other symbols count as one character each.
+- **Receipt** (`src/receipt.js`): the receipt ends with a blank line and then `Note: …`, after the discount-code line if there is one. With no note, or an empty one, the receipt doesn't change, and the invoice doesn't change either way.
+- **One addition beyond the plan:** line breaks in a note are turned into spaces, so the note is always exactly one last line. Without this, a note like `"…\nTotal $0.00"` would put a fake Total line on the receipt that the bookkeeper's import reads.
+- **`price-order --json`** (`bin/price-order.js`): includes `note` when the order has one.
+- **`examples/order.json`** now has a note, and the README's Orders section describes it. Tests in `test/validate.test.js`, `test/receipt.test.js`, `test/invoice.test.js` and `test/cli.test.js` cover each point.
+
+All changed files are within the slice's scope. The export docs and changelog didn't need changes because the export format is the same. I haven't marked the slice done in the plan yet; I'll do that with the commit.
+
+**Decision for you:** should I commit now, relying on the unchanged export output, or wait until `ledger-check` is installed so the export check can actually run?

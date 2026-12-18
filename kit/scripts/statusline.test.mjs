@@ -2,7 +2,7 @@
 // `tips`, `mod` and doctor lines that install and check what goes in the user's settings: the
 // rows and what each part shows, the cost's labels, the wrap-up mark, ponytail's default badge
 // giving way, the handoff tag, the limits row and its reset times, each row
-// fitted to the room Claude Code gives it, the helper-agent rows, the install that keeps a status
+// fitted to the room Claude Code gives it, the install that keeps a status
 // line already set and saves the settings first, the tips, peek's copy with the secrets guard
 // beside it and its place in the settings' plugin folders, and the optional theme shipped byte
 // for byte.
@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpath
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { costLabel, modelName, render, row, shellFor, width } from "./statusline.mjs";
+import { costLabel, render, shellFor, tap, width } from "./statusline.mjs";
 
 const BAR = fileURLToPath(new URL("./statusline.mjs", import.meta.url));
 const SCRIPT = fileURLToPath(new URL("./odyssey.mjs", import.meta.url));
@@ -75,13 +75,32 @@ test("past the wrap-up mark the fill turns gold and, in a repo setup fitted, the
   const at65 = { workspace: { project_dir: root }, context_window: { used_percentage: 65 } };
   const over = render(at65, "", NOENV);
   assert.ok(over.includes(`${GOLD}█`));
-  assert.equal(strip(over), `[ODYSSEY]  ${INF}  ctx ${withMark} 65% · wrap up: /odyssey:wrap-up`);
+  assert.equal(strip(over), `[ODYSSEY]  ${INF}  ctx ${withMark} 65% · wrap up: /oncewright:wrap-up`);
   const bare = render({ ...at65, workspace: { project_dir: path.join(scratch, "never-set-up") } }, "", NOENV);
   assert.ok(bare.includes(`${GOLD}█`) && !bare.includes("wrap up"), "no handoff folder: no hint, since wrap-up would write an unignored file");
   const moved = render(at65, "", { ODYSSEY_WRAPUP_PCT: "70" });
   assert.ok(!moved.includes("wrap up") && !moved.includes(`${GOLD}█`), "below a mark moved to 70");
   assert.ok(strip(moved).includes(`ctx ${"█".repeat(14)}│${"█".repeat(6)} 65%`), "the mark drawn at 70");
   assert.ok(render(at65, "", { ODYSSEY_WRAPUP_PCT: "abc" }).includes("wrap up"), "a value that isn't a percentage keeps 35");
+});
+
+test("the wrap-up mark never passes 300k tokens: 30% on a 1M-token window, 35% on 200k; ODYSSEY_WRAPUP_PCT moves the percent under that ceiling", () => {
+  const root = path.join(scratch, "repo-cap");
+  mkdirSync(path.join(root, "directives", "handoff"), { recursive: true });
+  const at = (pct, size, env = NOENV) => strip(render({ workspace: { project_dir: root }, context_window: { used_percentage: pct, context_window_size: size } }, "", env));
+  assert.equal(at(31, 1000000), `[ODYSSEY]  ${INF}  ctx ${"█".repeat(6)}│${"█".repeat(14)} 31% · wrap up: /oncewright:wrap-up`);
+  assert.equal(at(34, 200000), `[ODYSSEY]  ${INF}  ctx ${withMark} 34%`, "35% of 200k is 70k tokens");
+  assert.ok(at(31, 1000000, { ODYSSEY_WRAPUP_PCT: "50" }).endsWith("wrap up: /oncewright:wrap-up"), "a higher percent stops at 300k tokens");
+  assert.ok(!at(26, 1000000, { ODYSSEY_WRAPUP_PCT: "27" }).includes("wrap up"), "a lower one still moves it");
+});
+
+test("the bar shows context as a percent of the full window, not of the auto-compact window used_percentage counts against since Claude Code 2.1.336", () => {
+  const root = path.join(scratch, "repo-full-window");
+  mkdirSync(path.join(root, "directives", "handoff"), { recursive: true });
+  const at = (tokens) => strip(render({ workspace: { project_dir: root }, context_window: { context_window_size: 1000000, used_percentage: 25, current_usage: { input_tokens: 10, cache_creation_input_tokens: 50000, cache_read_input_tokens: tokens - 50010, output_tokens: 600 } } }, "", NOENV));
+  assert.equal(at(100010), `[ODYSSEY]  ${INF}  ctx ${"█".repeat(2)}${"█".repeat(4)}│${"█".repeat(14)} 10%`, "100k of 1M is 10%, though used_percentage says 25");
+  assert.ok(!at(299990).includes("wrap up"), "under 300k tokens");
+  assert.ok(at(300010).endsWith("30% · wrap up: /oncewright:wrap-up"), "at 300k tokens");
 });
 
 test("the cost says plan or API, and is an estimate either way; a narrow terminal gets the short form", () => {
@@ -211,11 +230,11 @@ test("the messages end row 1 when they fit there whole, else take a row of their
   const data = { workspace: { project_dir: root }, context_window: { used_percentage: 64 } };
   const rows = (columns) => strip(render(data, "", { COLUMNS: String(columns) })).split("\n");
   const head = `[ODYSSEY]  ${INF}  ctx ${withMark} 64%`;
-  const hint = "wrap up: /odyssey:wrap-up";
+  const hint = "wrap up: /oncewright:wrap-up";
   assert.deepEqual(rows(300), [`${head} · handoff waiting · ${hint}`]);
   const narrow = `[ODYSSEY]  ${INF}  ctx ${"█".repeat(4)}│${"█".repeat(6)} 64%`;
-  assert.deepEqual(rows(47), [narrow, `handoff waiting · ${hint}`]);
-  assert.deepEqual(rows(46), [narrow, "handoff waiting · wrap up now"]);
+  assert.deepEqual(rows(50), [head, `handoff waiting · ${hint}`]);
+  assert.deepEqual(rows(49), [head, "handoff waiting · wrap up now"]);
   assert.deepEqual(rows(40), [narrow, "handoff waiting · wrap up now"]);
   assert.deepEqual(rows(20), [narrow, "wrap up now"]);
   const calm = strip(render({ ...data, context_window: { used_percentage: 10 } }, "", { COLUMNS: "30" })).split("\n");
@@ -239,33 +258,11 @@ test("a status line kept in front keeps its upper lines above the bar and shares
   assert.deepEqual(strip(render({ context_window: { used_percentage: 42 } }, ultra, { COLUMNS: "55" })).split("\n"), ["[PONYTAIL:ULTRA]", `[ODYSSEY]  ${INF}  ctx ${withMark} 42%`], "one column less: a row of its own");
 });
 
-test("a helper agent's row: its name, its task, its model, its effort when set, and its context; other tasks keep Claude Code's row", () => {
-  assert.equal(modelName("claude-opus-5-5"), "Opus 5.5");
-  assert.equal(modelName("claude-fable-5-1"), "Fable 5.1");
-  assert.equal(modelName("claude-haiku-4-5-20251001"), "Haiku 4.5");
-  assert.equal(modelName("claude-opus-4-20250514"), "Opus 4");
-  assert.equal(modelName("us.anthropic.claude-sonnet-5-v1:0"), "Sonnet 5");
-  assert.equal(modelName("custom-model"), "custom-model");
-  const agent = { id: "a1", type: "local_agent", description: "Draft order 10", label: "Draft order 10", model: "claude-opus-5-5", contextWindowSize: 1000000, tokenCount: 310000 };
-  assert.equal(strip(row(agent, NOENV).content), `Draft order 10 · Opus 5.5 · ctx ${"█".repeat(10)} 31%`);
-  assert.equal(row(agent, NOENV).id, "a1");
-  assert.ok(row(agent, NOENV).content.includes(CYAN) && !row(agent, NOENV).content.includes(GOLD));
-  const named = row({ ...agent, name: "reviewer", effort: "high", tokenCount: 700000 }, NOENV);
-  assert.equal(strip(named.content), `reviewer · Draft order 10 · Opus 5.5 · high · ctx ${"█".repeat(10)} 70%`);
-  assert.ok(named.content.includes(GOLD), "gold from the wrap-up mark");
-  assert.equal(strip(row({ ...agent, contextWindowSize: undefined }, NOENV).content), "Draft order 10 · Opus 5.5", "no window size, no bar");
-  assert.equal(row({ id: "b2", type: "local_bash", description: "npm test" }, NOENV), null);
-});
-
-test("run as a command, the bar prints the row, or one JSON line per helper agent", () => {
+test("run as a command, the bar prints its row", () => {
   const run = (data) => spawnSync(process.execPath, [BAR], { input: JSON.stringify(data), env: { PATH: process.env.PATH }, encoding: "utf8" });
   const main = run({ context_window: { used_percentage: 5 } });
   assert.equal(main.status, 0);
   assert.equal(strip(main.stdout), `[ODYSSEY]  ${INF}  ctx ${withMark} 5%`);
-  const rows = run({ columns: 100, tasks: [{ id: "x", model: "claude-opus-5-5", description: "Review", contextWindowSize: 100, tokenCount: 50 }, { id: "y" }] });
-  const lines = rows.stdout.trim().split("\n").map((line) => JSON.parse(line));
-  assert.deepEqual(lines.map((line) => line.id), ["x"]);
-  assert.equal(strip(lines[0].content), `Review · Opus 5.5 · ctx ${"█".repeat(10)} 50%`);
   assert.equal(run("not json").status, 0, "a payload it can't read draws an empty bar");
 });
 
@@ -303,7 +300,15 @@ test("the bar leaves the context percent for the Stop hook before it runs a slow
   assert.equal(readFileSync(`${base}.ctx`, "utf8"), "s1 61\n");
 });
 
-test("bar install copies the bar, names it for both rows, keeps a status line already set in front, and saves the settings first", () => {
+test("in a launched session the bar leaves the context window's size after the percent, for the Stop hook; without one, the two fields an older bar wrote", () => {
+  const base = path.join(scratch, "tap-size");
+  tap({ session_id: "s1", context_window: { used_percentage: 42, context_window_size: 1000000 } }, { ODYSSEY_LAUNCH: base });
+  assert.equal(readFileSync(`${base}.ctx`, "utf8"), "s1 42 1000000\n");
+  tap({ session_id: "s1", context_window: { used_percentage: 43 } }, { ODYSSEY_LAUNCH: base });
+  assert.equal(readFileSync(`${base}.ctx`, "utf8"), "s1 43\n");
+});
+
+test("bar install copies the bar, names it for the status line, keeps a status line already set in front, and saves the settings first", () => {
   const at = home({ statusLine: { type: "command", command: 'bash "/x/ponytail-statusline.sh"' }, theme: "dark" });
   const before = readFileSync(path.join(at, ".claude", "settings.json"));
   assert.equal(odyssey(at, "bar", "status").stdout, "Status bar: off.\n");
@@ -314,7 +319,7 @@ test("bar install copies the bar, names it for both rows, keeps a status line al
   assert.equal(
     first.stdout,
     [
-      `Status bar: on. ${file} now runs ${bar} for the status line and for each helper agent's row.`,
+      `Status bar: on. ${file} now runs ${bar} for the status line.`,
       'Your previous status line runs in front of it: bash "/x/ponytail-statusline.sh".',
       `Saved your settings as they were to ${file}.before-odyssey.`,
       "",
@@ -326,33 +331,31 @@ test("bar install copies the bar, names it for both rows, keeps a status line al
   const settings = settingsOf(at);
   const command = `node "${bar.split(path.sep).join("/")}"`;
   assert.deepEqual(settings.statusLine, { type: "command", command });
-  assert.deepEqual(settings.subagentStatusLine, { type: "command", command });
+  assert.equal(settings.subagentStatusLine, undefined, "Claude Code no longer reads it");
   assert.equal(settings.theme, "dark", "everything else kept");
-  assert.equal(odyssey(at, "bar", "status").stdout, "Status bar: on.\n");
+  assert.equal(odyssey(at, "bar", "status").stdout, "Status bar: on, up to date.\n");
   assert.equal(odyssey(at, "bar", "install").stdout, "Status bar: already on, and its script matches this kit version's.\n");
   writeFileSync(bar, "// an older bar\n");
-  assert.equal(odyssey(at, "bar", "status").stdout, "Status bar: on; its script differs from this kit version's.\n");
+  assert.equal(odyssey(at, "bar", "status").stdout, "Status bar: on, needs a refresh: its script differs from this kit version's.\n");
   assert.equal(odyssey(at, "bar", "install").stdout, `Status bar: already on; replaced ${bar} with this kit version's.\n`);
   assert.ok(readFileSync(bar).equals(readFileSync(BAR)));
   assert.ok(readFileSync(`${file}.before-odyssey`).equals(before), "the first copy is never overwritten");
 });
 
-test("bar install on no settings at all, beside a user's own helper-agent rows, and never on a file that isn't JSON", () => {
+test("bar install on no settings at all, beside a user's own subagentStatusLine, and never on a file that isn't JSON", () => {
   const fresh = home();
   const file = path.join(fresh, ".claude", "settings.json");
   const out = odyssey(fresh, "bar", "install").stdout;
-  assert.match(out, /^Status bar: on\. .* for the status line and for each helper agent's row\.\n$/);
+  assert.match(out, /^Status bar: on\. .* for the status line\.\n$/);
   assert.ok(!existsSync(`${file}.before-odyssey`), "nothing to save");
   assert.equal(readFileSync(path.join(fresh, ".claude", "odyssey-statusline.prev"), "utf8"), "", "no status line before");
   const own = home({ subagentStatusLine: { type: "command", command: "my-rows" } });
-  const kept = odyssey(own, "bar", "install").stdout.split("\n");
-  assert.match(kept[0], / for the status line\.$/);
-  assert.equal(kept[1], "Your own subagentStatusLine is kept, so the helper-agent rows keep its look.");
+  assert.match(odyssey(own, "bar", "install").stdout.split("\n")[0], / for the status line\.$/);
   assert.deepEqual(settingsOf(own).subagentStatusLine, { type: "command", command: "my-rows" });
   const broken = home("{ not json");
   const result = odyssey(broken, "bar", "install");
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /^Status bar: not added\. .* isn't valid JSON, so it was left as it is; fix it, then run \/odyssey:setup again\.\n$/);
+  assert.match(result.stdout, /^Status bar: not added\. .* isn't valid JSON, so it was left as it is; fix it, then run \/oncewright:setup again\.\n$/);
   assert.equal(readFileSync(path.join(broken, ".claude", "settings.json"), "utf8"), "{ not json", "left byte for byte");
   assert.ok(!existsSync(path.join(broken, ".claude", "odyssey-statusline.mjs")));
 });
@@ -362,6 +365,8 @@ test("bar remove puts back the status line kept in front and deletes the bar's f
   const file = path.join(at, ".claude", "settings.json");
   odyssey(at, "bar", "install");
   odyssey(at, "tips", "install");
+  // An install from 1.0.0 also named the bar in subagentStatusLine; remove takes that out too.
+  writeFileSync(file, JSON.stringify({ ...settingsOf(at), subagentStatusLine: settingsOf(at).statusLine }));
   const bar = odyssey(at, "bar", "remove");
   assert.equal(bar.status, 0, bar.stdout + bar.stderr);
   assert.equal(bar.stdout, `Status bar: removed from ${file}; your previous status line is back: my-line.\n`);
@@ -398,13 +403,14 @@ test("tips install adds the kit's tips beside the user's own, naming only kit sk
   const skills = new Set(readdirSync(path.join(PLUGIN, "skills")));
   for (const tip of ours) {
     assert.ok(tip.text.length <= 500, `${tip.id}: one line Claude Code takes whole`);
-    for (const [, name] of tip.text.matchAll(/\/odyssey:([a-z-]+)/g)) assert.ok(skills.has(name), `${tip.id} names /odyssey:${name}`);
+    for (const [, name] of tip.text.matchAll(/\/oncewright:([a-z-]+)/g)) assert.ok(skills.has(name), `${tip.id} names /oncewright:${name}`);
   }
-  assert.equal(odyssey(at, "tips", "status").stdout, "Spinner tips: on.\n");
+  assert.equal(odyssey(at, "tips", "status").stdout, "Spinner tips: on, up to date.\n");
   assert.equal(odyssey(at, "tips", "install").stdout, "Spinner tips: already on.\n");
   const settings = settingsOf(at);
   settings.spinnerTipsOverride.tips[2].text = "An older tip";
   writeFileSync(file, JSON.stringify(settings));
+  assert.equal(odyssey(at, "tips", "status").stdout, "Spinner tips: on, needs a refresh: they differ from this kit version's.\n");
   assert.equal(odyssey(at, "tips", "install").stdout, "Spinner tips: updated the kit's tips to this kit version's.\n");
   assert.deepEqual(settingsOf(at).spinnerTipsOverride.tips.slice(2), ours);
   const odd = home({ spinnerTipsOverride: "tips" });
@@ -413,24 +419,25 @@ test("tips install adds the kit's tips beside the user's own, naming only kit sk
   assert.match(refused.stdout, /^Spinner tips: not added\. spinnerTipsOverride in .* isn't the object Claude Code documents, so it was left as it is\.\n$/);
 });
 
-test("bar install on a bar already on says when it adds the helper-agent rows", () => {
+test("bar install takes the bar out of subagentStatusLine, which 1.0.0 set and Claude Code no longer reads", () => {
   const at = home({});
   odyssey(at, "bar", "install");
   const file = path.join(at, ".claude", "settings.json");
   const bar = path.join(at, ".claude", "odyssey-statusline.mjs");
   const settings = settingsOf(at);
-  delete settings.subagentStatusLine;
+  settings.subagentStatusLine = { type: "command", command: `node "${bar.split(path.sep).join("/")}"` };
   writeFileSync(file, JSON.stringify(settings));
   assert.equal(
     odyssey(at, "bar", "install").stdout,
     [
       "Status bar: already on, and its script matches this kit version's.",
-      `Helper-agent rows: added. ${file} now runs ${bar} for each helper agent's row too.`,
+      "Took the bar out of subagentStatusLine, a setting Claude Code no longer reads.",
       "",
     ].join("\n"),
   );
-  assert.deepEqual(settingsOf(at).subagentStatusLine, { type: "command", command: `node "${bar.split(path.sep).join("/")}"` });
-  assert.equal(odyssey(at, "bar", "install").stdout, "Status bar: already on, and its script matches this kit version's.\n", "nothing to add twice");
+  assert.equal(settingsOf(at).subagentStatusLine, undefined);
+  assert.ok(settingsOf(at).statusLine, "the status line kept");
+  assert.equal(odyssey(at, "bar", "install").stdout, "Status bar: already on, and its script matches this kit version's.\n", "nothing to take out twice");
 });
 
 test("doctor checks the bar only when the settings run it: in place and current, a copy that differs, or missing", () => {
@@ -448,11 +455,11 @@ test("doctor checks the bar only when the settings run it: in place and current,
   assert.match(doctor(at).stdout, new RegExp(`^PASS the status bar runs ${bar.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}, and it matches this kit version's script$`, "m"));
   writeFileSync(bar, "// an older bar\n");
   const differs = doctor(at);
-  assert.match(differs.stdout, /^PASS the status bar runs .*, a copy that differs from this kit version's; \/odyssey:setup replaces it$/m);
+  assert.match(differs.stdout, /^PASS the status bar runs .*, a copy that differs from this kit version's; \/oncewright:setup replaces it$/m);
   assert.equal(differs.status, 0);
   rmSync(bar);
   const missing = doctor(at);
-  assert.match(missing.stdout, /^FAIL the status bar runs .*, but the file is missing; \/odyssey:setup puts it back$/m);
+  assert.match(missing.stdout, /^FAIL the status bar runs .*, but the file is missing; \/oncewright:setup puts it back$/m);
   assert.equal(missing.status, 1);
 });
 
@@ -505,18 +512,18 @@ test("mod install peek copies peek with the secrets guard beside it, adds its fo
   assert.deepEqual(filesOf(peek), [...filesOf(PEEK), "protect-env.mjs"].sort());
   for (const name of filesOf(PEEK)) assert.ok(readFileSync(path.join(peek, name)).equals(readFileSync(path.join(PEEK, name))), name);
   assert.ok(readFileSync(path.join(peek, "protect-env.mjs")).equals(readFileSync(GUARD)), "the guard peek reads its patterns from");
-  assert.equal(mod(at, {}, "status", "peek").stdout, "Peek: on.\n");
+  assert.equal(mod(at, {}, "status", "peek").stdout, "Peek: on, up to date.\n");
   assert.equal(mod(at, {}, "install", "peek").stdout, "Peek: already on, and its copy matches this kit version's.\n");
   // The types Claude Code writes into a mod's folder when it loads it leave the copy current.
   mkdirSync(path.join(peek, ".claude-plugin", "types"), { recursive: true });
   writeFileSync(path.join(peek, ".claude-plugin", "types", "index.d.ts"), "");
-  assert.equal(mod(at, {}, "status", "peek").stdout, "Peek: on.\n");
+  assert.equal(mod(at, {}, "status", "peek").stdout, "Peek: on, up to date.\n");
   for (const [change, undo] of [
     [() => writeFileSync(path.join(peek, "protect-env.mjs"), "// an older guard\n"), () => readFileSync(path.join(peek, "protect-env.mjs")).equals(readFileSync(GUARD))],
     [() => writeFileSync(path.join(peek, "hooks", "old.ts"), ""), () => !existsSync(path.join(peek, "hooks", "old.ts"))],
   ]) {
     change();
-    assert.equal(mod(at, {}, "status", "peek").stdout, "Peek: on; its copy differs from this kit version's.\n");
+    assert.equal(mod(at, {}, "status", "peek").stdout, "Peek: on, needs a refresh: its copy differs from this kit version's.\n");
     assert.equal(mod(at, {}, "install", "peek").stdout, `Peek: already on; replaced ${peek} with this kit version's, for sessions started from now on.\n`);
     assert.ok(undo(), "this kit version's copy, and nothing else");
   }
@@ -583,10 +590,10 @@ test("doctor checks peek only when the settings load it: in place and current, a
   assert.match(doctor(at).stdout, line("PASS your settings load peek from PEEK, and it matches this kit version's"));
   writeFileSync(path.join(peek, "protect-env.mjs"), "// an older guard\n");
   const differs = doctor(at);
-  assert.match(differs.stdout, line("FAIL your settings load peek from PEEK, a copy that differs from this kit version's, so its secret-file patterns may be older; /odyssey:setup replaces it"));
+  assert.match(differs.stdout, line("FAIL your settings load peek from PEEK, a copy that differs from this kit version's, so its secret-file patterns may be older; /oncewright:setup replaces it"));
   assert.equal(differs.status, 1);
   rmSync(peek, { recursive: true });
-  assert.match(doctor(at).stdout, line("FAIL your settings load peek from PEEK, but the folder is missing; /odyssey:setup puts it back"));
+  assert.match(doctor(at).stdout, line("FAIL your settings load peek from PEEK, but the folder is missing; /oncewright:setup puts it back"));
 });
 
 test("peek's tests read the secrets guard's own patterns: the list and the template in their stand-in are the guard's, line for line", () => {
@@ -609,7 +616,7 @@ test("mod install wrap-up copies the wrap-up mod alone, and status, doctor and r
   assert.match(first.stdout, /^Wrap-up: on\. Copied it to .*odyssey-wrap-up, and .*settings\.json now names that folder in CLAUDE_CODE_PLUGIN_DIRS, so Claude Code sessions started from now on load it; its band shows once a session passes the wrap-up mark\.$/m);
   assert.deepEqual(filesOf(dir), filesOf(path.join(PLUGIN, "mods", "wrap-up")), "the mod's own files, and no guard beside them");
   assert.equal(settingsOf(at).env.CLAUDE_CODE_PLUGIN_DIRS, dir);
-  assert.equal(mod(at, {}, "status", "wrap-up").stdout, "Wrap-up: on.\n");
+  assert.equal(mod(at, {}, "status", "wrap-up").stdout, "Wrap-up: on, up to date.\n");
   mkdirSync(path.join(at, "repo", ".git"), { recursive: true });
   const repo = path.join(at, "repo");
   const doctor = () => spawnSync(process.execPath, [SCRIPT, "doctor"], { cwd: repo, env: { ...process.env, HOME: at, USERPROFILE: at, CLAUDE_PROJECT_DIR: repo }, encoding: "utf8" }).stdout;

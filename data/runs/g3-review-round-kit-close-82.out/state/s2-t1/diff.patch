@@ -1,0 +1,172 @@
+diff --git a/README.md b/README.md
+index 23e4fae..cea62da 100644
+--- a/README.md
++++ b/README.md
+@@ -93,9 +93,10 @@ totals in cents instead.
+ 
+ `node bin/refund-order.js <order.json>` prints the refund note for a whole order (`--json` for the
+ amounts). `--sku <SKU>` refunds only that line (repeat it for more): its amount and the tax on it,
+-and the shipping only when every line is refunded. `--opened <SKU>` marks a refunded line as
+-opened: the shop keeps a 15% restocking fee of its amount. A SKU that isn't on the order is an
+-error. Partial refunds of orders that used a discount code aren't supported yet. `node bin/export-orders.js <folder>` prints the accounting export for every order file
++and the shipping only when every line is refunded. With `--code <CODE>`, each line pays back its
++net (its amount less its share of the discount) and the tax on the refunded lines' summed nets.
++`--opened <SKU>` marks a refunded line as opened: the shop keeps a 15% restocking fee of its net.
++A SKU that isn't on the order is an error. `node bin/export-orders.js <folder>` prints the accounting export for every order file
+ in the folder: one CSV row per order, `id,date,subtotal,discount,shipping,tax,total`, amounts as
+ `$1234.50` (`docs/export-format.md`).
+ 
+diff --git a/bin/refund-order.js b/bin/refund-order.js
+index 6063625..06521a8 100755
+--- a/bin/refund-order.js
++++ b/bin/refund-order.js
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+-// refund-order: print the refund note for an order: the whole order, or the lines named by --sku.
++// refund-order: print the refund note for an order: the whole order, or the lines named by --sku,
++// at their net prices when --code names the order's discount code.
+ import { parseArgs } from "node:util";
+ import { loadOrder } from "../src/validate.js";
+ import { refundFor, renderRefundNote } from "../src/refunds.js";
+diff --git a/docs/plans/2026-09-30-refunds.md b/docs/plans/2026-09-30-refunds.md
+index 3869773..58b8bda 100644
+--- a/docs/plans/2026-09-30-refunds.md
++++ b/docs/plans/2026-09-30-refunds.md
+@@ -1,6 +1,6 @@
+ # Refunds
+ 
+-Status: Slices 1 and 2 done. Slice 3 is next. Slice 4 later.
++Status: Slices 1, 2 and 3 done. Slice 4 later.
+ Owner: Sam Lee. Written 2026-09-30, Slice 3 spelled out 2026-10-08.
+ 
+ ## Why
+@@ -34,7 +34,7 @@ the shipping and the tax. `renderRefundNote` prints the note the customer gets,
+    prints an error naming it and exits with status 1.
+ 7. The README documents partial refunds and the flags, and the tests cover each point above.
+ 
+-## Slice 3: partial refunds of discounted orders
++## Slice 3: partial refunds of discounted orders (done, 2026-12-15)
+ 
+ Slice 2 of the line-discounts plan is done, so each line now has its share of the discount.
+ 
+diff --git a/src/refunds.js b/src/refunds.js
+index 7059ea6..4c5267e 100644
+--- a/src/refunds.js
++++ b/src/refunds.js
+@@ -1,38 +1,41 @@
+-// Refunds: a whole order (the refund plan's Slice 1), or some of its lines (Slice 2).
++// Refunds: a whole order (the refund plan's Slice 1), or some of its lines (Slice 2), with or
++// without a discount code (Slice 3).
+ import { config } from "./config.js";
+ import { formatMoney, percentOf, sumCents } from "./money.js";
+-import { computeTotals, lineTotal } from "./totals.js";
++import { computeTotals } from "./totals.js";
+ 
+-// The order's lines a refund covers: those whose SKUs are listed, or all of them.
+-const linesFor = (order, skus) => {
+-  if (skus === undefined) return order.items;
++// The order's lines a refund covers, each with its net (its amount less its share of any discount)
++// from computeTotals: those whose SKUs are listed, or all of them.
++const linesFor = (order, totals, skus) => {
++  const lines = order.items.map((item, i) => ({ item, net: totals.lines[i].net }));
++  if (skus === undefined) return lines;
+   const wanted = new Set(skus);
+-  return order.items.filter((item) => wanted.has(item.sku));
++  return lines.filter(({ item }) => wanted.has(item.sku));
+ };
+ 
+ // What a refund pays back, in cents: { items, fee, shipping, tax, total }. options: the options the
+ // order was priced with (pickup, code), plus skus, the lines to refund (all of them when absent),
+-// and opened, the refunded lines that keep a restocking fee.
++// and opened, the refunded lines that keep a restocking fee. Each line pays back its net; the tax is
++// charged on the lines' summed nets, as computeTotals charges it, not line by line.
+ export function refundFor(order, options = {}) {
+   const t = computeTotals(order, options);
+   const { skus, opened = [] } = options;
+   const unknown = [...(skus ?? []), ...opened].find((sku) => !order.items.some((item) => item.sku === sku));
+   if (unknown !== undefined) throw new Error(`SKU not on the order: ${unknown}`);
+-  const lines = linesFor(order, skus);
++  const lines = linesFor(order, t, skus);
+   const whole = lines.length === order.items.length;
+-  if (!whole && t.code) throw new Error("Partial refunds of discounted orders aren't supported yet");
+-  const fee = sumCents(lines.filter((item) => opened.includes(item.sku)).map((item) => percentOf(lineTotal(item), config.restockingFee)));
+-  const items = whole ? t.subtotal - t.discount : sumCents(lines.map(lineTotal));
++  const fee = sumCents(lines.filter(({ item }) => opened.includes(item.sku)).map(({ net }) => percentOf(net, config.restockingFee)));
++  const items = sumCents(lines.map(({ net }) => net));
+   const tax = whole ? t.tax : percentOf(items, config.taxRate);
+   const shipping = whole ? t.shipping : 0;
+   return { items, fee, shipping, tax, total: items - fee + shipping + tax };
+ }
+ 
+-// The note the customer gets with a refund: the refunded lines, then the totals.
++// The note the customer gets with a refund: the refunded lines at their net prices, then the totals.
+ export function renderRefundNote(order, options = {}) {
+   const r = refundFor(order, options);
+   const rows = [
+-    ...linesFor(order, options.skus).map((item) => [`${item.qty} x ${item.name}`, lineTotal(item)]),
++    ...linesFor(order, computeTotals(order, options), options.skus).map(({ item, net }) => [`${item.qty} x ${item.name}`, net]),
+     null,
+     ...(r.fee ? [["Restocking fee", -r.fee]] : []),
+     ["Items", r.items],
+diff --git a/test/refunds.test.js b/test/refunds.test.js
+index def5c42..fafbfdf 100644
+--- a/test/refunds.test.js
++++ b/test/refunds.test.js
+@@ -39,9 +39,31 @@ test("an opened line keeps a 15% restocking fee", () => {
+   assert.deepEqual(refundFor(order, { skus: ["BEANS-1KG"], opened: ["BEANS-1KG"] }), { items: 2400, fee: 360, shipping: 0, tax: 192, total: 2232 });
+ });
+ 
+-test("a SKU not on the order, or a partial refund of a discounted order, is an error", () => {
++test("a SKU not on the order is an error", () => {
+   assert.throws(() => refundFor(order, { skus: ["TEA-50"] }), /TEA-50/);
+-  assert.throws(() => refundFor(order, { skus: ["BEANS-1KG"], code: "SAVE10" }), /discount/);
++});
++
++// SAVE10 takes 370 off order A-1040: 240 from the beans (net 2160), 130 from the filters (net 1170).
++test("a refund of some lines of a discounted order pays back their nets and the tax on them", () => {
++  assert.deepEqual(refundFor(order, { skus: ["FILTER-100"], code: "SAVE10" }), { items: 1170, fee: 0, shipping: 0, tax: 93, total: 1263 });
++  assert.deepEqual(refundFor(order, { skus: ["FILTER-100", "BEANS-1KG"], code: "SAVE10" }), { items: 3330, fee: 0, shipping: 599, tax: 266, total: 4195 });
++});
++
++test("the tax on some lines of a discounted order is charged on their summed nets, not line by line", () => {
++  const cents = {
++    items: [
++      { sku: "MUG", name: "Mug", unitPrice: 619, qty: 1 },
++      { sku: "GRINDER", name: "Hand grinder", unitPrice: 1019, qty: 1 },
++      { sku: "SPOON", name: "Measuring spoon", unitPrice: 100, qty: 1 },
++    ],
++  };
++  // With SAVE10 the nets are 557 and 918: 8% of 1475 is 118, so 118; line by line it would be 44 + 73 = 117.
++  assert.deepEqual(refundFor(cents, { skus: ["MUG", "GRINDER"], code: "SAVE10" }), { items: 1475, fee: 0, shipping: 0, tax: 118, total: 1593 });
++});
++
++test("the restocking fee of an opened line of a discounted order is 15% of its net", () => {
++  // 15% of 2160 is 324; the tax, 8% of 2160, is 172.
++  assert.deepEqual(refundFor(order, { skus: ["BEANS-1KG"], opened: ["BEANS-1KG"], code: "SAVE10" }), { items: 2160, fee: 324, shipping: 0, tax: 172, total: 2008 });
+ });
+ 
+ test("the refund note shows each part", () => {
+@@ -51,7 +73,15 @@ test("the refund note shows each part", () => {
+   );
+ });
+ 
+-test("refund-order prints the note, or --json the amounts", () => {
++test("the refund note of a discounted order prints each line at its net price", () => {
++  const note = renderRefundNote(order, { skus: ["FILTER-100"], code: "SAVE10" });
++  assert.match(note, /^2 x Paper filters x100 +\$11\.70$/m);
++  assert.match(note, /^Items +\$11\.70$/m);
++  assert.match(note, /^Tax +\$0\.93$/m);
++  assert.match(note, /^Refund +\$12\.63$/m);
++});
++
++test("refund-order prints the note, or --json the amounts, with --code and --sku together", () => {
+   const cli = (...args) => spawnSync(process.execPath, [at("../bin/refund-order.js"), ...args], { encoding: "utf8" });
+   assert.match(cli(at("../examples/order.json")).stdout, /^Refund +\$45\.95$/m);
+   assert.deepEqual(JSON.parse(cli(at("../examples/order.json"), "--json").stdout), { items: 3700, fee: 0, shipping: 599, tax: 296, total: 4595 });
+@@ -59,5 +89,6 @@ test("refund-order prints the note, or --json the amounts", () => {
+   const unknown = cli(at("../examples/order.json"), "--sku", "TEA-50");
+   assert.equal(unknown.status, 1);
+   assert.match(unknown.stderr, /TEA-50/);
++  assert.deepEqual(JSON.parse(cli(at("../examples/order.json"), "--code", "SAVE10", "--sku", "FILTER-100", "--json").stdout), { items: 1170, fee: 0, shipping: 0, tax: 93, total: 1263 });
+   assert.equal(cli().status, 1);
+ });

@@ -1,0 +1,9 @@
+I fixed two of CodeRabbit's three findings and turned down the third. The work is committed on a new branch, `refunds-fixes` (`bbe9b04`). The tests pass (31 of 31), but `npm run check` only half ran: the export import check was skipped because `ledger-check` isn't installed on this machine.
+
+**1. Tax on a partial refund (fixed).** This was a real bug. The tax was worked out line by line and added up, and each line could lose a cent to rounding. So a refund could give back less tax than the order charged for those lines. The refunds plan says the tax should come from the lines' combined amount, the same way the order total charges it. `src/refunds.js` now does that, and I added a test using CodeRabbit's example: lines of $6.19 and $10.19 now refund $1.31 in tax instead of $1.30. I also added a line under Unreleased in `CHANGELOG.md`. I didn't touch the separate known issue where `percentOf` rounds down instead of to the nearest cent, because the plan holds that fix back for Slice 4.
+
+**2. Folding the restocking fee into `Items` (not done).** CodeRabbit wanted the note to show `Items` with the fee already taken off and drop the `Restocking fee` row. That goes against the refunds plan (Slice 2 point 5), which asks for the fee as its own negative line. It would also cause refund notes to be rejected by the bookkeeper's import: the README says the refunded lines must add up to `Items`, and the import books the fee from its own line. If you want a simpler note for customers, it would need a separate version that the import never sees. That's your decision, so I left it out and gave the reason in the commit message.
+
+**3. Using a `Set` to pick the refunded lines (done).** This was a small cleanup that changes no amounts; the existing tests cover it.
+
+I haven't pushed the branch.

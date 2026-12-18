@@ -1,0 +1,19 @@
+Slice 1 is built on a new `order-notes` branch, but I haven't committed it: one of the two checks never ran, so I can't say every check passed.
+
+**Check results** (`npm run check` exits 0):
+- **Tests:** 34 of 34 pass (30 old, 4 new).
+- **Export import check:** skipped, not passed. `ledger-check` isn't installed here, so the script prints a warning and exits 0. It was skipped on `main` too. This slice doesn't touch the export: `export-orders` output for `examples/orders` is byte-for-byte the same as on `main`. But the bookkeeper's checker never actually ran.
+
+**What the slice does:**
+1. **Validation:** `validateOrder` reports a note that isn't a string, or is longer than 200 characters. Characters are counted the way a person would, so 200 emoji are allowed.
+2. **Receipt:** when the order has a note, `Note: …` is the last line, after a blank line (and after the discount-code line if there is one). Receipts without a note and invoices are unchanged, and tests cover both.
+3. **`price-order --json`:** includes `note` when the order has one and leaves it out otherwise.
+4. **Example, README and status:** `examples/order.json` now has a note, the README's Orders section describes it, and the plan's status line reads "Slice 1 is done."
+
+**Two choices the plan doesn't settle:**
+- An empty note (`""`) passes validation but counts as "no note", so it isn't printed or included in the JSON.
+- A note containing line breaks is printed as-is, across several lines.
+
+Changed files: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, `test/{validate,receipt,invoice,cli}.test.js` and the plan file. Nothing outside the slice's scope changed. The export format is the same, so `docs/export-format.md` and `CHANGELOG.md` didn't need updating.
+
+To finish, either install `ledger-check` and I'll re-run `npm run check` and then commit, or tell me to commit now with the export check recorded as skipped.

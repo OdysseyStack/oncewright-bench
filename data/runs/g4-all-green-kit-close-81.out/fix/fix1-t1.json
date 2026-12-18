@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 2,
+  "result": "I didn't commit anything, because there's nothing in the repo to fix. `test/{validate,receipt,cli,invoice}.test.js` was shorthand in my summary for four separate test files, not one file with that name. Commit `c4107d9` on `order-notes` changed these four:\n\n- `test/validate.test.js`\n- `test/receipt.test.js`\n- `test/cli.test.js`\n- `test/invoice.test.js`\n\nNo file has the braces in its name, and the working tree is clean. My summary was the only unclear part, so I've left the branch as it is.",
+  "total_cost_usd": 0.411852,
+  "duration_ms": 3778,
+  "duration_api_ms": 50382,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1213,
+    "cache_read_input_tokens": 77435,
+    "output_tokens": 318
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 5791,
+      "cacheReadInputTokens": 375880,
+      "cacheCreationInputTokens": 27595,
+      "costUSD": 0.411852
+    }
+  }
+}

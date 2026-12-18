@@ -1,0 +1,1 @@
+Item 4 is next. Default `code: flag ?? order.code` and `pickup: flag || order.pickup === true`; a `--code` that differs from the file's code is an error. Use `findCode` from `../src/discounts.js`.

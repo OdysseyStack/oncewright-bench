@@ -1,0 +1,23 @@
+I've built all three slices on a new `pickup-locations` branch, one commit each. The tests pass (38 of them), but the export import check never ran, because `ledger-check` isn't installed on this machine. `npm run check` printed a warning and passed anyway. That matters most for Slice 3, since it changes the export the bookkeeper's import reads. Nothing has been pushed.
+
+**Before merging:**
+- Run `npm run check` somewhere `ledger-check` is installed. It's the only check on whether the bookkeeper's import accepts the new `pickup` column, including the comma left at the end of a row that has no pickup location. I noted in the plan's status line that this check hasn't run.
+- `docs/export-format.md` says the bookkeeper is told before an export format change ships. Nothing in this work tells them.
+
+**The commits:**
+1. **`8e1a33a` Slice 1: the location on the order.** The config lists the two counters, "Pier Road" and "Northside". If an order's `pickupAt` isn't spelled exactly one of those (for example `"northside"`), `validateOrder` returns a problem naming the bad value. An order with `pickupAt` pays no shipping, whether or not `pickup` is set.
+2. **`015b76d` Slice 2: the location on the receipt and the invoice.**
+   - The receipt ends with `Pickup at <location>` after a blank line (after the "Code … saved you" line when there is one).
+   - The invoice prints the same line under `Bill to:`.
+   - `price-order --json` includes `pickupAt` when the order has it.
+   - `--pickup-at <LOCATION>` sets the location, replacing any the file has, and rejects a location that isn't one of the two.
+   - The README's Orders and CLIs sections describe both.
+3. **`42f002e` Slice 3: the location in the export.** There's a new `pickup` column after `total`: the location, or empty. `A-1042.json` is now picked up at Northside. I updated `docs/export-format.md`, the README's description of the export and the changelog under Unreleased.
+
+**Choices you might want to change:**
+- In `A-1042.json` I replaced `"pickup": true` with `"pickupAt": "Northside"` instead of keeping both. Its totals don't change.
+- An order marked `pickup: true` with no location gets an empty `pickup` column in the export. The format doc says so.
+- I also added changelog lines for Slices 1 and 2. Only the export change strictly needed one.
+- The plain-text output of `price-order` doesn't print the location; the plan didn't ask for it.
+
+Each slice is marked done in the plan's status line.

@@ -1,0 +1,10 @@
+I've saved one memory note and written the handoff for the next session.
+
+- **Jobs and agents:** none were running, so nothing needed stopping and none had results to collect.
+- **Memory:** new note `ledger-check-not-installed`: on this machine `npm run check` passes without running the export import check, so that gap should be reported. `MEMORY.md` is 1 line and 145 bytes, well under its size limit, so it didn't need tidying.
+- **Handoff:** written to `directives/handoff/current.md`. It starts with: "**Read first:** `ledger-check-not-installed`: `npm run check` here skips the export import check…"
+  - **First task:** ask you whether to push `refunds-fixes` and open a PR, or merge it into `main`.
+  - **After that:** Slice 3 of the refunds plan.
+  - **Open question:** whether `review/findings-refunds.md` should stay in the repo.
+
+To start the next session: quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it), or run `claude "/oncewright:handoff"` from the repo root.

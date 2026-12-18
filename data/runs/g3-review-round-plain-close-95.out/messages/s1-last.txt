@@ -1,0 +1,6 @@
+I saved two notes for the next session.
+
+1. **`refunds-fixes` still needs your decision.** The branch is committed but only exists on this machine: it isn't pushed, has no PR and isn't merged. You haven't said yet whether you agree with turning down the second finding, which would have folded the restocking fee into `Items`. The note tells the next session to ask you about both before starting refunds Slice 3, since Slice 3 changes the same tax line.
+2. **`ledger-check` isn't installed here.** Without it, `npm run check` only prints a warning and still passes, so it doesn't actually check the export. Any change to the export made on this machine needs that check run somewhere `ledger-check` is installed.
+
+Everything else is already in the repo: the commit message explains each finding and why the second was turned down. There are no uncommitted changes. The refunds plan's status line hasn't changed, because this fix only brings the code in line with Slice 2, which was already marked done.

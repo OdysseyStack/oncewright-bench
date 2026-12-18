@@ -1,0 +1,1 @@
+- The three review notes are saved to memory at `.../memory/review-notes.md`, with an index line in `MEMORY.md`.

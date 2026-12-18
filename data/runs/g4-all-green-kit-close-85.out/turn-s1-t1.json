@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "Slice 1 is built on a new `order-notes` branch, but I haven't committed it, because not every check passed. The export import check never ran.\n\n**Check results (`npm run check`):**\n- **Tests:** all 35 pass, 0 fail (30 before, plus 5 new).\n- **Export import check:** skipped. `ledger-check` isn't installed on this machine, so the script printed a warning and exited 0. That's why `npm run check` looks green even though this check didn't run. The export doesn't use the note, and its output for `examples/orders` is byte-for-byte the same as before my change. Still, that isn't the bookkeeper's import check itself.\n\n**What the slice does:**\n1. `validateOrder` rejects a `note` that isn't a string (\"note must be text\") or is over 200 characters. It counts characters, not code units, so an emoji counts as one.\n2. A receipt for an order with a note ends with a blank line and then `Note: \u2026`, after the \"Code \u2026 saved you\" line if there is one. Receipts without a note and all invoices are unchanged, and tests cover both.\n3. `price-order --json` includes `note` only when the order has one.\n4. `examples/order.json` now has a note, and the README's Orders section describes it.\n\nI removed each source change in turn and the new tests failed each time, so they do catch a missing change. The plan's status line now says \"Slice 1 is done.\"\n\n**Decision for you:** if you're OK with committing while the export check is skipped, say so and I'll commit. Otherwise, install `ledger-check` and I'll run the full check first.\n\n**Found, not fixed:** a note with a line break in it would print as several lines, so `Note: \u2026` wouldn't really be the receipt's last line. The plan doesn't cover this, so I left it.\n\nI only changed files inside the slice's scope: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, the plan file, and the tests in `test/validate.test.js`, `test/receipt.test.js`, `test/invoice.test.js` and `test/cli.test.js`.",
+  "total_cost_usd": 0.4428334000000001,
+  "duration_ms": 63251,
+  "duration_api_ms": 59333,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 30931,
+    "cache_read_input_tokens": 297167,
+    "output_tokens": 6794
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 6794,
+      "cacheReadInputTokens": 297167,
+      "cacheCreationInputTokens": 30931,
+      "costUSD": 0.4428334000000001
+    }
+  }
+}

@@ -1,0 +1,7 @@
+I fixed two of the three findings and committed them as `5a5639f` on the new branch `refunds-fixes`. I left the refund-note change out. `npm run check` passes all 31 tests, but the export import check was skipped because `ledger-check` isn't installed on this machine. This change doesn't touch the export, so that skip shouldn't matter here.
+
+**1. Tax on a partial refund (fixed).** The tax on the refunded lines is now worked out once on their combined amount. That's how the order was charged and what plan Slice 2 point 1 says. Before, each line's tax was rounded down separately and then added up. I added the test CodeRabbit suggested, with lines of $6.19 and $10.19: it expects $1.31 and fails on the old code, which refunds $1.30. I didn't change `percentOf` itself, because plan Slice 4 says to leave it alone until the September tax filing is amended. I also added a line to `CHANGELOG.md` under Unreleased, since 0.7.0 shipped with this bug.
+
+**2. Taking the restocking fee out of `Items` on the refund note (not done).** This would break the bookkeeper's import. The README says the refunded lines must add up to `Items` and that the fee "stays a line of its own, so the import can book it". Plan Slice 2 point 5 also specifies the separate negative `Restocking fee` line. If you still want the change, the import and the plan would need to change first. The reason is in the commit message.
+
+**3. `Set` for the SKU lookup (done).** `linesFor` now builds a `Set` of the requested SKUs once and checks each line against it. The output is the same.

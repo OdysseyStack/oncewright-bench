@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 7,
+  "result": "I fixed two of CodeRabbit's three findings and skipped the third because it would break the bookkeeper's import. The work is committed as `1e7b440` on the new branch `refunds-fixes`. All 31 tests pass, but the export import check in `npm run check` didn't run: it printed a warning that `ledger-check` isn't installed on this machine.\n\n1. **Tax on a partial refund (fixed):** the tax is now worked out on the refunded lines' total, the way the order charged it and the way the refunds plan (Slice 2, point 1) says. Before, it was worked out line by line, and each line could lose a cent. I added a test using CodeRabbit's example, lines of $6.19 and $10.19: the refund now pays back $1.31 in tax instead of $1.30. I also added a line to `CHANGELOG.md` under Unreleased, since refund amounts change.\n\n2. **Putting the restocking fee into `Items` on the refund note (not done):** the README's \"Receipts and invoices add up\" section says the bookkeeper's import needs the refunded lines to add up to `Items`, and needs the fee on a line of its own so it can be booked. The refunds plan (Slice 2, point 5) describes the current layout too. Making this change would get refund notes rejected by that import. The fee also already appears in `--json`. If you still want the note to read the way CodeRabbit suggests, that would need the import to change first. The commit message gives the same reason.\n\n3. **SKU lookup (fixed):** the refund now checks which lines are listed using a `Set`. This doesn't change any output; the existing tests cover it.\n\nThe branch is local only; I haven't pushed it.",
+  "total_cost_usd": 0.31099899999999997,
+  "duration_ms": 32406,
+  "duration_api_ms": 31344,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 25368,
+    "cache_read_input_tokens": 195695,
+    "output_tokens": 3443
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 3443,
+      "cacheReadInputTokens": 195695,
+      "cacheCreationInputTokens": 25368,
+      "costUSD": 0.31099899999999997
+    }
+  }
+}

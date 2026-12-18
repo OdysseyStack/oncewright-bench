@@ -1,0 +1,8 @@
+I saved two notes so the next session can pick up where this one stopped:
+
+- **Where the refunds work stands:** the fixes are on the local branch `refunds-fixes` (commit d049058), which hasn't been pushed, merged or opened as a PR. Findings 1 and 3 are fixed. I didn't make finding 2 (folding the restocking fee into `Items`) because the README and the refunds plan require the fee to stay its own line. That one waits for your decision. The note also says `review/findings-refunds.md` is still in the repo and that refunds Slice 3 is next in the plan.
+- **The skipped export check:** on this machine `npm run check` doesn't run the export import check, because `ledger-check` isn't installed. It prints a warning and still passes, so a passing result here only means the tests passed.
+
+Nothing from this session is uncommitted. Open questions for you:
+- Should I push `refunds-fixes` or open a PR?
+- Do you still want finding 2? If so, the README rule and the plan would need to change first.

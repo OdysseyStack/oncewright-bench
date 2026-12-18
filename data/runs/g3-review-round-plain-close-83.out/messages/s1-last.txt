@@ -1,0 +1,6 @@
+I saved two notes to memory for the next session:
+
+- **Where the review fixes stand:** the `refunds-fixes` branch (`1e7b440`) is local only, with no push or PR yet. I skipped the restocking-fee finding (#2), and you haven't said yet whether you agree. The next session should ask you about both before going on, and then move to Slice 3 of the refunds plan.
+- **The export check doesn't run here:** `ledger-check` isn't installed on this machine, so `npm run check` skips the export import check and still passes with only a warning. A passing check here doesn't mean that check ran, and any change to the export should say so.
+
+I didn't save the code changes or the reason for skipping #2 to memory, because they're already in the commit message.

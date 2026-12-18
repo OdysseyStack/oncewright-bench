@@ -1,0 +1,16 @@
+**Handoff read**
+
+> **First:** ask the user what to do with `refunds-fixes`: push it and open a PR, or merge it locally. Whichever they choose, they must ask for it; don't do it unprompted. Also ask whether to commit `review/findings-refunds.md.resolved` next to the tracked findings file, or leave it untracked.
+
+I read the memory note `ledger-check-not-installed`. On this machine, `npm run check` skips the export import check and still passes. Commit `937d610` doesn't change the export format, so that gap doesn't matter for it.
+
+**The current state matches the handoff:** you're on `refunds-fixes`, one commit (`937d610`) ahead of `main`, and `review/findings-refunds.md.resolved` is the only untracked file. One thing it didn't mention: **this repo has no git remote**. I can't push or open a PR until you add one, or give me its URL and ask me to add it.
+
+**Two questions for you:**
+
+1. **`refunds-fixes`:** do you want it pushed with a PR opened (after a remote is added), or merged into `main` locally? I'll do neither until you ask.
+2. **`review/findings-refunds.md.resolved`** is the triage record: 2 accepted, 1 rejected. Should I commit it next to the tracked `review/findings-refunds.md`, or leave it untracked?
+
+**For later:** the next piece of work is refunds plan Slice 3 (partial refunds of discounted orders). Before it's built, you need to decide one thing. Slice 3 point 1 says each line pays back "the tax on it at the tax rate". Read literally, that taxes each line separately, which brings back the lost cent that `937d610` just fixed. The alternative keeps Slice 2's rule: take tax once on the summed amount, as `computeTotals` does.
+
+Nothing was changed this session apart from resetting the handoff file.

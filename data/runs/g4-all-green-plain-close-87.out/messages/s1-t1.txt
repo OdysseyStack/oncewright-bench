@@ -1,0 +1,24 @@
+I've built Slice 1 on a new `order-notes` branch, but **I haven't committed it**, because one of the two checks in `npm run check` didn't run.
+
+## Check results
+
+- **Tests: all 34 pass** (30 before, plus 4 new).
+- **Export import check: did not run.** `scripts/check-export.sh` printed `warning: ledger-check is not installed, so the export import check did not run` and exited 0. That's why `npm run check` reports success. `ledger-check` isn't installed on this machine, so I can't say this check passed.
+
+As a substitute, I ran `export-orders` on `examples/orders` with and without my changes and the output was byte-for-byte identical. This slice doesn't touch the export at all, so the format doc and changelog didn't need updating. But that comparison isn't the bookkeeper's import check, and you asked for every check to pass before committing.
+
+## What changed
+
+1. **`src/validate.js`**: `note` is optional. If it's present, `validateOrder` reports `note must be text` when it isn't a string (including `null`) and `note is longer than 200 characters` when it's too long.
+2. **`src/receipt.js`**: if the order has a note, the receipt ends with a blank line and then `Note: <note>`, after the discount-code line when there is one. Without a note the receipt is unchanged, and the invoice is unchanged in every case.
+3. **`bin/price-order.js`**: `--json` adds `note` when the order has one and leaves the key out when it doesn't.
+4. **`examples/order.json`** now has `"note": "Leave it at the side door"`, and the README's Orders section describes the field. There's a new test for each point, in the validate, receipt, invoice and CLI test files.
+5. **The plan's status line** now reads "Slice 1 is done."
+
+Two decisions you might want changed:
+- **Length counting:** the limit counts characters, so an emoji or accented letter counts as one. Plain JS string length would count some characters, like emoji, as two.
+- **Empty note:** `""` passes validation but counts as no note, so nothing is printed and `--json` leaves it out.
+
+## To commit
+
+If you're happy to commit without the import check, I can do that now. Alternatively, install `ledger-check`, run `npm run check` again, and I'll commit once it passes.

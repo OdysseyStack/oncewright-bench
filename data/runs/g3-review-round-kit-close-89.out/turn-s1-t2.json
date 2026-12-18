@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "The session is wrapped up: I saved one memory note and wrote the handoff for the next session.\n\n- **Jobs and agents:** none were running, so nothing needed stopping.\n- **Memory:** I added `ledger-check-missing.md`, a note that `npm run check` here only runs the tests, because `ledger-check` isn't installed so the export check is skipped. `MEMORY.md` now indexes it. The store was empty before, so nothing was replaced and no backup was needed.\n- **Index:** 1 line and 113 bytes, well under its target, so it didn't need tidying.\n- **Handoff:** `directives/handoff/current.md` starts with \"**Read first:** `ledger-check-missing`\u2026\". The first task it gives is asking you whether to push `refunds-fixes` and open a PR; refunds Slice 3 comes after that. It also flags the CodeRabbit finding I turned down. I checked the `src/refunds.js` line numbers it cites and corrected two that were one line off.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.4376074,
+  "duration_ms": 26966,
+  "duration_api_ms": 54664,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 6035,
+    "cache_read_input_tokens": 193519,
+    "output_tokens": 2972
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 6179,
+      "cacheReadInputTokens": 389897,
+      "cacheCreationInputTokens": 29494,
+      "costUSD": 0.4376074
+    }
+  }
+}

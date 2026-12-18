@@ -1,0 +1,15 @@
+I've implemented Slice 3 and committed it on `refunds-fixes` as `b0d7e4c`. It isn't pushed. All 36 tests pass in `npm run check`, but ledger-check isn't installed here, so the export import check didn't run. This slice doesn't change the export.
+
+- **`src/refunds.js`:** a refund of some lines of a discounted order no longer throws an error. Each refunded line pays back its net (its amount less its share of the discount), and the restocking fee is 15% of that net. Tax is still worked out on the refunded lines' total, not line by line, so the lost-cent bug stays fixed. A full refund of a discounted order gives the same amounts as Slice 1. The refund note shows each line at its net price, and the lines add up to `Items`.
+- **`test/refunds.test.js`:** tests for each point of the slice, using all three discount codes. One test checks a case where tax per line would come to 124 and tax on the total comes to 125. The CLI test runs `--code SAVE10 --sku FILTER-100`.
+- **`bin/refund-order.js`:** unchanged. It already passed `--code` through, so it works with `--sku` now that the library allows it.
+- **`README.md`:** removed the "not supported yet" note and described net-price refunds and the fee on the net.
+- **Plan:** Slice 3 is marked done (2026-12-15).
+
+The plan wrote each line's net with "the tax on it". I kept tax on the total instead, as the handoff warned, and left `percentOf` untouched for Slice 4.
+
+I changed no files outside the slice. Two things I noticed but didn't change:
+- The restocking-fee comment in `src/config.js` still says the fee is a share of "the line's amount" rather than its net.
+- `CHANGELOG.md` has no Unreleased entry for this slice. The repo only requires one when the export format changes, so it's your call.
+
+Still waiting on your answers from before: whether to push and open a PR (there's no git remote yet), and whether you accept leaving out CodeRabbit's suggestion to fold the restocking fee into `Items`.

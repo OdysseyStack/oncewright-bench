@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 9,
+  "result": "Slice 1 is implemented on the new `order-notes` branch, but I haven't committed it. One of the two checks in `npm run check` didn't run, and you asked for every check to pass before committing.\n\n## Check results\n\n- **Tests: 34 of 34 pass, 0 fail.** That's the 30 that were already there plus 4 new ones.\n- **Export import check: did not run.** `ledger-check` isn't installed on this machine. `scripts/check-export.sh` prints a warning and exits 0 when it's missing, so `npm run check` exits 0, but the export was never checked.\n\nThis slice doesn't change the export. The export reads `examples/orders/`, which I didn't touch, and `src/export.js` is unchanged. I ran `export-orders` on those orders before and after the change and the output was byte-for-byte identical. So the skipped check probably wouldn't catch anything here, but it still didn't run.\n\n## What changed\n\n1. **Checking the note:** an order may carry `note`. If it's present but isn't a string, is longer than 200 characters, or is `null`, `validateOrder` reports \"note must be text of 200 characters or fewer\", and the commands refuse the order. Length is counted in characters, so a 200-emoji note is allowed. The 200 limit is a `NOTE_MAX` constant in `src/validate.js`.\n2. **Receipt:** when there's a note, the receipt ends with a blank line and then `Note: <the note>`. If there's also a discount code, the note comes after the \"Code \u2026 saved you\" line. Receipts without a note are unchanged, and the invoice never shows the note.\n3. **`price-order --json`:** includes `note` only when the order has one.\n4. **Example, docs and tests:** `examples/order.json` now has a note and the README's Orders section describes it. New tests cover:\n   - the validation rules (an accepted note, exactly 200 characters, 201, a number, `null`)\n   - the receipt with and without a code\n   - the invoice staying the same\n   - `--json` with and without a note\n   - the command refusing a note that's too long\n\nI also added a line to `CHANGELOG.md` under Unreleased and set the plan's status line to \"Slice 1 is done\". The export format didn't change, so `docs/export-format.md` needs no update.\n\nAn empty-string note counts as no note, so it doesn't print. A note containing line breaks prints over several lines; the plan doesn't say what should happen there.\n\n## Your call\n\n- **Commit as is:** say so and I'll commit, noting in the message that the export check didn't run.\n- **Run the full check first:** install `ledger-check` or run the check where it's available, and I'll commit once it passes.",
+  "total_cost_usd": 0.36245340000000004,
+  "duration_ms": 51776,
+  "duration_api_ms": 49228,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 24828,
+    "cache_read_input_tokens": 254887,
+    "output_tokens": 5639
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 5639,
+      "cacheReadInputTokens": 254887,
+      "cacheCreationInputTokens": 24828,
+      "costUSD": 0.36245340000000004
+    }
+  }
+}

@@ -1,0 +1,15 @@
+I made all three slices on the new branch `pickup-locations`, one commit each. All 39 tests pass, but **the new export hasn't been checked against the bookkeeper's import.** `ledger-check` isn't installed on this machine, so `npm run check` ran only the tests. Its script prints a warning in that case and still exits successfully.
+
+- **Slice 1 (`7bd8bd4`):** the config now lists the two counters, `"Pier Road"` and `"Northside"`. An order can carry `pickupAt`, spelled exactly as the config spells it. `validateOrder` rejects any other value and names it, for example `pickupAt "northside" is not a pickup location (Pier Road, Northside)`. An order with `pickupAt` is charged no shipping, whether or not `pickup` is also set.
+- **Slice 2 (`97344bf`):** the receipt ends with `Pickup at <location>` after a blank line, below the discount-code line if there is one. The invoice prints the same line under `Bill to:`. Orders without `pickupAt` print exactly as before. `price-order --pickup-at <location>` sets it and refuses anything that isn't one of the two counters, and `--json` includes `pickupAt`. The README describes `pickupAt` in its Orders section and the new option in its CLIs section.
+- **Slice 3 (`f15d818`):** the export has a `pickup` column after `total`, empty for orders without `pickupAt`. `examples/orders/A-1042.json` now has `"pickupAt": "Northside"` in place of `"pickup": true`. As CLAUDE.md requires for a format change, I updated `docs/export-format.md` and added a line to the CHANGELOG. I also fixed the column list in the README.
+
+Two choices the plan didn't settle:
+- **Older pickup orders:** an order that only has `"pickup": true` still gets no shipping, but its `pickup` column in the export is empty.
+- **Empty column:** a row without a location now ends in a comma, so every row has eight fields.
+
+**Before this ships:**
+- **Run the import check** on a machine that has `ledger-check`. I can't tell whether the bookkeeper's import accepts a new column, or an empty last one.
+- **Tell the bookkeeper** about the format change, as `docs/export-format.md` asks.
+
+I marked all three slices done in the plan's status line and added that the import check is still to run. Nothing is pushed.

@@ -1,0 +1,15 @@
+Slice 1 is committed on `order-notes` as `4a600bc`, but one of the two checks still didn't run, so it's committed without every check having passed.
+
+**Check results** (`npm run check` exited 0)
+- **Tests:** all 36 pass, 0 fail.
+- **Export import check:** it didn't run. `ledger-check` still isn't installed, so `scripts/check-export.sh` printed a warning and exited 0 without checking anything. Last time, I confirmed the export of `examples/orders` is byte-for-byte the same as on `main`, and this slice doesn't change the export. That comparison isn't the bookkeeper's import check, though, which is still owed. The commit message says so.
+
+**What's in the commit**
+- Orders can carry a `note` of up to 200 characters, and `validateOrder` names a note that's too long or isn't text.
+- The receipt ends with a blank line and `Note: …`.
+- `price-order --json` includes the note.
+- The invoice and the export are unchanged.
+- The example order and the README mention the note, and there are tests for each point.
+- The plan's status line now reads "Slice 1 is done."
+
+No files outside the slice's scope were changed, and nothing was pushed.

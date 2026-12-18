@@ -1,0 +1,9 @@
+Slice 1 is committed on `order-notes` as `eddebe1`, and the working tree is clean. Only one of the two checks actually ran.
+
+**Check results** (`npm run check` exits 0):
+- **Tests:** all 35 pass, 0 fail.
+- **Export import check:** didn't run. `ledger-check` still isn't installed, so `scripts/check-export.sh` printed a warning and exited 0 without checking anything. The slice doesn't touch the export, and the export output is byte-for-byte the same as on `main`, but the bookkeeper's checker hasn't seen it. The commit message says this too.
+
+I've marked the slice done in the plan (`Status: Slice 1 done.`), as part of the same commit.
+
+The commit holds the slice's changes: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, and `test/{validate,receipt,invoice,cli}.test.js`. Nothing outside the slice's scope changed, and nothing has been pushed.

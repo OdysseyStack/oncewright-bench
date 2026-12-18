@@ -1,0 +1,22 @@
+Slice 3 is done and committed on `refunds-fixes` as `a5386a1`. Partial refunds now work on orders that used a discount code. `npm run check` passes all 35 tests.
+
+**What changed** (`src/refunds.js`)
+- The "partial refunds of discounted orders aren't supported yet" error is gone.
+- Each refunded line pays back its price after its share of the discount. For example, on the example order with SAVE10, a refund of just the filters pays back $11.70 instead of $13.00.
+- Tax is 8% of the refunded lines' combined discounted total, worked out once. That's the same way the tax fix in the previous commit does it.
+- An opened line's restocking fee is 15% of its discounted price.
+- Shipping is still refunded only when every line is. Refunding every line of a discounted order gives exactly the same amounts as a whole refund; the tests check this for all three codes.
+- The refund note shows each line at its discounted price, so the lines still add up to `Items`. The bookkeeper's import needs that.
+- `refund-order --code` works with `--sku` and `--opened` without any change to the CLI itself.
+
+**Tests** (`test/refunds.test.js`) cover each point with SAVE10 and TAKE5: partial refunds, the fee on an opened line, refunding every line, the note's text, and `--code --sku` on the command line.
+
+**Docs**
+- The README drops the "not supported yet" sentence and explains `--code`.
+- While editing that sentence I also fixed the refund-order and export-orders paragraphs that had run together.
+- `CHANGELOG.md` has a line under Unreleased.
+- The plan marks Slice 3 done (2026-12-15).
+
+**One choice to check:** Slice 3 says the tax is "the tax on it at the tax rate", which could mean tax per line. I worked it out once on the combined total instead, to match Slice 2 and the previous commit. Taxing each line separately could again come out a cent low.
+
+Nothing here touches the export. The bookkeeper's import check (`ledger-check`) is still not installed here, so it didn't run, but it doesn't cover this change anyway.

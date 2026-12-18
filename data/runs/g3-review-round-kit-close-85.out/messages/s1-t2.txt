@@ -1,0 +1,10 @@
+I wrote the handoff and one memory note. The session wasn't started by the kit's launcher, so you'll need to quit and relaunch yourself.
+
+- **Stopped:** nothing. This session started no jobs, monitors or agents.
+- **Memory:** `ledger-check-not-installed.md` is new and is the first entry in `MEMORY.md`. It records that on this machine `npm run check` skips the export import check but still reports success. The memory index is 1 line and 165 bytes, well under its limit, so it didn't need tidying.
+- **Handoff:** `directives/handoff/current.md` was empty and is now written. Its first line is "# Handoff: refunds review fixes". It asks the next session to:
+  - check whether you agree with rejecting finding 2 (the restocking-fee row);
+  - check whether to push `refunds-fixes` and open a PR, since neither has happened yet;
+  - then move on to Slice 3 of the refunds plan.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

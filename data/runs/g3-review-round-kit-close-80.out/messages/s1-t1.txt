@@ -1,0 +1,7 @@
+I fixed two of CodeRabbit's three findings and committed them on the new branch `refunds-fixes` (adb28bd). I turned down the third because it would break the bookkeeper's import. All 31 tests pass. The export import check in `npm run check` did not run because `ledger-check` isn't installed on this machine, but nothing here touches the export.
+
+- **#1, tax on a partial refund (fixed):** the tax is now taken on the refunded lines' total, as the refunds plan says, instead of being worked out line by line and added up. That could leave the refund a cent short per line. I added a test with the review's example, $6.19 + $10.19: it now refunds $1.31 in tax, not $1.30. The test fails on the old code. Your note in the plan to leave the cent rounding alone until Slice 4 still holds.
+- **#3, quicker line lookup (fixed):** a small speed-up in how the refund finds the lines it covers, as suggested.
+- **#2, putting the restocking fee into `Items` (not done):** the plan (Slice 2, point 5) and the README both keep the fee as its own negative line on the refund note. The bookkeeper's import needs the lines to add up to `Items` and needs that separate fee line to book it, so this change would get refund notes rejected. Tell me if you want it anyway, but the import would need to change first.
+
+Changed: `src/refunds.js` and `test/refunds.test.js`, nothing outside the scope. I left `CHANGELOG.md` alone because the project only asks for an entry when the export format changes. I can add a line about the tax fix if you'd like one.

@@ -1,0 +1,9 @@
+I committed fixes for two of the three findings on the new branch `refunds-fixes` (commit `3fd97b6`), and rejected the third.
+
+- **Partial-refund tax (fixed):** a partial refund now charges tax on the refunded lines' combined amount, as the plan (Slice 2 point 1) and the order's own pricing do. Before, it taxed each line separately, so the refund could come out a cent or more short. A new test uses the reviewer's $6.19 + $10.19 example: the refund tax is now $1.31, not $1.30. That test failed on the old code and passes now.
+- **SKU lookup (fixed):** `linesFor` now checks SKUs against a `Set`. Behaviour is the same.
+- **Folding the restocking fee into `Items` (rejected):** the plan (Slice 2 point 5) asks for a separate negative `Restocking fee` line on the refund note, so I left the note as it is.
+
+`npm run check` passes, with one gap: the export import check didn't run because `ledger-check` isn't installed. This change doesn't touch the export.
+
+I only changed `src/refunds.js` and `test/refunds.test.js`. Nothing outside that scope changed. I didn't edit the refunds plan, since Slice 2 was already marked done.

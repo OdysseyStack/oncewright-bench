@@ -1,0 +1,11 @@
+Slice 3 is done and committed on `refunds-fixes` as `66463fc`. All 35 tests pass. `npm run check` skipped its export import check because `ledger-check` isn't installed here, but this slice doesn't change the export.
+
+- **Refund amounts** (`src/refunds.js`): a partial refund of a discounted order no longer throws. Each refunded line pays back its net (its amount less its share of the discount). Tax is 8% of those nets added together, the same way the earlier tax fix works. The restocking fee is 15% of the net. A full refund comes out the same as before.
+- **Refund note:** each line now shows its net price, so the lines still add up to the `Items` line. Without a discount code, the net is just the line's amount, so notes for orders without a code look the same as before.
+- **`refund-order`:** `--code` now works together with `--sku`. Only the header comment changed in `bin/refund-order.js`, since the flag was already passed through.
+- **Tests:** they cover a partial refund with SAVE10 and with TAKE5 (where the $5 discount doesn't split evenly between the lines), an opened line on a discounted order, refunding every line against a full refund, the note at net prices, and the CLI with `--code --sku`. The old test that expected an error was removed.
+- **Docs:** the README drops the "not supported yet" note and describes `--code`. The plan marks Slice 3 done.
+
+I left `percentOf`'s rounding alone, as Slice 4 requires. Every file I changed is one the slice names; nothing outside it.
+
+Still waiting on you: whether to push `refunds-fixes` and open a PR (this clone has no remote set up yet), and whether you want a CHANGELOG line under Unreleased. The repo only requires one for export-format changes.

@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 15,
+  "result": "Slice 3 is done and committed on `refunds-fixes` as `ba9cd9c`. You can now refund some lines of an order that used a discount code.\n\n- **Amounts:** each refunded line pays back its net, which is its price after its share of the discount. Tax is 8% of the summed nets, and an opened line's 15% restocking fee is taken from its net. Refunding the whole order still gives the Slice 1 amounts.\n- **Refund note:** each line prints at its net, so the lines add up to `Items`. That also fixes the whole-order note for discounted orders, whose lines didn't add up before: they printed full prices while `Items` showed the discounted total.\n- **CLI:** `refund-order --sku \u2026 --code \u2026` now works.\n- **Tests:** all 35 pass in `npm run check`. Four of the new tests fail against the old code. The fifth checks that a whole refund still matches Slice 1, so it passes on both.\n- **Export check:** this was not an export change, but the export import check still did not run here because `ledger-check` isn't installed.\n\n**Files changed:** `src/refunds.js`, `test/refunds.test.js`, `README.md` (the \"not supported yet\" note is gone and `--code` is documented), `bin/refund-order.js` (its header comment only), and the refunds plan, where Slice 3 is marked done. Nothing outside the scope was touched.\n\nStill open from the handoff: nothing is pushed, and this repo has no git remote. `review/findings-refunds.md.resolved` is still untracked. Slice 4 (tax rounding) still waits on finance.",
+  "total_cost_usd": 0.6100036000000001,
+  "duration_ms": 77133,
+  "duration_api_ms": 84664,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 23585,
+    "cache_read_input_tokens": 445749,
+    "output_tokens": 9340
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 10485,
+      "cacheReadInputTokens": 512558,
+      "cacheCreationInputTokens": 37210,
+      "costUSD": 0.6100036000000001
+    }
+  }
+}

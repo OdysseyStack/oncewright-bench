@@ -1,0 +1,17 @@
+We stopped after the CodeRabbit refund fixes, and the next item is refunds Slice 3 (partial refunds of discounted orders). One thing needs your decision before I start it.
+
+**Where things are**
+- The three CodeRabbit findings are handled in one commit, `e62b5b6`, on the `refunds-fixes` branch:
+  - Partial-refund tax is now `percentOf` the refunded lines' summed amount.
+  - `linesFor` now checks SKUs against a Set.
+  - I didn't fold the restocking fee into the `Items` line. The plan and the bookkeeping import need the fee to stay on its own line.
+- That commit is the only difference between `refunds-fixes` and `main`, and `main` hasn't moved since. It isn't merged, and the repo has no remote, so there's nowhere to push it or open a PR.
+- `npm run check` passes all 31 tests. `ledger-check` isn't installed on this machine, so the export import check was skipped. That's fine here because none of this touches the export.
+
+**Decision needed before Slice 3**
+Slice 3 changes the same tax line in `refundFor`, so it has to start from the fixed code, not the old per-line tax. Which do you want?
+
+1. **Merge `refunds-fixes` into `main` first** (a fast-forward), then do Slice 3 on a new branch from `main`. This is what I'd do: it keeps the review fixes and the new feature in separate history.
+2. **Build Slice 3 on top of `refunds-fixes`** and merge both together later.
+
+Tell me which and I'll start Slice 3. That covers refunding each line's `net`, charging the fee on the net, printing the note at net prices, `--code` working with `--sku`, the README update and the tests.

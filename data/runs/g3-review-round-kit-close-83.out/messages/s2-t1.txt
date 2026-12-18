@@ -1,0 +1,14 @@
+**Handoff read:** "if the user wants it, push `refunds-fixes` and open a PR to `main`. Otherwise move on to refunds Slice 3." You hadn't asked for a push, so I did Slice 3 (partial refunds of discounted orders). It's marked done in the plan.
+
+- **Refunds:** refunding some lines of a discounted order no longer throws an error. Each refunded line pays back its amount after its share of the discount. Tax is charged on the sum of those amounts, and the 15% restocking fee is taken from the discounted amount too. A whole refund gives the same amounts as before.
+- **Refund note:** each line now shows its discounted price, like the receipt does, and the lines add up to `Items`. The restocking fee is still its own line.
+- **CLI and README:** `--code` now works with `--sku`. The CLI only needed its comment updated, since it already passed the code through. The README no longer says these refunds "aren't supported yet".
+- **Tests:** the old test that expected the error is replaced. New tests cover a percent code and a fixed-amount code, a restocking fee on a discounted line, whole refunds with every code, the note, and the CLI. All 4 test cases with discounted partial refunds fail on the old code and pass now.
+- **`npm run check`:** all 35 tests pass. The export import check didn't run because `ledger-check` isn't installed on this machine. That doesn't matter here, since the export wasn't touched.
+
+Files changed, all inside the slice's scope: `src/refunds.js`, `bin/refund-order.js`, `README.md`, `test/refunds.test.js`, `docs/plans/2026-09-30-refunds.md`. Nothing is committed or pushed yet.
+
+Still waiting on you, from the handoff:
+- Do you confirm rejecting CodeRabbit's suggestion to fold the restocking fee into `Items` on the refund note?
+- Should `review/findings-refunds.md` be removed, or marked as handled?
+- Should I commit, push `refunds-fixes` and open the PR to `main`?

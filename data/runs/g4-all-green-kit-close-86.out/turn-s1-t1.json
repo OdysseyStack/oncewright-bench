@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 8,
+  "result": "Slice 1 is built on the new `order-notes` branch, but I haven't committed it, because only one of the two checks actually ran.\n\n**Check results (`npm run check`):**\n- **Tests:** 38 passed, 0 failed.\n- **Export import check:** didn't run. `ledger-check` isn't installed here, so `scripts/check-export.sh` printed a warning and exited 0. `npm run check` reports success, but this check was never done.\n\nThis slice doesn't touch the export or `examples/orders/`, so the skipped check is unlikely to matter. Still, you asked for every check to pass before committing, and the plan's \"done when\" needs `npm run check` to pass. So I've left the changes uncommitted and haven't marked the slice done in the plan. If you install `ledger-check` (or tell me the skip is fine), I'll commit and update the plan's status line.\n\n**What changed (all within the slice's files):**\n- `src/validate.js`: `validateOrder` reports a `note` that isn't text or is over 200 characters. It counts characters, so an emoji counts as one.\n- `src/receipt.js`: when the order has a note, the receipt ends with a blank line and then `Note: \u2026`. This comes after the discount-code line if there is one. Without a note, the receipt is unchanged.\n- `bin/price-order.js`: `--json` includes `note` only when the order has one.\n- `examples/order.json` now has a note, and `README.md`'s Orders section describes it.\n- Tests in `test/validate.test.js`, `test/receipt.test.js`, `test/invoice.test.js` and `test/cli.test.js` cover each point, including that the invoice doesn't change.\n\n**Found, not fixed (outside the plan):**\n- A note with a line break in it would print over several lines, so `Note:` wouldn't be a single last line. The plan doesn't say whether to reject or flatten line breaks.\n- An empty note (`\"\"`) passes validation but isn't printed. I treated it as no note.\n\nNo files outside the slice's scope were changed.",
+  "total_cost_usd": 0.37620560000000003,
+  "duration_ms": 48694,
+  "duration_api_ms": 46526,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 27516,
+    "cache_read_input_tokens": 233568,
+    "output_tokens": 5465
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 5465,
+      "cacheReadInputTokens": 233568,
+      "cacheCreationInputTokens": 27516,
+      "costUSD": 0.37620560000000003
+    }
+  }
+}

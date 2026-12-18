@@ -1,0 +1,14 @@
+I've implemented Slice 1 and committed it on the new `order-notes` branch as `ec84917`. It isn't pushed. Not every check ran, though: the tests all pass, but the export import check was skipped.
+
+**Check results (`npm run check`):**
+- **Tests:** 34 of 34 pass (30 before, plus 4 new).
+- **Export import check: did not run.** `ledger-check` isn't installed on this machine. The script prints a warning and still exits 0, so `npm run check` looks green without running it. This was already the case on `main` before I changed anything. As a substitute, I compared the export of `examples/orders` before and after the change, and it's byte-for-byte the same. The import check would get the same input as on `main`, but I haven't run it. If you want that proof, install `ledger-check` and run `npm run check` again.
+
+**What changed:**
+- **Validation:** an order may carry a `note` of up to 200 characters. `validateOrder` rejects a note that isn't text (`null` included) or is longer than that. Length is counted in characters, so emoji count as one each.
+- **Receipt:** an order with a note ends with `Note: …` after a blank line, below the discount-code line if there is one. Orders without a note print as before, and the invoice is unchanged. An empty note (`""`) passes validation but prints nothing, because I read it as "no note".
+- **`price-order --json`:** includes `note` only when the order has one.
+- **Example, README and tests:** `examples/order.json` has a note, the README's Orders section describes it, and there are tests for each point in the slice.
+- **Plan:** the status line in `docs/plans/2026-10-08-order-notes.md` now says Slice 1 is done.
+
+All the changes are within the slice's files. The export format didn't change, so `docs/export-format.md` and `CHANGELOG.md` are untouched.

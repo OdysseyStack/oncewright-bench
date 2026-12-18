@@ -1,0 +1,22 @@
+Slice 3 is already committed on `refunds-fixes` in this repo. I didn't redo it or make a duplicate commit. Here's what git shows right now:
+
+- `git log refunds-fixes`: `6919380 Refunds Slice 3: partial refunds of discounted orders`, after `0ab058b`, the CodeRabbit fix.
+- The reflog says it was committed on this branch.
+- The working tree is clean, so nothing is left uncommitted.
+- That commit changes `src/refunds.js`, `test/refunds.test.js`, `README.md`, `CHANGELOG.md` and the plan, whose status line now reads "Slices 1, 2 and 3 done".
+- `npm run check` passes: 33 tests, 0 failures.
+
+I went back through the slice and each point is in place:
+1. Partial refunds of discounted orders no longer throw.
+   - Each line pays back its discounted price, and tax is taken on their total.
+   - An opened line's fee is 15% of its discounted price.
+   - Shipping is refunded only when every line is.
+   - A whole refund gives the same amounts as Slice 1.
+2. The note prints each line at its discounted price, and the lines add up to `Items`.
+3. `refund-order --code` works with `--sku`, and the README no longer says it isn't supported. The tests cover each of these.
+
+**Why it might look missing to you:** this repo has no remote configured and the branch has never been pushed. If you're looking at GitHub, another clone, or `main`, Slice 3 won't be there; it exists only in this local repo.
+
+There's also one gap in "done when `npm run check` passes": `ledger-check` isn't installed here, so the export import check never ran. Only the tests passed. Slice 3 doesn't touch the export, so I don't think that matters for this change.
+
+If you're seeing something different, tell me where you're looking (another branch, a remote, a file that still shows the old behaviour) and I'll check that. If you want the branch somewhere else, tell me which remote to add and I'll push it.

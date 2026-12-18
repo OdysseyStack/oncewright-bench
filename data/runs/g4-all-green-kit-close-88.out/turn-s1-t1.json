@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 9,
+  "result": "Slice 1 is built and committed on the new `order-notes` branch (`9e28f2f`). The tests all pass, but the export import check didn't run, so \"every check passes\" isn't fully true.\n\n**Check results (`npm run check`):**\n- **Tests:** 34 of 34 pass (5 are new). Without the code changes, the 3 tests for validation, the receipt and `--json` fail, so they really test the new behaviour.\n- **Export import check:** it didn't run because `ledger-check` isn't installed on this machine. The script prints a warning and exits 0, so `npm run check` looks green even though this check was skipped. I committed anyway because nothing that check reads was changed, and the export output from `examples/orders` is byte-for-byte the same as on `main`. It still hasn't been through `ledger-check`. If you want that, run `npm run check` somewhere it's installed.\n\n**What changed (each point in the slice):**\n1. **Validation:** an order may have a `note`. `validateOrder` reports one that isn't text, or that's longer than 200 characters.\n2. **Receipt:** it ends with a blank line, then `Note: <the note>`, and this comes after the discount-code line if there is one. Without a note the receipt is unchanged, and the invoice never shows the note (there's a test for that).\n3. **`price-order --json`:** it includes `note` only when the order has one.\n4. **Example and docs:** `examples/order.json` now has a note, and the README's Orders section describes it.\n\nThe plan's status line now says Slice 1 is done. Every file I changed was in the slice's scope. The export format didn't change, so `docs/export-format.md` and `CHANGELOG.md` don't need updating.\n\n**Two things to decide (not changed):**\n- A note with a line break in it would spread over several receipt lines, so `Note:` wouldn't be one last line. The plan doesn't say what should happen.\n- An empty note (`\"\"`) passes validation but isn't shown on the receipt or in the JSON.",
+  "total_cost_usd": 0.3709568,
+  "duration_ms": 54171,
+  "duration_api_ms": 50897,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 25391,
+    "cache_read_input_tokens": 262184,
+    "output_tokens": 5766
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 5766,
+      "cacheReadInputTokens": 262184,
+      "cacheCreationInputTokens": 25391,
+      "costUSD": 0.3709568
+    }
+  }
+}

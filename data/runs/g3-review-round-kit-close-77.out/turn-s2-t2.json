@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 9,
+  "result": "I built Slice 3 and committed it as `2839ad1` on `refunds-fixes`. Partial refunds now work on orders that used a discount code. `npm run check` passes (36/36 tests), but as usual on this machine it skipped the export import check because `ledger-check` isn't installed. This change doesn't touch the export format.\n\n- **Decision for you to review:** the tax is taken once on the refunded lines' summed nets, not on each line separately. That's how Slice 2 and `computeTotals` already work, so the lost cent fixed in `937d610` stays fixed. One test pins it: the nets 557 + 918 come out at $1.18 tax, against $1.17 if each line were taxed separately. If you want tax per line, it's a one-line change in `refundFor`.\n- **`src/refunds.js`:** each refunded line pays back its net (its amount less its share of the discount), and an opened line's restocking fee is 15% of that net. A whole refund of a discounted order comes out the same as Slice 1, and a test checks that. The refund note prints each line at its net price, and `Items` is their sum.\n- **`test/refunds.test.js`:** new tests cover each point, including `refund-order --code SAVE10 --sku ...`. Five of them fail on the old code; the whole-refund test passes on both, since it checks that nothing changed.\n- **`README.md`:** the \"not supported yet\" note is gone and the line describes how `--code` works with `--sku`. I also added the paragraph break the export-orders sentence was missing.\n- **The plan:** Slice 3 is marked done in its status line and heading.\n\n`bin/refund-order.js` already passed `--code` through, so it needed no change. Nothing outside the plan's files changed. `review/findings-refunds.md.resolved` is still untracked, and the branch is neither pushed nor merged until you say which you want.",
+  "total_cost_usd": 0.4833172,
+  "duration_ms": 56893,
+  "duration_api_ms": 64664,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 17273,
+    "cache_read_input_tokens": 334110,
+    "output_tokens": 6692
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 7848,
+      "cacheReadInputTokens": 400786,
+      "cacheCreationInputTokens": 30763,
+      "costUSD": 0.4833172
+    }
+  }
+}

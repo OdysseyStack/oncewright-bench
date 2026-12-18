@@ -2,7 +2,7 @@
 // The kit's one script. Run it from inside the project:
 //   config          print the resolved config as JSON: { root, file, config, notice }.
 //                   Skills call it; agents get the values from their caller.
-//   plan            /odyssey:setup's dry run: what apply would write and why, and the diff
+//   plan            /oncewright:setup's dry run: what apply would write and why, and the diff
 //                   of each kit-owned file edited since setup.
 //   apply           write it: create-only, except upgrades to kit-owned files and the missing
 //                   .gitignore lines. Both take --answers <file>, the interview's answers,
@@ -26,11 +26,12 @@
 //   bar status      whether the user's settings run the status bar (scripts/statusline.mjs,
 //                   copied to ~/.claude/odyssey-statusline.mjs), and whether that copy is
 //                   this kit version's.
-//   bar install     copy the bar there and name it for statusLine and subagentStatusLine in
-//                   ~/.claude/settings.json, keeping a status line already set in front of it.
-//   bar remove      put back the status line kept in front, take the bar out of both settings,
+//   bar install     copy the bar there and name it for statusLine in ~/.claude/settings.json,
+//                   keeping a status line already set in front of it.
+//   bar remove      put back the status line kept in front, take the bar out of the settings,
 //                   and delete its two files.
-//   tips status     whether the user's settings hold the kit's spinner tips.
+//   tips status     whether the user's settings hold the kit's spinner tips, and whether they
+//                   are this kit version's.
 //   tips install    add the kit's tips to them, or bring them up to this kit version's.
 //   tips remove     take the kit's tips out of them, keeping the user's own.
 //   mod status <mod>
@@ -42,17 +43,27 @@
 //                   and name the folder in CLAUDE_CODE_PLUGIN_DIRS in ~/.claude/settings.json.
 //   mod remove <mod>
 //                   take the folder out of that list, and delete the folder.
-//   launcher status the commands that launch this repo (scripts/launch.mjs).
-//   launcher install <name>
+//   launcher status the commands that launch this repo (scripts/launch.mjs), or with none, a
+//                   name install would take for one.
+//   launcher install <name> [--deny]
 //                   copy the launcher to ~/.claude/odyssey-launch.mjs and write <name> to
 //                   ~/.local/bin: it opens this repo in Claude Code, and after each wrap-up
-//                   starts the next session with /odyssey:handoff. Refuses a name already taken.
+//                   starts the next session with /oncewright:handoff. Refuses a name already taken.
+//                   --deny: each session refuses a call that would wait on a permission prompt
+//                   (deny-instead-of-prompting); a reinstall keeps the launcher's choice.
+//   launcher refresh
+//                   replace ~/.claude/odyssey-launch.mjs with this kit version's, when any repo's
+//                   launcher runs it.
 //   launcher remove <name>
 //                   delete that command, when it is this repo's launcher.
 //   next            make-a-path's answer: where the repo stands and the next step, by rules,
 //                   first match wins (lib/threads.mjs). --compacted when the session was
 //                   compacted, --pr-open when the branch has an open pull request, --json.
 //   open            what-next's list: every open thread, with the file it came from. --json.
+//   cr state <pr>   cr-triage's facts: where CodeRabbit's review of the pull request's head stands,
+//                   the rounds triaged, and the reviews since (lib/cr.mjs). --json.
+//   cr wait <pr>    the same look once a minute, until the review lands or something needs doing,
+//                   then one line. --max-minutes <n>, 75 unless given.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
@@ -80,14 +91,17 @@ import { SCHEMA, check, repoDir, resolveConfig } from "../lib/config.mjs";
 import { configuredCommands, gateCommands, isTrusted, loadTrust, localBin, trustFile, trustKey, updateTrust } from "../lib/trust.mjs";
 import { docsCheck } from "../lib/docs.mjs";
 import { hereLine, nextStep, openThreads } from "../lib/threads.mjs";
+import { decide, readPull, roundFacts, say, waitFor } from "../lib/cr.mjs";
 import { HANDOFF, WORKING, slotState } from "../lib/handoff.mjs";
 import { STAMP } from "../lib/stamp.mjs";
+import { BAR_SOURCE, DIRS, LAUNCHER_MARK, LAUNCH_SOURCE, MODS, barFile, barScript, binDir, claudeHome, dirsOf, isMod, kitLaunchers, launchCopy, launchFile, launcherRoot, modCopy, modDir, modSource, runsBar, userSettings } from "../lib/copies.mjs";
 
 const USAGE =
   "Usage: odyssey.mjs config | plan [--answers <file>] [--approve <path>]... | " +
   "apply [--answers <file>] [--approve <path>]... | status | doctor | trust approve | trust revoke | trust list | docs check | " +
   "bar status | bar install | bar remove | tips status | tips install | tips remove | " +
-  "mod status|install|remove peek|wrap-up | launcher status | launcher install|remove <name> | next [--compacted] [--pr-open] [--json] | open [--json]";
+  "mod status|install|remove peek|wrap-up | launcher status|refresh | launcher install <name> [--deny] | launcher remove <name> | next [--compacted] [--pr-open] [--json] | open [--json] | " +
+  "cr state <pr> [--json] | cr wait <pr> [--max-minutes <n>]";
 const SCRIPT = fileURLToPath(import.meta.url);
 const PLUGIN = path.dirname(path.dirname(SCRIPT));
 const SCAFFOLD = path.join(PLUGIN, "scaffold");
@@ -96,7 +110,7 @@ const APPROVE = `node "${SCRIPT}" trust approve`;
 const OLD_NODE =
   Number(process.versions.node.split(".")[0]) < 22
     ? `Odyssey needs Node.js 22 or later, and this is ${process.versions.node}. Install Node 22 or ` +
-      "later (https://nodejs.org), then run /odyssey:setup again."
+      "later (https://nodejs.org), then run /oncewright:setup again."
     : "";
 
 // Kit-owned files: copied from scaffold/ byte for byte under a stamp line, and upgraded by
@@ -118,7 +132,7 @@ const RETIRED_ORDERS = "directives/layer_3_work_orders";
 // Config keys earlier versions read: still valid in the schema, removed from the config on a re-run.
 const RETIRED_KEYS = ["reviewers", "layer2Owned"];
 
-// The interview's answers, as /odyssey:setup writes them: `config` holds .claude/odyssey.json's
+// The interview's answers, as /oncewright:setup writes them: `config` holds .claude/odyssey.json's
 // keys, and the other two become the project rules.
 const LIST = { type: "array", items: { type: "string", minLength: 1 } };
 const ANSWERS = {
@@ -453,27 +467,14 @@ function wiredKitHooks(file) {
   return lines.filter((line) => KIT_HOOK.test(line));
 }
 
-// The status bar and the spinner tips: /odyssey:setup's two offers for the user's own settings,
+// The status bar and the spinner tips: /oncewright:setup's two offers for the user's own settings,
 // outside the repo. An edit keeps everything else in the file, and the first one saves the file
 // as it was beside it. A settings file that isn't a JSON object is left alone.
-// Claude Code keeps the user's settings in CLAUDE_CONFIG_DIR when it is set; the trust file stays in ~/.claude.
-const claudeHome = () => process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
-const userSettings = () => path.join(claudeHome(), "settings.json");
-const barFile = () => path.join(claudeHome(), "odyssey-statusline.mjs");
+// The copies and their checks are in lib/copies.mjs, which the session-start hook shares.
 const barPrev = () => path.join(claudeHome(), "odyssey-statusline.prev");
-const BAR_SOURCE = path.join(PLUGIN, "scripts", "statusline.mjs");
 // Forward slashes and quotes: on Windows Claude Code runs a status line through Git Bash, which
 // reads a backslash as an escape, or PowerShell.
 const barCommand = () => `node "${barFile().split(path.sep).join("/")}"`;
-const runsBar = (entry) => typeof entry?.command === "string" && entry.command.includes("odyssey-statusline.mjs");
-// -> "missing" | "same" | "differs": the copy in ~/.claude against this kit version's script.
-function barScript() {
-  try {
-    return readFileSync(barFile()).equals(readFileSync(BAR_SOURCE)) ? "same" : "differs";
-  } catch {
-    return "missing";
-  }
-}
 function readSettings() {
   const file = userSettings();
   let text;
@@ -502,23 +503,23 @@ function writeSettings(file, settings, out) {
 const TIPS = [
   {
     id: "odyssey-wrap-up",
-    text: "Ending a session? /odyssey:wrap-up saves what this session decided and learned to memory, then writes the next session's handoff.",
+    text: "Ending a session? /oncewright:wrap-up saves what this session decided and learned to memory, then writes the next session's handoff.",
   },
   {
     id: "odyssey-heal-me",
-    text: "Something broke? /odyssey:heal-me builds a check that fails on the bug, makes the fix with a regression test, and records what was learned.",
+    text: "Something broke? /oncewright:heal-me builds a check that fails on the bug, makes the fix with a regression test, and records what was learned.",
   },
   {
     id: "odyssey-status",
-    text: "/odyssey:setup status shows which of the kit's hooks are on in this repo, and whether a handoff is waiting.",
+    text: "/oncewright:setup status shows which of the kit's hooks are on in this repo, and whether a handoff is waiting.",
   },
   {
     id: "odyssey-cr-triage",
-    text: "CodeRabbit reviewed your PR? Run /odyssey:cr-triage with its number: it checks each finding against the code and accepts, rejects or defers it, or reports the PR ready to merge.",
+    text: "CodeRabbit reviewed your PR? Run /oncewright:cr-triage with its number: it checks each finding against the code and accepts, rejects or defers it, or reports the PR ready to merge.",
   },
   {
     id: "odyssey-create-directive",
-    text: "A process you keep explaining? /odyssey:create-directive writes it down in directives/ from the kit's template: its goal, inputs, outputs, steps and edge cases.",
+    text: "A process you keep explaining? /oncewright:create-directive writes it down in directives/ from the kit's template: its goal, inputs, outputs, steps and edge cases.",
   },
   {
     id: "odyssey-secrets-guard",
@@ -526,88 +527,35 @@ const TIPS = [
   },
 ];
 const isOurs = (tip) => typeof tip?.id === "string" && tip.id.startsWith("odyssey-");
-
-// The kit's mods, in mods/: each loaded only from a folder that CLAUDE_CODE_PLUGIN_DIRS names, a
-// list Claude Code reads at startup and splits on the OS's path separator (`;` on Windows, `:`
-// elsewhere). Peek, the experimental file viewer, refuses every file until it can read the
-// secrets guard's patterns from the copy beside it; wrap-up, the band past the wrap-up mark,
-// needs nothing beside it.
-const DIRS = "CLAUDE_CODE_PLUGIN_DIRS";
-const GUARD_SOURCE = path.join(PLUGIN, "hooks", "protect-env.mjs");
-const MODS = {
-  peek: {
-    label: "Peek",
-    extra: { "protect-env.mjs": GUARD_SOURCE },
-    copied: " with the kit's secret-file patterns",
-    use: "type /peek in one",
-    older: ", so its secret-file patterns may be older",
-  },
-  "wrap-up": { label: "Wrap-up", extra: {}, copied: "", use: "its band shows once a session passes the wrap-up mark", older: "" },
-};
-const modSource = (name) => path.join(PLUGIN, "mods", name);
-const modDir = (name) => path.join(claudeHome(), `odyssey-${name}`);
-// The folders the settings' list names; null when `env` or the list isn't what Claude Code reads.
-function dirsOf(settings) {
-  const env = settings.env;
-  if (env === undefined) return [];
-  if (env === null || typeof env !== "object" || Array.isArray(env)) return null;
-  const list = env[DIRS];
-  if (list === undefined) return [];
-  return typeof list === "string" ? list.split(path.delimiter).map((dir) => dir.trim()).filter(Boolean) : null;
-}
-const isMod = (name) => (dir) => path.resolve(dir.replace(/^~(?=$|[\\/])/, os.homedir())) === modDir(name);
-// Every file in a folder, by its path inside it, but `.claude-plugin/types/`, which Claude Code
-// writes into a mod's folder when it loads the mod.
-const filesIn = (dir) =>
-  readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
-    .filter((file) => !file.startsWith(path.join(".claude-plugin", "types") + path.sep))
-    .sort();
-// -> "missing" | "same" | "differs": the copy in ~/.claude against this kit version's mod and
-// the files beside it.
-function modCopy(name) {
-  let copy;
-  try {
-    copy = filesIn(modDir(name));
-  } catch {
-    return "missing";
-  }
-  const { extra } = MODS[name];
-  const kit = [...filesIn(modSource(name)), ...Object.keys(extra)].sort();
-  const source = (file) => (Object.hasOwn(extra, file) ? extra[file] : path.join(modSource(name), file));
-  const same = copy.length === kit.length && kit.every((file, i) => copy[i] === file && readFileSync(path.join(modDir(name), file)).equals(readFileSync(source(file))));
-  return same ? "same" : "differs";
+// The kit's tips in a list are this kit version's, each as it writes them, and no others.
+function tipsCurrent(list) {
+  const ours = list.filter(isOurs);
+  return ours.length === TIPS.length && TIPS.every((tip) => ours.some((e) => e.id === tip.id && e.text === tip.text && Object.keys(e).length === 2));
 }
 
 // The launcher (scripts/launch.mjs): copied to ~/.claude/odyssey-launch.mjs, and run by a command
 // the user names, one per repo, in ~/.local/bin. The command's second line names the repo it opens,
 // which is how status and remove tell the kit's launchers from other files there.
-const LAUNCH_SOURCE = path.join(PLUGIN, "scripts", "launch.mjs");
-const launchFile = () => path.join(claudeHome(), "odyssey-launch.mjs");
-const binDir = () => path.join(os.homedir(), ".local", "bin");
 const WIN = process.platform === "win32";
 const launcherPath = (cmd) => path.join(binDir(), WIN ? `${cmd}.cmd` : cmd);
-const LAUNCHER_MARK = "odyssey-launcher: ";
-function launcherText(cmd, root) {
-  const about = `${cmd}: Claude Code in this repo; after each /odyssey:wrap-up it starts the next session with /odyssey:handoff. Written by /odyssey:setup.`;
+// Deny mode is a line in the command, so it is per repo and visible; on Windows setlocal keeps the
+// value from staying in the window after the launcher ends.
+function launcherText(cmd, root, deny = false) {
+  const about = `${cmd}: Claude Code in this repo; after each /oncewright:wrap-up it starts the next session with /oncewright:handoff. Written by /oncewright:setup.`;
   if (WIN) {
     const copy = process.env.CLAUDE_CONFIG_DIR ? launchFile() : "%USERPROFILE%\\.claude\\odyssey-launch.mjs";
-    return ["@echo off", `rem ${LAUNCHER_MARK}${root}`, `rem ${about}`, `cd /d "${root}" || exit /b 1`, `node "${copy}" %*`, ""].join("\r\n");
+    return ["@echo off", `rem ${LAUNCHER_MARK}${root}`, `rem ${about}`, ...(deny ? ["setlocal", "set ODYSSEY_DENY=1"] : []), `cd /d "${root}" || exit /b 1`, `node "${copy}" %*`, ""].join("\r\n");
   }
   const quoted = (text) => `'${text.replaceAll("'", "'\\''")}'`;
-  return ["#!/bin/sh", `# ${LAUNCHER_MARK}${root}`, `# ${about}`, `cd ${quoted(root)} || exit 1`, `exec node ${quoted(launchFile())} "$@"`, ""].join("\n");
+  return ["#!/bin/sh", `# ${LAUNCHER_MARK}${root}`, `# ${about}`, ...(deny ? ["export ODYSSEY_DENY=1"] : []), `cd ${quoted(root)} || exit 1`, `exec node ${quoted(launchFile())} "$@"`, ""].join("\n");
 }
-// -> the repo a file in ~/.local/bin opens, or null when the kit didn't write it.
-function launcherRoot(file) {
+const denyOf = (file) => {
   try {
-    const line = readFileSync(file, "utf8").split(/\r?\n/)[1] ?? "";
-    const at = line.indexOf(LAUNCHER_MARK);
-    return at < 0 ? null : line.slice(at + LAUNCHER_MARK.length);
+    return /^(export|set) ODYSSEY_DENY=1\r?$/m.test(readFileSync(file, "utf8"));
   } catch {
-    return null;
+    return false;
   }
-}
+};
 function launchersFor(root) {
   try {
     return readdirSync(binDir()).filter((f) => launcherRoot(path.join(binDir(), f)) === root).map((f) => f.replace(/\.cmd$/, "")).sort();
@@ -626,6 +574,14 @@ function onPath(cmd) {
   return (WIN ? lines.find(Boolean) : lines.find((line) => line.startsWith("@@"))?.slice(2)) ?? "";
 }
 const LAUNCHER_NAME = /^[a-z][a-z0-9-]{0,30}$/;
+// A name install would take for this repo: the initials of its folder's words (my-api → ma), else
+// the folder's name, else the initials and a digit; one no file in ~/.local/bin and no command has.
+function freeName(root) {
+  const words = path.basename(root).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const initials = words.map((word) => word[0]).join("");
+  const names = [initials, words.join("-"), ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${initials}${n}`)];
+  return names.find((n) => LAUNCHER_NAME.test(n) && !existsSync(launcherPath(n)) && !onPath(n)) ?? "";
+}
 // The line that puts ~/.local/bin on the PATH for the user's shell (macOS Terminal starts bash as a
 // login shell, which reads ~/.bash_profile).
 function addToPath(file) {
@@ -644,7 +600,9 @@ try {
       approve: { type: "string", multiple: true, default: [] },
       compacted: { type: "boolean", default: false },
       "pr-open": { type: "boolean", default: false },
+      deny: { type: "boolean", default: false },
       json: { type: "boolean", default: false },
+      "max-minutes": { type: "string", default: "75" },
     },
   });
 } catch (err) {
@@ -658,7 +616,7 @@ if (command === "config") {
   if (OLD_NODE) fail(OLD_NODE);
   const { root, notice } = resolveConfig();
   if (!existsSync(path.join(root, ".git"))) {
-    fail(`Odyssey: run /odyssey:setup at the root of a git repo; ${root} is not one.`);
+    fail(`Odyssey: run /oncewright:setup at the root of a git repo; ${root} is not one.`);
   }
   const answers = loadAnswers(args.values.answers);
   const approve = args.values.approve.map((file) => file.replaceAll("\\", "/").replace(/^\.\//, ""));
@@ -686,7 +644,7 @@ if (command === "config") {
         "",
         "These hooks run code, so they stay off until you trust them:",
         ...untrusted.map((c) => `  ${c}`),
-        `Run this yourself in ${root}, in a terminal or with ! in the session:`,
+        `Run this yourself in ${root}, in a terminal or with ! in the session (under remote control, use a terminal):`,
         `  ${APPROVE}`,
       );
     }
@@ -697,7 +655,7 @@ if (command === "config") {
   const out = [`Odyssey status in ${root}`];
   if (notice) out.push(`Config: ${notice}`);
   else if (file) out.push(`Config: ${rel(root, file)}, version ${config.version}.`);
-  else out.push("Config: none, so every skill and hook runs on its defaults; /odyssey:setup writes one.");
+  else out.push("Config: none, so every skill and hook runs on its defaults; /oncewright:setup writes one.");
   const on = Object.entries(config.hooks ?? {})
     .filter(([, value]) => value === true || value?.enabled === true)
     .map(([key]) => key);
@@ -711,13 +669,13 @@ if (command === "config") {
     else out.push(`Not trusted, so it does not run: ${c}. Run this yourself in ${root}: ${APPROVE}`);
   }
   const WORDS = {
-    outdated: "out of date: /odyssey:setup upgrades it",
+    outdated: "out of date: /oncewright:setup upgrades it",
     edited: "edited since setup",
     unstamped: "its stamp line is removed, so it is yours",
     missing: "missing",
   };
   const states = KIT_RULES.map((f) => [f, kitState(path.join(root, f), readFileSync(path.join(SCAFFOLD, f), "utf8")).state]);
-  if (states.every(([, state]) => state === "missing")) out.push("Kit-owned rules: none yet; /odyssey:setup writes them.");
+  if (states.every(([, state]) => state === "missing")) out.push("Kit-owned rules: none yet; /oncewright:setup writes them.");
   else {
     const current = states.filter(([, state]) => state === "current").length;
     out.push(`Kit-owned rules: ${current} of ${states.length} up to date.`);
@@ -731,13 +689,13 @@ if (command === "config") {
     for (const line of leftovers) out.push(`  ${line}`);
   }
   const handoff = slotState(path.join(root, HANDOFF));
-  if (handoff === "missing") out.push(`Handoff: ${HANDOFF} is missing; /odyssey:setup writes it.`);
+  if (handoff === "missing") out.push(`Handoff: ${HANDOFF} is missing; /oncewright:setup writes it.`);
   else if (handoff === "unreadable") out.push(`Handoff: ${HANDOFF} can't be read.`);
   else if (handoff === "empty") out.push("Handoff: none waiting.");
-  else out.push("Handoff: a message is waiting; /odyssey:handoff reads it.");
+  else out.push("Handoff: a message is waiting; /oncewright:handoff reads it.");
   const launchers = launchersFor(path.resolve(root));
   if (launchers.length) out.push(`Launcher: ${launchers.map((l) => `\`${l}\``).join(", ")} opens this repo, and starts the next session after each wrap-up.`);
-  else out.push("Launcher: none; /odyssey:setup makes one, so each session starts the next by itself.");
+  else out.push("Launcher: none; /oncewright:setup makes one, so each session starts the next by itself.");
   process.stdout.write(`${out.join("\n")}\n`);
 } else if (command === "doctor") {
   const { root, file, config, notice } = resolveConfig();
@@ -777,15 +735,15 @@ if (command === "config") {
     if (!dirsOf(user ?? {})?.some(isMod(name))) continue;
     const copy = modCopy(name);
     const at = `your settings load ${name} from ${modDir(name)}`;
-    if (copy === "missing") result(false, `${at}, but the folder is missing; /odyssey:setup puts it back`);
+    if (copy === "missing") result(false, `${at}, but the folder is missing; /oncewright:setup puts it back`);
     else if (copy === "same") result(true, `${at}, and it matches this kit version's`);
-    else result(false, `${at}, a copy that differs from this kit version's${MODS[name].older}; /odyssey:setup replaces it`);
+    else result(false, `${at}, a copy that differs from this kit version's${MODS[name].older}; /oncewright:setup replaces it`);
   }
-  if (runsBar(user?.statusLine) || runsBar(user?.subagentStatusLine)) {
+  if (runsBar(user?.statusLine)) {
     const script = barScript();
-    if (script === "missing") result(false, `the status bar runs ${barFile()}, but the file is missing; /odyssey:setup puts it back`);
+    if (script === "missing") result(false, `the status bar runs ${barFile()}, but the file is missing; /oncewright:setup puts it back`);
     else if (script === "same") result(true, `the status bar runs ${barFile()}, and it matches this kit version's script`);
-    else result(true, `the status bar runs ${barFile()}, a copy that differs from this kit version's; /odyssey:setup replaces it`);
+    else result(true, `the status bar runs ${barFile()}, a copy that differs from this kit version's; /oncewright:setup replaces it`);
   }
   const dir = mkdtempSync(path.join(os.tmpdir(), "odyssey-doctor-"));
   try {
@@ -823,6 +781,8 @@ if (command === "config") {
     try {
       updateTrust((records) => change(records.filter((record) => record.repo !== key)));
     } catch (err) {
+      if (err.lock && err.saved) fail(`Odyssey: the change was saved, but ${err.lock} could not be removed (${err.message}). Delete that file, or the next trust update stops on it.`);
+      if (err.lock) fail(`Odyssey: the trust file was not changed, and ${err.lock} could not be removed (${err.message}). Delete that file, then run this again.`);
       fail(`Odyssey: the trust file was not changed. ${err.message} Then run this again.`);
     }
   };
@@ -854,12 +814,12 @@ if (command === "config") {
   const { settings } = readSettings();
   const script = barScript();
   if (!runsBar(settings?.statusLine)) process.stdout.write("Status bar: off.\n");
-  else if (script === "same") process.stdout.write("Status bar: on.\n");
-  else process.stdout.write("Status bar: on; its script differs from this kit version's.\n");
+  else if (script === "same") process.stdout.write("Status bar: on, up to date.\n");
+  else process.stdout.write("Status bar: on, needs a refresh: its script differs from this kit version's.\n");
 } else if (command === "bar" && action === "install") {
   const { file, settings } = readSettings();
   if (!settings) {
-    process.stdout.write(`Status bar: not added. ${file} isn't valid JSON, so it was left as it is; fix it, then run /odyssey:setup again.\n`);
+    process.stdout.write(`Status bar: not added. ${file} isn't valid JSON, so it was left as it is; fix it, then run /oncewright:setup again.\n`);
     process.exit(1);
   }
   const script = barScript();
@@ -877,19 +837,17 @@ if (command === "config") {
     settings.statusLine = { type: "command", command: barCommand() };
     edited = true;
   }
-  let addedRows = false;
-  if (!settings.subagentStatusLine) {
-    settings.subagentStatusLine = { type: "command", command: barCommand() };
-    edited = addedRows = true;
-  }
-  const rows = runsBar(settings.subagentStatusLine);
   if (wasOn && script === "same") out.push("Status bar: already on, and its script matches this kit version's.");
   else if (wasOn) out.push(`Status bar: already on; replaced ${barFile()} with this kit version's.`);
-  if (wasOn && addedRows) out.push(`Helper-agent rows: added. ${file} now runs ${barFile()} for each helper agent's row too.`);
   if (!wasOn) {
-    out.push(`Status bar: on. ${file} now runs ${barFile()} for the status line${rows ? " and for each helper agent's row" : ""}.`);
+    out.push(`Status bar: on. ${file} now runs ${barFile()} for the status line.`);
     if (prev) out.push(`Your previous status line runs in front of it: ${prev}.`);
-    if (!rows) out.push("Your own subagentStatusLine is kept, so the helper-agent rows keep its look.");
+  }
+  // Claude Code 2.1.323 dropped subagentStatusLine; 1.0.0 set it to the bar, so a re-run takes it out.
+  if (runsBar(settings.subagentStatusLine)) {
+    delete settings.subagentStatusLine;
+    edited = true;
+    out.push("Took the bar out of subagentStatusLine, a setting Claude Code no longer reads.");
   }
   if (edited) writeSettings(file, settings, out);
   process.stdout.write(`${out.join("\n")}\n`);
@@ -928,13 +886,14 @@ if (command === "config") {
   process.stdout.write(`${out.join("\n")}\n`);
 } else if (command === "tips" && action === "status") {
   const tips = readSettings().settings?.spinnerTipsOverride?.tips;
-  const on = Array.isArray(tips) && TIPS.every((tip) => tips.some((entry) => entry?.id === tip.id));
-  process.stdout.write(`Spinner tips: ${on ? "on" : "off"}.\n`);
+  const list = Array.isArray(tips) ? tips : [];
+  const state = !list.some(isOurs) ? "off" : tipsCurrent(list) ? "on, up to date" : "on, needs a refresh: they differ from this kit version's";
+  process.stdout.write(`Spinner tips: ${state}.\n`);
 } else if (command === "tips" && action === "install") {
   const { file, settings } = readSettings();
   const override = settings?.spinnerTipsOverride;
   if (!settings) {
-    process.stdout.write(`Spinner tips: not added. ${file} isn't valid JSON, so it was left as it is; fix it, then run /odyssey:setup again.\n`);
+    process.stdout.write(`Spinner tips: not added. ${file} isn't valid JSON, so it was left as it is; fix it, then run /oncewright:setup again.\n`);
     process.exit(1);
   }
   if (override !== undefined && (override === null || typeof override !== "object" || Array.isArray(override) || (override.tips !== undefined && !Array.isArray(override.tips)))) {
@@ -943,9 +902,8 @@ if (command === "config") {
   }
   const list = override?.tips ?? [];
   const ours = list.filter(isOurs);
-  const current = ours.length === TIPS.length && TIPS.every((tip) => ours.some((e) => e.id === tip.id && e.text === tip.text && Object.keys(e).length === 2));
   const out = [];
-  if (current) out.push("Spinner tips: already on.");
+  if (tipsCurrent(list)) out.push("Spinner tips: already on.");
   else {
     settings.spinnerTipsOverride = { ...override, tips: [...list.filter((tip) => !isOurs(tip)), ...TIPS] };
     out.push(ours.length ? "Spinner tips: updated the kit's tips to this kit version's." : `Spinner tips: added the kit's tips to ${file}.`);
@@ -956,8 +914,8 @@ if (command === "config") {
   const copy = modCopy(name);
   const { label } = MODS[name];
   if (!(dirsOf(readSettings().settings ?? {}) ?? []).some(isMod(name))) process.stdout.write(`${label}: off.\n`);
-  else if (copy === "same") process.stdout.write(`${label}: on.\n`);
-  else process.stdout.write(`${label}: on; its copy differs from this kit version's.\n`);
+  else if (copy === "same") process.stdout.write(`${label}: on, up to date.\n`);
+  else process.stdout.write(`${label}: on, needs a refresh: its copy differs from this kit version's.\n`);
 } else if (command === "mod" && (action === "install" || action === "remove") && Object.hasOwn(MODS, name ?? "")) {
   const { label, extra, copied, use } = MODS[name];
   const dir = modDir(name);
@@ -1013,20 +971,29 @@ if (command === "config") {
     if (wasOn) writeSettings(file, settings, out);
   }
   process.stdout.write(`${out.join("\n")}\n`);
-} else if (command === "launcher" && ["status", "install", "remove"].includes(action)) {
+} else if (command === "launcher" && ["status", "install", "remove", "refresh"].includes(action)) {
   const top = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).stdout?.trim();
   if (!top) fail("Odyssey: run this inside a git repo; the launcher opens the repo it was made in.");
   const root = path.resolve(top);
   const mine = launchersFor(root);
-  let copy = "missing";
-  try {
-    copy = readFileSync(launchFile()).equals(readFileSync(LAUNCH_SOURCE)) ? "same" : "differs";
-  } catch {
-    // Not copied yet.
-  }
+  const copy = launchCopy();
   if (action === "status") {
-    const note = copy === "same" ? "" : copy === "missing" ? `; ${launchFile()} is missing, so it can't start` : "; its script differs from this kit version's";
-    process.stdout.write(mine.length ? `Launcher: ${mine.map((m) => `\`${m}\``).join(", ")}${note}.\n` : "Launcher: none for this repo.\n");
+    const note =
+      copy === "same"
+        ? ", up to date"
+        : `, needs a refresh: ${copy === "missing" ? `${launchFile()} is missing, so it can't start` : "its script differs from this kit version's"}`;
+    const free = mine.length ? "" : freeName(root);
+    const shared = copy !== "same" && kitLaunchers().length ? " The script your other repos' launchers run needs a refresh: `launcher refresh`." : "";
+    if (mine.length) process.stdout.write(`Launcher: ${mine.map((m) => `\`${m}\`${denyOf(launcherPath(m)) ? " (deny mode)" : ""}`).join(", ")}${note}.\n`);
+    else process.stdout.write(`Launcher: none for this repo${free ? `; \`${free}\` is free for one` : ""}.${shared}\n`);
+  } else if (action === "refresh") {
+    if (!kitLaunchers().length) process.stdout.write("Launcher: none on this machine, so there is nothing to refresh.\n");
+    else if (copy === "same") process.stdout.write(`Launcher: ${launchFile()} is up to date.\n`);
+    else {
+      mkdirSync(claudeHome(), { recursive: true });
+      writeFileSync(launchFile(), readFileSync(LAUNCH_SOURCE));
+      process.stdout.write(`Launcher: replaced ${launchFile()} with this kit version's.\n`);
+    }
   } else if (!LAUNCHER_NAME.test(name ?? "")) {
     fail("Odyssey: name the launcher with lowercase letters, digits and dashes, starting with a letter, such as `ma`.");
   } else {
@@ -1045,18 +1012,22 @@ if (command === "config") {
         mkdirSync(claudeHome(), { recursive: true });
         writeFileSync(launchFile(), readFileSync(LAUNCH_SOURCE));
       }
+      const deny = args.values.deny || (opens === root && denyOf(file));
       mkdirSync(binDir(), { recursive: true });
-      writeFileSync(file, launcherText(name, root));
+      writeFileSync(file, launcherText(name, root, deny));
       if (!WIN) chmodSync(file, 0o755);
       out.push(
         opens
-          ? `Launcher: \`${name}\` was already this repo's${copy === "same" ? "" : `; replaced ${launchFile()} with this kit version's`}.`
-          : `Launcher: added \`${name}\` (${file}). Run it from any folder: it opens ${root} in Claude Code, and after each /odyssey:wrap-up it starts the next session with /odyssey:handoff.`,
+          ? `Launcher: \`${name}\` was already this repo's${deny ? ", in deny mode" : ""}${copy === "same" ? "" : `; replaced ${launchFile()} with this kit version's`}.`
+          : `Launcher: added \`${name}\` (${file}). Run it from any folder: it opens ${root} in Claude Code, and after each /oncewright:wrap-up it starts the next session with /oncewright:handoff.`,
       );
+      if (deny && !opens) {
+        out.push("Deny mode is on: a call that would wait on a permission prompt is refused and the session goes on, and the next session's handoff lists it (Claude Code 2.1.319 or newer). Allow wrap-up's own calls, or it is refused too.");
+      }
       const dirs = (process.env.PATH ?? "").split(path.delimiter).map((d) => path.resolve(d));
       if (!dirs.includes(binDir())) out.push(WIN ? `${binDir()} isn't on your PATH: add it in your shell's startup file, then open a new terminal.` : addToPath(file));
       if (!runsBar(readSettings().settings?.statusLine)) {
-        out.push("The status bar is off, so wrap-up won't start by itself at the wrap-up mark; turn the bar on with /odyssey:setup.");
+        out.push("The status bar is off, so wrap-up won't start by itself at the wrap-up mark; turn the bar on with /oncewright:setup.");
       }
     }
     process.stdout.write(`${out.join("\n")}\n`);
@@ -1081,6 +1052,29 @@ if (command === "config") {
   }
   if (kinds.length === 0) out.push("Nothing open.");
   process.stdout.write(args.values.json ? `${JSON.stringify(result, null, 2)}\n` : `${notice ? `${notice}\n` : ""}${out.join("\n")}\n`);
+} else if (command === "cr" && (action === "state" || action === "wait") && /^#?\d+$/.test(name ?? "") && /^\d+$/.test(args.values["max-minutes"])) {
+  const { root } = resolveConfig();
+  const number = Number(name.replace("#", ""));
+  try {
+    if (action === "wait") {
+      const seen = await waitFor({ look: () => decide(readPull(root, number)), maxMinutes: Number(args.values["max-minutes"]) });
+      process.stdout.write(`PR #${number}, head ${seen.head}: ${say(seen)}.\n`);
+    } else {
+      const pr = readPull(root, number);
+      const seen = decide(pr);
+      const facts = roundFacts(root, pr);
+      const since = facts.since.map((r) => `${r.id} on ${r.commit?.slice(0, 7) ?? "a commit now gone"}, ${r.submittedAt}, ${r.actionable === null ? "no actionable count found: read its body" : `${r.actionable} actionable`}`);
+      const out = [
+        `PR #${number} (${pr.headRefName}), head ${seen.head}: ${say(seen)}.`,
+        `Rounds triaged: ${facts.round}${facts.newest ? `, the newest ${facts.newest}` : ""}. Baseline review: ${facts.baseline ?? "none"}.`,
+        `Reviews since the baseline: ${since.join("; ") || "none"}.`,
+        `A new round's findings file: ${facts.nextFile}`,
+      ];
+      process.stdout.write(args.values.json ? `${JSON.stringify({ number, branch: pr.headRefName, ...seen, ...facts }, null, 2)}\n` : `${out.join("\n")}\n`);
+    }
+  } catch (err) {
+    fail(`Odyssey: PR #${number} can't be read: ${err.message}`);
+  }
 } else {
   fail(USAGE);
 }

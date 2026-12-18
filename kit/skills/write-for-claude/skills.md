@@ -10,7 +10,7 @@ general rules are in `SKILL.md` beside this file.
   and follows the pointer rules: the trigger cases, each once.
 - **Typed** (`disable-model-invocation: true`): only a person typing its name starts it. Nothing
   sits in context; the person is the index. Its description becomes a one-line summary for
-  people. `/odyssey:which-one` is the kit's front door to them: one model-invoked description,
+  people. `/oncewright:which-one` is the kit's front door to them: one model-invoked description,
   so Claude can point a person to a typed skill they asked about in plain words.
 
 The kit makes a skill model-invoked only when Claude must reach it unprompted, or another skill

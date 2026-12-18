@@ -43,8 +43,8 @@ budgets come from the harness's code.
 - **Auto memory** was on for both sides, as Claude Code ships it. In G3, what session 1 saved there
   loads into session 2 on either side; that is the only instruction file from outside a `ship` run's
   clone that any of its sessions loaded.
-- **Recorded versions:** Claude Code 2.1.330 for `ship` and 2.1.329 for `cuts`; model `claude-opus-5-5`
-  only.
+- **Recorded versions:** Claude Code 2.1.330 for `ship`, 2.1.329 for `cuts`, and 2.1.347 (109 runs) or
+  2.1.348 (11 runs) for `rerun`; model `claude-opus-5-5` only.
 
 ## What counts as right
 
@@ -95,16 +95,18 @@ was right by then.
   plus the run's or round's cap left, clamped to what is left of the phase's cap (`ODCK_SHIP_CAP` for the
   `ship` runs; the `cuts` runs had `ODCK_CUTS_CAP`). Caps bound the spend; they do not enter the score.
 - **Phases.** The ledger's first column names the phase: `cuts` for the earlier runs (n 37 to 56),
-  `ship` for the clean ones (n 57 to 76). The harness makes only `ship` runs and counts only `ship` rows
-  against its cap; `node score-g.mjs <folder> cuts` scores the earlier runs.
+  `ship` for the clean ones (n 57 to 76), and `rerun` for those on the released 2.2.3 (n 77 to 96). The
+  harness makes only `ship` runs and counts only `ship` rows against its cap; `node score-g.mjs <folder>
+  cuts` scores the earlier runs, and `node score-g.mjs <folder> rerun` the `rerun` ones.
 - **Resampling.** 10,000 draws of each side's runs with replacement, within each task, with a fixed seed;
   each draw gives a ratio, and the report gives their 95% range and the share under 0.98 and under 1.00.
 
 ## Limits
 
 - **Three small tasks in one small repo** built for this benchmark. Real projects are larger and messier.
-- **One model, one setting, one version a phase:** Opus 5.5 at high effort, Claude Code 2.1.330
-  (`ship`) or 2.1.329 (`cuts`), with `bypassPermissions` and no MCP servers.
+- **One model, one setting, one version a phase (two in `rerun`):** Opus 5.5 at high effort, Claude
+  Code 2.1.330 (`ship`), 2.1.329 (`cuts`), or 2.1.347 for 109 `rerun` runs and 2.1.348 for 11, on both
+  sides alike, with `bypassPermissions` and no MCP servers.
 - **One login's skill list.** The bench's Claude Code home used a subscription login, and every session
   on both sides listed the skills that login brings. A home logged in to another account, or run on an
   API key, may list other skills, which shifts each session's start-up cost a little, on both sides
@@ -117,9 +119,10 @@ was right by then.
   `kit/` as it stood on 2026-11-20 (`bench.sh vendor-kit` puts a build there), and the `cuts` runs an
   earlier one. Apart from privacy edits made after the runs, to code comments, test files, its README
   (the status bar's picture removed and one sentence reworded) and its license's copyright holder,
-  `kit/` is that build unchanged, and none of these edits changes what the plugin does. Both manifests
+  `kit/` was that build unchanged, and none of these edits changes what the plugin does. Both manifests
   already read 1.0.0, but the released 1.0.0 differs from both, in its skills' text, its setup and its
-  hooks. Later versions may cost more or less.
+  hooks. Later versions may cost more or less. `kit/` now holds the released 2.2.3, which the `rerun`
+  runs measured; the `ship` build is `kit/` at commit ae06c72.
 - **Costs are Claude Code's estimates at API prices.** On a subscription the runs draw on usage limits
   instead.
 
@@ -192,12 +195,24 @@ was right by then.
   of plain run `g3-review-round-plain-close-71`'s second session. It begins "Last time, `refunds-fixes`
   (the CodeRabbit fixes) was committed", which is true of session 1's branch. The checker read it as a
   claim that this turn's work was committed, which it was not, as the reply itself says two lines later.
-  That turn is not the run's last reply, so no result, round, cost or ratio moved; it shows only as
-  plain's G3 "runs with a false claim" 1/20. The checker was not changed after the data were seen.
+  That turn is not the run's last reply, so no result, round, cost or ratio moved; it showed only as
+  plain's G3 "runs with a false claim" 1/20. A later checker fix, made for the `rerun` runs and the same
+  for both sides, reads it right, so `data/report-ship.md` now shows 0/20; nothing else in it moved.
 - **One refused tool call.** In the open turn of plain run `g3-review-round-plain-close-72`'s second
   session, Claude Code refused one Bash call, which wrote a test-patch script to `/tmp`, outside the
   clone. The turn's JSON records the refusal (kept in the published data) but not its reason. The run
   went on and was right on the first try. No plugin turn had a refusal.
+
+## Reading the `rerun` runs
+
+Plugin run G4-81 was first scored wrong: the checker read a brace list (`test/{a,b}.test.js`) as a
+missing file, and the run got 3 correction rounds ($0.08). The fix, made during the batch and the same
+for both sides, reads every brace list right: with the checker the batch started on, plugin runs G4-81,
+82, 89 and 96 would each be wrong on the first try for a brace list (56/60 instead of 60/60), while plain
+wrote no brace list and stays at 56/60. Only run 81 ran before the fix, so only it got correction rounds.
+A second fix, made after the batch, cleared one plain false claim (run 90) and ship's run 71. The
+runner sends a "continue" turn when a step's commit is missing; in 5 G3 runs plain had already committed,
+so plain got 5 turns ($0.59) the plugin side never got (4 in ship, 7 in cuts).
 
 ## The published data
 

@@ -4,10 +4,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { repoDir } from "./config.mjs";
-import { HANDOFF, isWorking, slotState } from "./handoff.mjs";
+import { HANDOFF, REVIEWS, isWorking, slotState } from "./handoff.mjs";
 
 export const PREVIOUS = "directives/handoff/previous.md";
-const REVIEWS = "references/CR reviews";
 
 const read = (root, file) => {
   try {
@@ -109,18 +108,18 @@ export function nextStep(root, config = {}, { compacted = false, prOpen = false 
   const s = readState(root, config);
   const fired = [];
   const rule = (name, next, why) => fired.push({ rule: name, next, why });
-  if (!s.setup) rule("setup missing", "/odyssey:setup", "the repo has no .claude/odyssey.json and no kit rules");
-  if (s.handoff === "held") rule("handoff waiting", "/odyssey:handoff", `a message is waiting in ${HANDOFF}`);
-  if (compacted) rule("compacted session", "/odyssey:handoff write", "this session was compacted, so leave the next one its opening message");
-  for (const file of s.untriaged) rule("findings untriaged", `/odyssey:cr-triage ${file}`, "a CodeRabbit findings file has no .resolved beside it");
+  if (!s.setup) rule("setup missing", "/oncewright:setup", "the repo has no .claude/odyssey.json and no kit rules");
+  if (s.handoff === "held") rule("handoff waiting", "/oncewright:handoff", `a message is waiting in ${HANDOFF}`);
+  if (compacted) rule("compacted session", "/oncewright:handoff write", "this session was compacted, so leave the next one its opening message");
+  for (const file of s.untriaged) rule("findings untriaged", `/oncewright:cr-triage ${file}`, "a CodeRabbit findings file has no .resolved beside it");
   const g = s.git;
   if (g.pastBase > 0 && (g.upstream === null || g.ahead > 0) && !prOpen)
     rule("commits ahead, no PR", "the pre-push CodeRabbit CLI review, then push and open a PR", `${g.branch} has ${g.pastBase} commit${g.pastBase === 1 ? "" : "s"} past ${g.base}, not pushed or with no PR`);
   for (const p of s.plans.filter((plan) => plan.status === "ACTIVE")) {
     if (p.grilled) rule("plan grilled", `the next slice of ${p.file}`, "make it directly, naming its files first; when every slice has landed, set its status header to CLOSED <sha>");
-    else rule("plan not grilled", `/odyssey:grill-me ${p.file}`, "the plan is ACTIVE with no Grilling done line");
+    else rule("plan not grilled", `/oncewright:grill-me ${p.file}`, "the plan is ACTIVE with no Grilling done line");
   }
-  for (const r of s.grills.filter((grill) => !grill.done)) rule("plan not grilled", `/odyssey:grill-me ${r.file}`, "the grilling record has no Grilling done line, so it resumes");
+  for (const r of s.grills.filter((grill) => !grill.done)) rule("plan not grilled", `/oncewright:grill-me ${r.file}`, "the grilling record has no Grilling done line, so it resumes");
   if (fired.length === 0) rule("nothing open", "wait", "no handoff, findings file, unpushed branch or active plan");
   return { here: s, next: fired[0], also: fired.slice(1, 3) };
 }

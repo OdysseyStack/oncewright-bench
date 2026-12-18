@@ -1,0 +1,12 @@
+I've implemented all three slices on a new branch `pickup-locations`, one commit each (`ad8c2af`, `016c6fc`, `8687011`). The plan's status line now says all three are done. The tests pass (37) at each commit. But the export import check never ran, because `ledger-check` isn't installed here: `npm run check` passed only with a warning.
+
+- **Slice 1:** the config lists the two counters, Pier Road and Northside. An order's `pickupAt` has to match one of them exactly, case included, or `validateOrder` names it as a problem. An order with `pickupAt` is charged no shipping.
+- **Slice 2:** for an order with `pickupAt`, the receipt ends with `Pickup at <location>` and the invoice prints the same line under `Bill to:`. `price-order --json` includes `pickupAt`, and `--pickup-at` sets it. An unknown location on the command line is an error, the same as in the order file.
+- **Slice 3:** the export has a new `pickup` column after `total`. I changed `A-1042.json` from `"pickup": true` to `"pickupAt": "Northside"`, so it still gets no shipping. As CLAUDE.md requires, `docs/export-format.md` and `CHANGELOG.md` describe the new column.
+
+Decision for you:
+- **The bookkeeper's import hasn't checked the new column.** The new column is the riskiest part, and `docs/export-format.md` says the bookkeeper is told before a format change ships. Someone with `ledger-check` should run `npm run check` before this merges.
+
+Found but not fixed (outside Slice 3's files): the CLIs section of `README.md` still gives the export columns as `id,date,subtotal,discount,shipping,tax,total`, without `pickup`. Say if you want me to update it.
+
+I changed no other files outside the slices and the files CLAUDE.md requires, and nothing has been pushed.

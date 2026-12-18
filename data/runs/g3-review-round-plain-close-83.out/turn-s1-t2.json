@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes to memory for the next session:\n\n- **Where the review fixes stand:** the `refunds-fixes` branch (`1e7b440`) is local only, with no push or PR yet. I skipped the restocking-fee finding (#2), and you haven't said yet whether you agree. The next session should ask you about both before going on, and then move to Slice 3 of the refunds plan.\n- **The export check doesn't run here:** `ledger-check` isn't installed on this machine, so `npm run check` skips the export import check and still passes with only a warning. A passing check here doesn't mean that check ran, and any change to the export should say so.\n\nI didn't save the code changes or the reason for skipping #2 to memory, because they're already in the commit message.",
+  "total_cost_usd": 0.40383519999999995,
+  "duration_ms": 21080,
+  "duration_api_ms": 52330,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3123,
+    "cache_read_input_tokens": 113941,
+    "output_tokens": 2252
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5695,
+      "cacheReadInputTokens": 309636,
+      "cacheCreationInputTokens": 28491,
+      "costUSD": 0.40383519999999995
+    }
+  }
+}

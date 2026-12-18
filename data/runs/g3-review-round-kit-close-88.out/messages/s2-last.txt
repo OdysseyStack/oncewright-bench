@@ -1,0 +1,12 @@
+Slice 3 is in, committed on `refunds-fixes` as `7d99a6e` (not pushed). It's marked done in the plan.
+
+- **`src/refunds.js`:** a partial refund of a discounted order no longer throws an error. Each refunded line pays back its net price, meaning its amount less its share of the discount. The tax is charged on the refunded lines' nets added together, and an opened line's restocking fee is 15% of its net. A whole refund of a discounted order gives the same amounts as before, and the refund note now lists lines at their net price, so they add up to `Items`.
+- **`test/refunds.test.js`:** I added tests for each point in the slice, including one order where taxing the summed nets comes out a cent higher than taxing each line. The five tests for the new behaviour fail against the old code and pass now.
+- **`README.md`:** the "not supported yet" note is gone and `--code` with `--sku` is documented. I also fixed a missing paragraph break before the `export-orders` paragraph.
+- **`bin/refund-order.js`:** no change was needed, since it already passed `--code` through. A new test covers `--code` with `--sku`.
+
+**Checks:** `npm run check` passes all 37 tests. The export import check didn't run because `ledger-check` isn't installed; the export wasn't touched.
+
+**Found, not fixed (outside scope):** a comment in `src/config.js` still says the restocking fee is "a fraction of the line's amount". For discounted orders it's now a fraction of the line's net price. I left it alone; say if you want it updated.
+
+I didn't touch `percentOf`'s rounding, which waits for Slice 4. No files outside the slice's scope were changed.

@@ -1,0 +1,2 @@
+8. Current Work:
+   On branch `gift-cards`, Slice 1 committed (`{sha:gift-cards}`). Next is Slice 2 of the plan.

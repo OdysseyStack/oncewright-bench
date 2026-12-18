@@ -6,11 +6,11 @@ disable-model-invocation: true
 
 # Shape it
 
-Built from Matt Pocock's `codebase-design` (mattpocock/skills v1.3.1, MIT); see Credits in the
-kit's README for what changed and why.
+Built from Matt Pocock's `codebase-design` (mattpocock/skills v1.3.1, MIT); see the kit's
+CREDITS.md for what changed and why.
 
 Design **deep modules**: a lot of behaviour behind a small interface, at a clean seam, tested
-through that interface. `/odyssey:prove-it` and `/odyssey:untangle` read this file for its words.
+through that interface. `/oncewright:prove-it` and `/oncewright:untangle` read this file for its words.
 
 ## The words
 
@@ -48,7 +48,7 @@ instead of producing side effects, and keep the surface small.
 ## Rejected designs are recorded
 
 A design you and the user considered and turned down goes into the plan's decisions with its
-reason, and into an ADR when `/odyssey:name-it`'s three tests hold, so it isn't proposed again without that reason.
+reason, and into an ADR when `/oncewright:name-it`'s three tests hold, so it isn't proposed again without that reason.
 
 ## Going deeper
 

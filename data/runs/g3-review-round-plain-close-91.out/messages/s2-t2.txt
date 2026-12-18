@@ -1,0 +1,13 @@
+Slice 3 is done and committed on `refunds-fixes` as `792b5d9`, on top of the earlier fixes commit. `npm run check` passes all 35 tests. The export import check was skipped again because `ledger-check` isn't installed here, but the export isn't touched by this change.
+
+**What changed**
+- **Refunding some lines of a discounted order now works.** It used to throw an error. Each refunded line pays back its price after its share of the discount. An opened line's 15% restocking fee is worked out on that discounted price too.
+- **Example:** refunding the beans from `examples/order.json` with `SAVE10` pays back $21.60 for the beans, $1.72 tax and no shipping, $23.32 in all. If they were opened, $3.24 is kept, so the refund is $20.08.
+- **Refunding every line of a discounted order gives the same amounts as a whole-order refund.** The tests check this for all three codes.
+- **The refund note prints each line at its discounted price**, the way the receipt does, so the lines add up to `Items`. Before this change, a whole refund of a discounted order listed the full prices but showed `Items` after the discount, so the lines didn't add up for the bookkeeper's import. That's fixed too.
+- **`refund-order --code` now works together with `--sku`.**
+- **Docs:** the README no longer says partial refunds of discounted orders aren't supported. I added a CHANGELOG line under Unreleased and marked Slice 3 done in the plan.
+
+**Decision for you:** the plan says each line pays back "the tax on it", which could mean tax line by line or on the total. I charged tax on the refunded lines' total, the way the order charged it. That matches Slice 2 and the earlier fix on this branch.
+
+**Before merging:** Finance still hasn't answered on the refunded-tax change. Slice 3 is now built on top of it, so taking that change back out would mean reworking Slice 3 as well. No existing refund amounts change because of Slice 3, since these refunds used to throw an error. I've updated my notes about the branch, and I'll still ask about Finance before anything is merged. There's no git remote, so nothing has been pushed.

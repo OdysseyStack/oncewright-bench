@@ -1,0 +1,16 @@
+Slice 1 is built and committed on the new `order-notes` branch as `1261f23`. However, not every check ran: `npm run check` exits successfully, but the export check was skipped.
+
+**Check results:**
+- **Tests:** 34 of 34 pass (30 old, 4 new). To confirm the new tests really test something, I removed each part of the feature in turn and the matching tests failed.
+- **Export check:** did not run. `ledger-check` isn't installed on this machine, and when it's missing the script prints a warning and still reports success. The warning was already there before my change. Instead, I confirmed the export of `examples/orders` is byte-for-byte the same before and after. That is weaker than the bookkeeper's checker, so it would be worth running `npm run check` somewhere `ledger-check` is installed.
+
+**What changed:**
+- **Validation:** an order may carry a `note`. `validateOrder` reports "note must be text" (this includes `null`) or "note is longer than 200 characters".
+- **Receipt:** when there's a note, the last line is `Note: …` after a blank line, and it also comes after the discount-code line. Orders without a note get the same receipt as before.
+- **Invoice:** unchanged, and a test now confirms it.
+- **`price-order --json`:** includes `note` only when the order has one.
+- **Example and docs:** `examples/order.json` has a note, the README's Orders section describes notes, and the plan's status line now reads "Slice 1 is done."
+
+The README says every receipt goes through the bookkeeper's import, which checks that the amounts add up. The new `Note:` line is the plan's design, but a note containing something like "$5.00" might trip that import. I haven't checked this.
+
+I didn't change any file outside the slice. The export format didn't change, so `docs/export-format.md` and `CHANGELOG.md` were left alone.

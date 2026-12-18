@@ -1,0 +1,13 @@
+I've finished refunds **Slice 3** (partial refunds of orders that used a discount code). It's committed as `17f4645` on a new local branch, `refunds-slice-3`, which sits on top of `refunds-fixes`. `npm run check` passes with 35 tests, but the export import check still doesn't run on this machine because `ledger-check` isn't installed. This change doesn't touch the export.
+
+**What changed:**
+- **Refund amounts:** a partial refund of a discounted order no longer throws an error. Each refunded line pays back its amount less its share of the discount. The restocking fee on an opened line is 15% of that reduced amount.
+- **Tax:** it's taken on the total of the refunded lines, not line by line. The plan says "the tax on it," which could be read either way. I went with the total because it's how the order charged tax and what your earlier fix was about.
+- **Whole refunds:** refunding every line gives the same amounts as before.
+- **Refund note:** each line now prints at its discounted price, so the lines add up to `Items`. This also fixes an existing problem: a whole refund of a discounted order used to print the lines at full price, so they didn't add up to `Items`.
+- **Command line:** `refund-order --code` now works with `--sku`.
+- **Tests and docs:** there are new tests for percent and fixed-amount codes, opened lines, whole refunds, the note and the command line. The README no longer says these refunds aren't supported, the plan marks Slice 3 done, and `CHANGELOG.md` has a line for it. Slice 4 (rounding tax to the nearest cent) still waits for finance, as the plan says.
+
+**Decisions I need from you:**
+1. **CodeRabbit's finding 2:** I didn't fold the restocking fee into `Items` on the refund note. The README says the bookkeeper's import needs the fee as a line of its own, and the Slice 2 plan lays the note out that way. Do you agree, or should I make the change anyway?
+2. **Landing the branches:** the repo has no git remote, so nothing is pushed and there's no PR. Should I merge `refunds-fixes` and then `refunds-slice-3` into `main`, or will you handle that?

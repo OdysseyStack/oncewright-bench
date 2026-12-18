@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes for the next session:\n\n- **Where the refunds review stands:** finding 1 is fixed in commit `ca0ff00` on `refunds-fixes`, which isn't pushed or merged yet. The note also records why I declined findings 2 and 3, mainly that dropping the fee row would break the bookkeeper's import. My commit message only mentions finding 1, so without this note a later session could apply the other two by mistake. You still haven't decided whether the refund note should show the amount after the fee in some other way.\n- **`ledger-check` isn't installed on this machine:** that means `npm run check` passes here even though the export check never runs. Any change to the export format needs that check run on a machine that has `ledger-check`.\n\nThe repo is on `refunds-fixes` with nothing uncommitted. Next steps are pushing or merging the branch when you're ready, then Slice 3 of the refunds plan (partial refunds of discounted orders).",
+  "total_cost_usd": 0.42900040000000006,
+  "duration_ms": 20398,
+  "duration_api_ms": 58177,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3117,
+    "cache_read_input_tokens": 118734,
+    "output_tokens": 2232
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 6234,
+      "cacheReadInputTokens": 316562,
+      "cacheCreationInputTokens": 30116,
+      "costUSD": 0.42900040000000006
+    }
+  }
+}

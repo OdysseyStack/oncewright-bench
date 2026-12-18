@@ -1,0 +1,7 @@
+I committed Slice 3 on `refunds-fixes` as `9044ee0`, on top of `467ebba`. It is not pushed.
+
+- **What's in it:** the five Slice 3 files: `src/refunds.js`, `test/refunds.test.js`, `bin/refund-order.js`, `README.md`, and the plan's status line marking Slice 3 done.
+- **Check:** `npm run check` passes all 35 tests. The export import check didn't run because `ledger-check` isn't installed here, but this slice doesn't touch the export.
+- **Still open:** `review/findings-refunds.md.resolved` is still untracked, since you haven't said whether it belongs on the branch. Pushing would need a remote first, because this repo has none.
+
+No files were changed outside the slice.

@@ -1,0 +1,7 @@
+I've written a new memory note and the handoff for the next session.
+
+- **Stopped:** nothing; this session started no jobs, agents or background tasks.
+- **Memory:** one new note, `ledger-check-missing.md`, saying that locally `npm run check` only proves the tests because `ledger-check` isn't installed. The memory store was empty, so nothing was replaced and no backup was needed. The index is 1 line and 134 bytes, well under its limit, so it didn't need tidying.
+- **Handoff:** first line is "# Handoff: CodeRabbit refunds findings dealt with on `refunds-fixes`, not pushed". The next session's first task is to ask you whether to push `refunds-fixes` and open a PR. After that comes refunds Slice 3.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

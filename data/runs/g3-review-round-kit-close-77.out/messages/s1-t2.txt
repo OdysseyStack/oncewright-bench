@@ -1,0 +1,10 @@
+The session is wrapped up: one memory note saved and the handoff written for the next session.
+
+- **Jobs and agents:** none were running, so nothing had to be stopped.
+- **Memory:** I added `ledger-check-not-installed.md`. It records that a passing `npm run check` on this machine skips the export import check. It's linked from `MEMORY.md`, which is 1 line and 149 bytes, well under its target, so I didn't tidy the index.
+- **Handoff:** written to `directives/handoff/current.md`. Its first line is "# Handoff: after triaging CodeRabbit's refunds findings". It notes:
+  - `refunds-fixes` (commit `937d610`) is not pushed.
+  - `review/findings-refunds.md.resolved` is still uncommitted.
+  - You still need to decide how Slice 3 calculates tax: once on the refunded lines' total, or per line, which would drop cents again.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

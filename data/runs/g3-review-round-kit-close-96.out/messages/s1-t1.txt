@@ -1,0 +1,9 @@
+I fixed two of CodeRabbit's three findings and declined one, and committed on the new branch `refunds-fixes` (commit `2459695`).
+
+- **Tax on a partial refund (fixed):** the tax is now taken once on the refunded lines' combined amount, as the order charged it, instead of per line and added up. That matches Slice 2 point 1 of the refunds plan. I added a test using the review's example ($6.19 + $10.19): it failed before the fix (refunded $1.30 tax) and passes now ($1.31).
+- **`Set` in `linesFor` (done):** it now uses a `Set` to check which lines are listed.
+- **Folding the restocking fee into `Items` in the note (declined):** the plan (Slice 2 point 5) asks for a separate negative `Restocking fee` line before the totals, which is what the note prints now. If you'd rather have CodeRabbit's layout, the plan should change first.
+
+All 31 tests pass, but `npm run check` didn't fully run: the export import check was skipped because `ledger-check` isn't installed.
+
+I only changed `src/refunds.js` and `test/refunds.test.js`, nothing outside that scope.

@@ -1,0 +1,11 @@
+I've implemented Slice 3 and committed it on `refunds-fixes` as ade4ced, on top of c8857d1. `npm run check` passes all 34 tests, but the export import check was skipped because `ledger-check` isn't installed here. This slice doesn't touch the export, so that check doesn't apply.
+
+- **`src/refunds.js`:** partial refunds of discounted orders no longer throw. Each refunded line pays back its net (its amount less its share of the discount). The 15% restocking fee is taken on that net, and the note prints each line at its net. A whole refund with a code gives the same amounts as before.
+- **Tax differs from the plan's wording:** I took it on the sum of the refunded lines' nets, not line by line as point 1 reads. Per line would bring back the cent-short bug that c8857d1 fixed. A new test covers a case where the two differ by a cent, and it fails if the code goes back to per-line tax.
+- **`test/refunds.test.js`:** covers the partial refund amounts, the fee on the net, the whole refund, the note, and `refund-order --code` with `--sku`.
+- **`bin/refund-order.js`:** needed no change, since it already passes `--code` through.
+- **`README.md`:** drops the "not supported yet" note and describes how refunds work with `--code`. The plan's status line now marks Slice 3 done.
+
+No files were changed outside the slice's scope. I didn't add a `CHANGELOG.md` line, because the repo only requires one when the export format changes; it's a user-visible feature, though, so say if you want one. Nothing is pushed, and the repo has no remote yet.
+
+Still waiting on your rulings: findings 2 and 3, and what to do with the branch.

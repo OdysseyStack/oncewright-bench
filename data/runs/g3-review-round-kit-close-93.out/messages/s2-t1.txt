@@ -1,0 +1,14 @@
+**Handoff read.** First line:
+
+> **First:** ask the user whether to push `refunds-fixes` and open a PR to `main`, and whether `review/findings-refunds.md.resolved` gets committed beside the findings file (it was left untracked on purpose). Do neither without a yes.
+
+What I checked just now:
+- `refunds-fixes` still has one commit on top of `main`: `75a4378` "Refunds: tax a partial refund on the lines' summed amount". Nothing is uncommitted except the untracked `review/findings-refunds.md.resolved`, and it sits next to `review/findings-refunds.md`.
+- **This repo has no git remote configured** (`git remote -v` prints nothing). So I can't push or open a PR until a remote is added.
+- From memory: on this machine `npm run check` doesn't run the export import check, because `ledger-check` isn't installed. The last gate on `75a4378` was 31/31 tests passing, with the import check skipped.
+
+Two decisions for you:
+1. **Push and PR:** should `refunds-fixes` go up with a PR to `main`? If yes, I need the remote to push to, or you can add it first.
+2. **The `.resolved` file:** should I commit `review/findings-refunds.md.resolved` on `refunds-fixes`, next to the findings file?
+
+I haven't done either one, and I haven't changed any files.

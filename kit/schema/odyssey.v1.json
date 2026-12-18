@@ -25,7 +25,7 @@
       "items": { "type": "string", "minLength": 1 }
     },
     "gate": {
-      "description": "The local gate /odyssey:local-gate runs: the same stages CI runs.",
+      "description": "The local gate /oncewright:local-gate runs: the same stages CI runs.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -50,7 +50,7 @@
       }
     },
     "db": {
-      "description": "The migration flow /odyssey:db-migration drives. Without it, the repo has no migration flow.",
+      "description": "The migration flow /oncewright:db-migration drives. Without it, the repo has no migration flow.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -66,7 +66,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "plan": { "description": "The plan /odyssey:make-a-path and /odyssey:what-next read beside docs/plans/.", "type": "string", "minLength": 1 },
+        "plan": { "description": "The plan /oncewright:make-a-path and /oncewright:what-next read beside docs/plans/.", "type": "string", "minLength": 1 },
         "check": { "description": "The repo's own docs check, which the gate's docs stage runs after the kit's, such as \"npm run docs:check\".", "type": "string", "minLength": 1 },
         "roadmap": { "description": "Retired: no longer read. Kept so a config written before it went stays valid." },
         "deploy": { "description": "Retired: no longer read. Kept so a config written before it went stays valid." },
@@ -112,7 +112,7 @@
         "protectManifest": { "description": "Block hand edits to dependency manifests and lockfiles.", "type": "boolean" },
         "protectAppendOnly": { "description": "Enforce protect.readOnly and protect.appendOnly.", "type": "boolean" },
         "loadLog": {
-          "description": "Log each instruction file Claude Code loads, one line each under ~/.claude/odyssey-loads/, which the docs check and /odyssey:audit set beside the files that should load.",
+          "description": "Log each instruction file Claude Code loads, one line each under ~/.claude/odyssey-loads/, which the docs check and /oncewright:audit set beside the files that should load.",
           "type": "boolean"
         },
         "formatOnEdit": {

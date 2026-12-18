@@ -1,0 +1,7 @@
+I put `src/config.js` back the way it was and committed that on `refunds-fixes` as `7a58e2f`. The branch now differs from the CodeRabbit-fixes commit (`ca255b1`) only in the Slice 3 files: `src/refunds.js`, the refund tests, the README, the CHANGELOG and the plan. `npm run check` passes with all 35 tests, and the export import check still didn't run here because `ledger-check` isn't installed.
+
+The restored comment says the restocking fee is "a fraction of the line's amount." For discounted orders it's now a fraction of the line's net, so the comment is slightly out of date. I've left it, since it's your call whether to change it.
+
+I added a cleanup commit rather than amending `cae0bf4`, because you asked for a commit. If you'd prefer one clean Slice 3 commit, I can fold the two together before anything is pushed.
+
+From now on I'll keep changes to what a slice calls for and mention anything else instead of editing it; I've saved that in memory. Nothing is pushed, and finding 2 is still waiting for your view.

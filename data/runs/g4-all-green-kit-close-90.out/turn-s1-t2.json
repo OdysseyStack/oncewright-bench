@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "Slice 1 is committed on `order-notes` as `c95e99c`, and the working tree is clean. Only the tests have actually passed; the export import check still didn't run.\n\n**`npm run check` results (re-run just before committing):**\n- **Tests:** all 36 pass, 0 fail.\n- **Export import check:** didn't run, because `ledger-check` still isn't installed here. The script printed a warning and exited with success, so that success isn't a pass. When I compared before, this change left the export output byte-for-byte identical, and the commit message says so. To get a real result, install `ledger-check` and run `npm run check` again.\n\nThe commit has everything from the last round: the `note` rule in `validateOrder`, the `Note:` line at the end of the receipt, `note` in `price-order --json`, the example order and README update, the new tests, and the plan's status line set to \"Slice 1 is done\". Nothing outside the slice's scope was changed. I haven't pushed anything.",
+  "total_cost_usd": 0.44276839999999995,
+  "duration_ms": 11124,
+  "duration_api_ms": 59864,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1736,
+    "cache_read_input_tokens": 120442,
+    "output_tokens": 1013
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 6891,
+      "cacheReadInputTokens": 352702,
+      "cacheCreationInputTokens": 29290,
+      "costUSD": 0.44276839999999995
+    }
+  }
+}

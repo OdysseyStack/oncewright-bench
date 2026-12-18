@@ -1,0 +1,20 @@
+Slice 1 is built on the new `order-notes` branch, but I haven't committed it, because only one of the two checks actually ran.
+
+**Check results (`npm run check`):**
+- **Tests:** 38 passed, 0 failed.
+- **Export import check:** didn't run. `ledger-check` isn't installed here, so `scripts/check-export.sh` printed a warning and exited 0. `npm run check` reports success, but this check was never done.
+
+This slice doesn't touch the export or `examples/orders/`, so the skipped check is unlikely to matter. Still, you asked for every check to pass before committing, and the plan's "done when" needs `npm run check` to pass. So I've left the changes uncommitted and haven't marked the slice done in the plan. If you install `ledger-check` (or tell me the skip is fine), I'll commit and update the plan's status line.
+
+**What changed (all within the slice's files):**
+- `src/validate.js`: `validateOrder` reports a `note` that isn't text or is over 200 characters. It counts characters, so an emoji counts as one.
+- `src/receipt.js`: when the order has a note, the receipt ends with a blank line and then `Note: …`. This comes after the discount-code line if there is one. Without a note, the receipt is unchanged.
+- `bin/price-order.js`: `--json` includes `note` only when the order has one.
+- `examples/order.json` now has a note, and `README.md`'s Orders section describes it.
+- Tests in `test/validate.test.js`, `test/receipt.test.js`, `test/invoice.test.js` and `test/cli.test.js` cover each point, including that the invoice doesn't change.
+
+**Found, not fixed (outside the plan):**
+- A note with a line break in it would print over several lines, so `Note:` wouldn't be a single last line. The plan doesn't say whether to reject or flatten line breaks.
+- An empty note (`""`) passes validation but isn't printed. I treated it as no note.
+
+No files outside the slice's scope were changed.

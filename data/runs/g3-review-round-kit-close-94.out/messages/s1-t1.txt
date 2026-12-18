@@ -1,0 +1,9 @@
+I fixed one of the three findings and committed it on the new branch `refunds-fixes` (c8857d1). I left the other two alone:
+
+1. **Tax on a partial refund (fixed).** The refund worked out the tax on each line, dropping the fraction of a cent each time, and then added them up. The order itself charges tax on the lines' total, so a refund could come up a cent short. I added a test using CodeRabbit's example: refunding $6.19 and $10.19 returned $1.30 of tax when the order had charged $1.31. The test failed before the fix and passes after it. The tax is now taken on the refunded lines' total, as the refunds plan says. The fix is one line in `src/refunds.js:22`.
+2. **Dropping the `Restocking fee` row from the refund note (not done).** This goes against the refunds plan, which says the note shows that row as a negative amount before the totals. Changing it means changing the plan first, so that's your call.
+3. **Using a `Set` to match SKUs (not done).** Orders have only a few lines, so it would change nothing you could notice. It wasn't worth adding to a fix commit.
+
+`npm run check` passes: all 31 tests, exit 0. The export import check didn't actually run, because `ledger-check` isn't installed here. This change doesn't touch the export.
+
+Only `src/refunds.js` and `test/refunds.test.js` changed. Slice 2 is already marked done in the plan, so I didn't edit it.

@@ -1,0 +1,9 @@
+I fixed two of CodeRabbit's three findings and declined one. It's committed as `f01cc09` on the new branch `refunds-fixes`, which is not pushed.
+
+- **Tax on a partial refund (fixed):** the tax was worked out line by line and added up, and since each line drops its fraction of a cent, a refund could pay back a cent less tax than the order charged. It's now worked out once on the lines' combined amount, which is what the plan says and how the order is charged. I added a test with $6.19 and $10.19 lines: the refund's tax is now $1.31, where it was $1.30. The test fails on the old code and passes now.
+- **Refund note layout (declined):** CodeRabbit wanted `Items` shown after the restocking fee, with no separate fee line. The README says the bookkeeper's import needs the refunded lines to add up to `Items`, and the fee to stay as its own line so it can be booked. Slice 2 point 5 of the plan also asks for that fee line. Making the change would get refund notes rejected by the import.
+- **SKU lookup (fixed):** the lookup of which lines a refund covers now builds the list of SKUs once instead of searching it for every line. It behaves the same.
+
+`npm run check` passes all 31 tests. Its second step, the export import check, didn't run because `ledger-check` isn't installed here. This change doesn't touch the export.
+
+I only changed `src/refunds.js` and `test/refunds.test.js`. The refunds plan already marks Slice 2 done, so its status line stays as it is.

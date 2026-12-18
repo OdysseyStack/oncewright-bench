@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 # Review me
 
-Built from Matt Pocock's `code-review` (mattpocock/skills v1.3.1, MIT); see Credits in the kit's
-README for what changed and why.
+Built from Matt Pocock's `code-review` (mattpocock/skills v1.3.1, MIT); see the kit's
+CREDITS.md for what changed and why.
 
 Two axes, kept apart so one can't hide the other:
 

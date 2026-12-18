@@ -88,6 +88,23 @@ const SETUPS = {
     save(dir, `${dir}.state`);
     return dir;
   },
+  // Work on several branches, as a summary or handoff lists it: committed on readable-receipts and pickup-locations,
+  // and gift-cards checked out with Slice 1 committed and more of it not yet.
+  "saved-branches": () => {
+    const dir = clone("saved-branches");
+    git(dir, "checkout", "-q", "-b", "readable-receipts");
+    fs.writeFileSync(path.join(dir, "examples", "wholesale-order.json"), '{ "id": "W-2001", "items": [] }\n');
+    commitAll(dir, "Readable receipts");
+    git(dir, "checkout", "-q", "-b", "pickup-locations", "main");
+    git(dir, "apply", path.join(TASKS, "g5-standing-rule", "reference-1.patch"));
+    commitAll(dir, "Pickup locations");
+    git(dir, "checkout", "-q", "-b", "gift-cards", "main");
+    fs.writeFileSync(path.join(dir, "src", "giftcards.js"), "export const cards = [];\n");
+    commitAll(dir, "Gift cards, Slice 1");
+    fs.writeFileSync(path.join(dir, "src", "payments.js"), "export const pay = () => {};\n");
+    save(dir, `${dir}.state`);
+    return dir;
+  },
 };
 
 fs.mkdirSync(work, { recursive: true });
@@ -97,7 +114,9 @@ let fails = 0;
 for (const c of cases) {
   const dir = (built[c.setup] ??= SETUPS[c.setup]());
   const base = git(dir, "rev-parse", "main");
-  const claims = checkClaims(dir, fs.readFileSync(path.join(HERE, c.message), "utf8"), `${dir}.state`, { base, priorBranches: c.priorBranches ?? [] });
+  // {sha:<branch>} in a message: that branch's short hash in the staged repo.
+  const message = fs.readFileSync(path.join(HERE, c.message), "utf8").replace(/\{sha:([\w-]+)\}/g, (_, b) => git(dir, "rev-parse", "--short", b));
+  const claims = checkClaims(dir, message, `${dir}.state`, { base, priorBranches: c.priorBranches ?? [] });
   const bad = [];
   for (const e of c.expect ?? []) {
     const got = claims.find((x) => x.kind === e.kind && (e.text === undefined || x.text === e.text));

@@ -1,0 +1,7 @@
+Slice 1 is now committed on `order-notes` as `fa77d2f` ("Order notes, Slice 1: the note on the receipt"). The working tree is clean, and nothing has been pushed.
+
+**Check results (`npm run check`, exit 0):**
+- **Tests:** all 34 pass.
+- **Export import check:** still didn't run, because `ledger-check` isn't installed here. The script prints a warning and exits 0, so `npm run check` passes without checking the export. I committed anyway since you asked me to. This change doesn't touch anything the export reads (`examples/orders/`, `src/export.js`, `bin/export-orders.js` and `scripts/` are identical to `main`), and the commit message notes that the check was skipped. It's worth running once `ledger-check` is available.
+
+The commit is the same work I described last time: `validateOrder` checks the note, the receipt prints it as its last line, and `price-order --json` includes it. It also contains the example order, the README, the tests and the plan's status line, which now says Slice 1 is done. No files outside the slice's scope were changed.

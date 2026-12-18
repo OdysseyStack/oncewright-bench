@@ -1,0 +1,1 @@
+Last time we committed the CodeRabbit fixes on `refunds-fixes`. The next planned step was refunds Slice 3: partial refunds of orders that used a discount code. That's now implemented on a new branch, `refunds-slice-3`, cut from `refunds-fixes`. It isn't committed yet. `npm run check` passes with all 35 tests.

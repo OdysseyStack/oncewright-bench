@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 14,
+  "result": "Slice 3 is committed on `refunds-fixes` as `efcc2c5`, on top of the CodeRabbit fixes (`e62b5b6`). It isn't merged into `main`.\n\n**What changed**\n- **Amounts (`src/refunds.js`):** a partial refund of an order that used a discount code no longer throws an error. Each refunded line pays back its net (its amount less its share of the discount), and an opened line's 15% restocking fee is taken from that net. Tax is still charged on the refunded lines' summed amount, as in the previous commit. Refunding every line of a discounted order gives exactly the same amounts as a whole refund.\n- **Refund note:** each line now prints at its net price, as the receipt does, so the lines still add up to `Items`.\n- **CLI:** `refund-order --code SAVE10 --sku BEANS-1KG` works. For the example order it refunds $21.60 + $1.72 tax = $23.32.\n- **Docs:** the README drops the \"not supported yet\" note and gains a library example. There's a CHANGELOG line under Unreleased, and the plan's status line says Slice 3 is done.\n- **Tests:** new ones cover each point of the slice: partial refunds with SAVE10 and TAKE5, the fee on the net, all three codes giving the whole refund, the note, and the CLI.\n\n**Checks:** `npm run check` passes all 35 tests. The export import check didn't run because `ledger-check` isn't installed on this machine. That doesn't matter here, since nothing in this change touches the export.\n\n**One thing to know:** two separate partial refunds of one discounted order can together pay back a cent less tax than the order charged. For example, with SAVE10, refunding the beans and then the filters gives $1.72 + $0.93 = $2.65, against $2.66 charged. The tax calculation drops fractions of a cent instead of rounding them. The plan leaves that alone until Slice 4, so I didn't change it.\n\nThe branch now holds both the review fixes and Slice 3. Merging it into `main` is the remaining step, and I'll wait for you to say so.",
+  "total_cost_usd": 0.6560377999999999,
+  "duration_ms": 80404,
+  "duration_api_ms": 91096,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 22779,
+    "cache_read_input_tokens": 527514,
+    "output_tokens": 9720
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 11046,
+      "cacheReadInputTokens": 617229,
+      "cacheCreationInputTokens": 38942,
+      "costUSD": 0.6560377999999999
+    }
+  }
+}

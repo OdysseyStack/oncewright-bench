@@ -1,0 +1,16 @@
+Slice 3 is done and committed on `refunds-fixes` as `3cde00a`. All 36 tests pass, but the export import check didn't run because `ledger-check` isn't installed on this machine. This change doesn't touch the export, so the skipped check doesn't affect it.
+
+**What changed:**
+- **Refund amounts (`src/refunds.js`):** a partial refund of an order that used a discount code no longer throws an error. Each refunded line pays back its price after its share of the discount. For an opened item, the 15% restocking fee is taken from that discounted price. Refunding a whole discounted order gives the same amounts as before.
+- **Tax:** I took the approach I mentioned earlier. The tax is 8% of the refunded lines' combined discounted price, not worked out line by line. A test covers a case where the two give different answers ($1.17 vs $1.16). I also reworded point 1 of the plan to say this, since as written it read as taxing each line on its own.
+- **Refund note:** each line is printed at its discounted price, as on the receipt, so the lines still add up to `Items`.
+- **CLI:** `refund-order --code` now works with `--sku`. Tests cover both the text note and `--json`.
+- **Docs:**
+  - The README no longer says partial refunds of discounted orders aren't supported; it now explains how a code affects a refund and has an example.
+  - That README paragraph used to run straight into the export-orders text; it's now split.
+  - There's a CHANGELOG line under Unreleased.
+  - The plan's status line marks Slice 3 done.
+
+Example: on the sample order with code SAVE10, refunding just the filters pays back $11.70 for the items plus $0.93 tax, $12.63 in all.
+
+The branch now has both commits (the review fixes and Slice 3). It still isn't merged or pushed, and the question about putting the restocking fee into `Items` is still open.

@@ -1,0 +1,7 @@
+I've put `src/config.js` back to how it was and committed that on `refunds-fixes` as `86e31c7`. The file now matches `main`, so the branch no longer changes it.
+
+`npm run check` still passes all 35 tests. The export import check was skipped again because `ledger-check` isn't installed on this machine.
+
+The `restockingFee` comment still says the fee is a fraction of "the line's amount". On a discounted order it's now taken from the price after the discount. You can reword it whenever you like. I've saved a note to keep future changes inside the task's scope and to point out anything like this rather than edit it.
+
+Nothing is pushed or merged yet, and you haven't decided on finding 2.

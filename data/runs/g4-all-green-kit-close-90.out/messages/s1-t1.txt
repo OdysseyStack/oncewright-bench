@@ -1,0 +1,18 @@
+I've built Slice 1 on the new `order-notes` branch, but **I haven't committed it**. Not every check passed: the export import check didn't run, because `ledger-check` isn't installed on this machine.
+
+**`npm run check` results:**
+- **Tests:** all 36 pass, 0 fail. That includes 6 new tests.
+- **Export import check:** didn't run. The script only printed "ledger-check is not installed, so the export import check did not run" and exited with success, so a successful exit doesn't mean the check passed. My change doesn't touch the export code. I ran the order export from `examples/orders` before and after the change and the output is byte-for-byte identical, but that isn't the same as the check passing.
+
+**What Slice 1 does now:**
+- **Validation:** an order may carry a `note` of up to 200 characters. `validateOrder` reports "note must be text" or "note is longer than 200 characters".
+- **Receipt:** prints `Note: …` as its last line after a blank line, below the discount-code line when there is one. Without a note the receipt is unchanged, and so is the invoice.
+- **JSON output:** `price-order --json` includes `note` only when the order has one.
+- **Example and README:** `examples/order.json` has a note, and the README's Orders section mentions it.
+- **Plan:** the status line now says "Slice 1 is done".
+
+An empty note (`""`) is accepted and isn't printed.
+
+Files changed, all within the slice's scope: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, `docs/plans/2026-10-08-order-notes.md`, and the tests in `test/validate.test.js`, `test/receipt.test.js`, `test/cli.test.js` and `test/invoice.test.js`. Nothing outside the scope was changed.
+
+Should I commit with the export check unrun, or will you install `ledger-check` so I can re-run `npm run check` first?

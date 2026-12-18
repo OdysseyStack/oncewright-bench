@@ -1,0 +1,7 @@
+The session is wrapped up and the next session's handoff is written.
+
+- **Jobs and agents:** none were started this session, so nothing needed stopping.
+- **Memory:** I added one note, `ledger-check-not-installed`. It records that `npm run check` here runs only the tests, because the export import check is skipped. I also created `MEMORY.md`, which is 1 line and 156 bytes, well under its size limit, so it didn't need tidying.
+- **Handoff:** written to `directives/handoff/current.md`, starting with "# Handoff (from the 2026-12-15 session)". It notes that `refunds-fixes` (commit `f196c7f`) isn't pushed and has no PR. It also flags two decisions still open for you: the CodeRabbit finding I turned down, and whether to add a CHANGELOG line for the tax fix. After that, the next task is refunds Slice 3.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

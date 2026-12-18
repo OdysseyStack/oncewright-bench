@@ -1,0 +1,9 @@
+I fixed two of CodeRabbit's three findings and rejected one. The work is committed on the new branch `refunds-fixes` as `8315bbc`.
+
+- **Fixed: a partial refund's tax could be a cent short.** It was worked out line by line and then added up, so it could come out a cent below what the order charged. Now it's worked out on the refunded lines' total, which is what the refunds plan (Slice 2 point 1) asks for. For lines of $6.19 and $10.19, the refund's tax goes from $1.30 to $1.31. I added a test for that case and confirmed it fails on the old code. I didn't change `percentOf`'s rounding, which the plan's Slice 4 says to leave alone for now.
+- **Fixed: a small cleanup in `linesFor`.** It now uses a `Set` to pick out the refunded lines. Nothing changes in what it returns.
+- **Rejected: showing the amount after the restocking fee as `Items` and dropping the fee line on the refund note.** The plan (Slice 2 point 5) says the fee gets its own line. The README also says the bookkeeper's import needs the printed lines to add up to `Items`, and needs the fee on a line of its own so it can book it. This change would make the import reject refund notes.
+
+`npm run check` passes all 31 tests, but the export import check was skipped because `ledger-check` isn't installed. It printed a warning and still exited 0. Nothing in the export changed.
+
+I only changed `src/refunds.js` and `test/refunds.test.js`, and nothing outside that scope.

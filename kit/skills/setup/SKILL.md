@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Sets up the kit in this repo: an interview, a dry run, then the rules, config and empty slot, never overwriting; offers the status bar, the launcher, tips and mods. Rerun to upgrade. Also `/odyssey:setup status` and `/odyssey:setup doctor`."
+description: "Sets up the kit in this repo: an interview, a dry run, then the rules, config and empty slot, never overwriting; offers the status bar, the launcher, tips and mods. Rerun to upgrade. Also `/oncewright:setup status` and `/oncewright:setup doctor`."
 argument-hint: "[status | doctor]"
 disable-model-invocation: true
 ---
@@ -25,7 +25,9 @@ the repo root.
 - Run `node --version`. No `node`, or a version below 22 → stop, and give the install steps:
   install Node 22 or later from https://nodejs.org, or with a version manager (`nvm install 22`,
   `fnm install 22`); then restart Claude Code, so its hooks find the new `node`, and run
-  `/odyssey:setup` again. Without Node the kit's hooks cannot start, so they guard nothing.
+  `/oncewright:setup` again. Without Node the kit's hooks cannot start: from Claude Code 2.1.295 the
+  secrets guard then blocks every Bash call, this one included, so a blocked `node --version`
+  also means no Node; on an older release nothing is guarded.
 - Run `git rev-parse --show-toplevel`. Not a git repo → stop: setup runs at the root of a git
   repo. Run every command below from that root.
 
@@ -76,7 +78,7 @@ them on day one; propose where credentials live from what you found, such as a `
 8. **Opt-in hooks** → `config.hooks`: `protectManifest` (with `config.protect.manifests` for
    manifests beyond npm's), `protectAppendOnly`, `formatOnEdit` (propose it when `package.json`
    lists `prettier`), `esmImportExtension` (propose it for a `"type": "module"` TypeScript project),
-   `loadLog` (propose it: it logs which instruction files each session loads, for `/odyssey:audit`)
+   `loadLog` (propose it: it logs which instruction files each session loads, for `/oncewright:audit`)
    and `typecheckGate` `{ "enabled", "command" }` (propose `npx tsc --noEmit` when there is a
    `tsconfig.json`). `formatOnEdit`, `typecheckGate` and the commit gate's stages run code, so
    they wait for the user's trust (§5).
@@ -133,36 +135,49 @@ its output as it prints it.
 
 When apply's output ends with the trust lines, relay them as printed: each command the
 switched-on hooks run, and the one approve command in full, with the script's absolute path. The
-user runs it themselves, in a terminal in the repo or with `!` in this session. Only the user
-decides what the hooks may run, so never run it yourself.
+user runs it themselves, in a terminal in the repo or with `!` in this session; `!` may not be
+available under remote control, so there a terminal on the machine. Only the user decides what
+the hooks may run, so never run it yourself.
 
 ## 6. The status bar, the launcher, the tips, peek, wrap-up and ponytail
 
 All six live outside the repo, in the user's settings, `~/.claude/settings.json`, or their
-`~/.claude` and `~/.local/bin` folders, so they work in every project on this machine. Run
-`bar status`, `tips status`, `mod status peek`, `mod status wrap-up` and `launcher status`, each
-as `node <this skill's base directory>/../../scripts/odyssey.mjs <command>`; each prints one line
-saying whether that one is on. Ponytail is on when its skills are already in this session, and
-has nothing to refresh.
+`~/.claude` and `~/.local/bin` folders, so they work in every project on this machine. Check
+five of them in one Bash call that holds these five lines as written, each its own `node`
+command, with this skill's base directory filled in. Don't fold them into a loop over quoted
+commands: a quoted `"bar status"` reaches the script as one word, and it prints its usage line.
 
-Refresh each one that is on without asking, by running its install command below, which
-replaces a copy only when this kit version's differs and says what it did. Offer the ones that
+```bash
+node "<this skill's base directory>/../../scripts/odyssey.mjs" bar status
+node "<this skill's base directory>/../../scripts/odyssey.mjs" tips status
+node "<this skill's base directory>/../../scripts/odyssey.mjs" mod status peek
+node "<this skill's base directory>/../../scripts/odyssey.mjs" mod status wrap-up
+node "<this skill's base directory>/../../scripts/odyssey.mjs" launcher status
+```
+
+Each prints one line saying whether that one is off, on and up to date, or on and needs a
+refresh. Ponytail is on when its skills are already in this session, and has nothing to refresh.
+
+Without asking, run the install command below only for each one whose line says it needs a
+refresh (the launcher's with the name its line gives, or `launcher refresh` when its line names
+that), and show what it prints. Leave one that is
+up to date alone: its install would change nothing. Offer the ones that
 are off in one call of the question tool, a line each, as multi-select questions of at most four
 options each (the tool's limit), with the status bar, the launcher, the tips
 and the wrap-up band marked recommended, and peek and ponytail not, since peek is experimental
 and ponytail is another author's plugin:
 
-- **The status bar** (`bar install`): how full Claude's context is, with a mark at 35% that says
-  when to wrap up; the model and effort; the session's cost at API prices, marked plan or API;
-  on Pro and Max plans, the 5-hour and weekly limits. Up to three rows, and each helper agent's
-  row gets the same look. A status line already set stays in front of it (ponytail's plain
-  [PONYTAIL] badge gives way to [ODYSSEY]).
+- **The status bar** (`bar install`): how full Claude's context is, with a mark at 35% of the
+  window (never past 300k tokens) that says when to wrap up; the model and effort; the
+  session's cost at API prices, marked plan or API; on Pro and Max plans, the 5-hour and weekly
+  limits. Up to three rows of its own. A status
+  line already set stays in front of it, or on rows above it when it has several lines or leaves
+  the bar no room (ponytail's plain [PONYTAIL] badge gives way to [ODYSSEY]).
 - **The launcher** (`launcher install <name>`): a command run instead of `claude` that opens this
   repo from any folder and, once a session passes the wrap-up mark, saves memory, writes the
   handoff and starts the next session by itself. It reads the context from the status bar, and
-  Claude still stops for anything the permission settings ask about. Name it with the initials
-  of the repo folder's words, lowercase (`my-api` → `ma`); when the install refuses the name, ask
-  for another.
+  Claude still stops for anything the permission settings ask about. Its name comes after the
+  picks, in a question of its own.
 - **The tips** (`tips install`): tips about the kit in the spinner, among Claude Code's own.
 - **The wrap-up band** (`mod install wrap-up`): past the mark, a band above the prompt offers
   Wrap up, which saves memory and writes the handoff in one step.
@@ -172,6 +187,17 @@ and ponytail is another author's plugin:
   with its values masked.
 - **Ponytail** (its two install commands): a separate plugin that pushes each change toward the
   smallest code that works, the same pressure the kit puts on scope, in every session.
+
+When the launcher is picked, ask for its name in one call of the question tool, a question of
+its own: the name `launcher status` said is free as the first option, marked recommended, and
+Skip the launcher as the second; the tool's Other lets the user type a name. When the status
+named no free name, or the install refuses one, ask again for a name the user types. In the same
+call, ask a second question, deny mode, with Off (recommended) first and On second: with it on, a
+call that would wait on a permission prompt is refused instead and the session goes on, and the
+next session's handoff lists each refused call to approve and rerun. It needs Claude Code 2.1.319
+or newer, and wrap-up's own read and write calls must be allowed (auto mode, or allow rules for
+them), or a session refuses those too and the chain stops at wrap-up. With On, install it with
+`launcher install <name> --deny`.
 
 Run the install command for each one picked, and show each output as it prints it. The two mods
 need Claude Code 2.1.288 or newer, and load from the next session the user starts. For
@@ -199,6 +225,6 @@ gate):
   `CLAUDE.md`;
 - commit `.claude/odyssey.json`, `.claude/rules/` and `.gitignore`: the config is the project's
   settings, shared with everyone who works on it. Git operations wait for the user's approval;
-- run `/odyssey:setup doctor` to check that each guard blocks a test call and each command a
+- run `/oncewright:setup doctor` to check that each guard blocks a test call and each command a
   hook runs is trusted;
 - with a launcher, quit and start the next session with its command.

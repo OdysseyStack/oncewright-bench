@@ -1,7 +1,7 @@
 {
   "name": "wrap-up",
   "version": "0.1.0",
-  "description": "Past the wrap-up mark (ODYSSEY_WRAPUP_PCT, 35% of context by default), a band above the prompt offers to wrap up: one press runs /odyssey:wrap-up, which saves memory and writes the next session's handoff. Shows only in sessions that loaded the Odyssey kit.",
+  "description": "Past the wrap-up mark (35% of the context window, never past 300k tokens; ODYSSEY_WRAPUP_PCT sets the percent), a band above the prompt offers to wrap up: one press runs /oncewright:wrap-up, which saves memory and writes the next session's handoff. Shows only in sessions that loaded the Odyssey kit.",
   "author": {
     "name": "Lincoln Powers ∙ Odyssey AI, Inc.",
     "url": "https://www.odysseystack.com"

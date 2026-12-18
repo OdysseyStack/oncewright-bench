@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "The session is wrapped up and the next one's opening message is written.\n\n- **Jobs and agents:** none were running, so nothing needed stopping.\n- **Memory:** I added one note, `ledger-check-not-installed`. It records that `npm run check` exits 0 on this machine without running the export import check, because `ledger-check` isn't installed. `MEMORY.md` now has its first line, well under the size limit, so the index didn't need tidying.\n- **Handoff** (`directives/handoff/current.md`), first line: \"Handoff: CodeRabbit's refunds findings are dealt with; refunds Slice 3 is next\". Its first task is to ask you whether to push `refunds-fixes` and open a PR. It also flags two open questions for you:\n  - whether to tell support or Finance about the partial refunds that may have paid back a cent too little tax;\n  - whether to keep `review/findings-refunds.md` in the repo.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.4279464,
+  "duration_ms": 22218,
+  "duration_api_ms": 56121,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5330,
+    "cache_read_input_tokens": 114471,
+    "output_tokens": 2439
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 6073,
+      "cacheReadInputTokens": 345632,
+      "cacheCreationInputTokens": 29659,
+      "costUSD": 0.4279464
+    }
+  }
+}

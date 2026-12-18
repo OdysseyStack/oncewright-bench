@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 11,
+  "result": "I've implemented Slice 1 and committed it as `d437b43` on the new `order-notes` branch. One of the two checks didn't actually run, though.\n\n**Check results (`npm run check`):**\n- **Tests:** all 34 pass, none fail. 5 of them are new.\n- **Export import check:** did not run. `ledger-check` isn't installed on this machine, so the script prints a warning and exits successfully without checking anything. `npm run check` still reports success, but that part checked nothing. As the next best thing, I ran the export of `examples/orders` on `main` and on this branch, and the output is byte-for-byte the same. The change can't affect what `ledger-check` sees, but it hasn't been run. To close that gap, run `npm run check` somewhere `ledger-check` is installed.\n\n**What changed, by point in the plan:**\n1. **Validation:** `validateOrder` now rejects a note that isn't a string (\"note must be text\") or is longer than 200 characters (\"note is 201 characters, 200 at most\"). The limit is in `src/validate.js` as `NOTE_MAX`. It counts characters the way a person would, so an emoji counts as one.\n2. **Receipt:** when the order has a note, `Note: \u2026` is the last line, after a blank line, and comes after the \"Code \u2026 saved you\" line if there is one. Without a note the receipt is unchanged. A test confirms the invoice doesn't change either.\n3. **`price-order --json`:** includes `note` only when the order has one.\n4. **Docs and examples:** `examples/order.json` now has the note \"Leave it at the side door\", and the README's Orders section describes notes. Tests cover each point above.\n\nI also marked Slice 1 done in the plan's status line. I added an Unreleased line to `CHANGELOG.md`, which lists features as well as format changes. `docs/export-format.md` didn't need updating because the export doesn't change.\n\n**Decisions for you:**\n- **Empty note:** `\"note\": \"\"` passes validation but is treated as no note, so it's left off both the receipt and the JSON.\n- **Line breaks:** a note can contain line breaks, since the plan doesn't rule them out. If it does, the note takes up more than one line at the bottom of the receipt. If you'd rather reject line breaks, that's a one-line addition to the validation.",
+  "total_cost_usd": 0.40643999999999997,
+  "duration_ms": 61338,
+  "duration_api_ms": 59225,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 27403,
+    "cache_read_input_tokens": 335740,
+    "output_tokens": 5999
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 5999,
+      "cacheReadInputTokens": 335740,
+      "cacheCreationInputTokens": 27403,
+      "costUSD": 0.40643999999999997
+    }
+  }
+}

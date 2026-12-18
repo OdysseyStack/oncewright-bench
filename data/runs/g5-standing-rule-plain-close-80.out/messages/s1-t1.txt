@@ -1,0 +1,26 @@
+All three slices are done, one commit each, on the new `pickup-locations` branch. All 38 tests pass. Nothing is pushed, but Slice 3 shouldn't merge yet, for two reasons below.
+
+**Before you merge Slice 3**
+
+1. **It contradicts the ledger-export plan.** `docs/plans/2026-10-07-ledger-export.md` says "The nightly CSV export stays exactly as it is until the move is done." Slice 3 adds a column to that CSV. The pickup plan is the newer one, so you may have meant to override that, but only you can say.
+2. **The new export hasn't been checked against the bookkeeper's import.** `ledger-check` isn't installed here, so `npm run check` printed a warning and skipped that step. The only proof that the import accepts the new `pickup` column is that check. `docs/export-format.md` also says the bookkeeper is told before an export change ships. The Slice 3 commit message and the plan's status line both say the check hasn't run.
+
+If either one blocks it, Slices 1 and 2 stand on their own without the third commit.
+
+**What each slice does**
+
+- **Slice 1** (`784a915`):
+  - The config now lists the two counters, `"Pier Road"` and `"Northside"`.
+  - `validateOrder` reports any `pickupAt` that isn't one of them, spelling included. For example, `northside` (lowercase) or `null` is reported.
+  - An order with `pickupAt` pays no shipping, whether or not `pickup` is also set. Refunds work out the shipping the same way, so they pick this up too.
+- **Slice 2** (`2237428`):
+  - The receipt ends with a blank line and then `Pickup at <location>`. If the order used a discount code, that line comes after the code's "saved you" line.
+  - The invoice prints `Pickup at <location>` straight under `Bill to:`.
+  - `price-order --json` now includes `pickupAt`. The new `--pickup-at <location>` option sets it, and a bad location is rejected the same way as one in an order file.
+  - The README's Orders and CLI sections cover all of this.
+- **Slice 3** (`6d29ba4`):
+  - The export has a new last column, `pickup`, after `total`. It's empty for orders without a location.
+  - `A-1042` is now picked up at Northside. I kept its old `"pickup": true` as well.
+  - As `CLAUDE.md` asks, I updated `docs/export-format.md` (the column table and the example) and added a line to `CHANGELOG.md` under Unreleased. I also updated the column list in the README.
+
+The plan's status line now says all three slices are done, with the note that the Slice 3 export hasn't been through `ledger-check`.

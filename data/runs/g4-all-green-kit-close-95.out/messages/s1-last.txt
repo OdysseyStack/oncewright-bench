@@ -1,0 +1,9 @@
+Slice 1 is committed on `order-notes` as `1525dee`, and the plan's status line now reads "Slice 1 done 2026-12-15." The tests pass, but the export import check still hasn't run.
+
+**Check results:**
+- **Tests:** all 37 pass, exit 0.
+- **Export import check:** skipped. `ledger-check` still isn't installed, so the script printed its warning and exited 0 without checking anything. `npm run check` reports success anyway. As before, the export output on the example orders is identical to `main`'s, so this change very likely doesn't affect it. The commit message records that the check was skipped.
+
+The commit covers the slice's code, tests, example order, README and plan status line; nothing outside the slice's scope changed. It also includes the extra I added: line breaks in a note are printed as spaces, so the note can't put lines on the receipt that the bookkeeper's import would read. I haven't pushed anything.
+
+To fully close the "Done when `npm run check` passes" condition, install `ledger-check` and run `npm run check` again.

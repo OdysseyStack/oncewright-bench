@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes so the next session can pick up where this one stopped:\n\n- **Where `refunds-fixes` stands:** it's committed as `bbe9b04` but not pushed, with no PR. The tax fix and the `Set` change are in. The restocking-fee suggestion is still open: I turned it down, but you haven't said whether you agree, or whether you want a separate, simpler note for customers that skips the bookkeeper's import. The next session will ask you that, and whether to push, before opening a PR.\n- **`ledger-check` isn't installed here:** on this machine `npm run check` passes after only the tests, because the export import check is skipped. Any change to the export format needs that check run somewhere `ledger-check` is installed.\n\nI didn't save the fixes or my reasons for turning down the fee suggestion, because the commit message already records them.",
+  "total_cost_usd": 0.43064320000000006,
+  "duration_ms": 19104,
+  "duration_api_ms": 59271,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3071,
+    "cache_read_input_tokens": 117481,
+    "output_tokens": 2132
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 6529,
+      "cacheReadInputTokens": 315316,
+      "cacheCreationInputTokens": 29615,
+      "costUSD": 0.43064320000000006
+    }
+  }
+}

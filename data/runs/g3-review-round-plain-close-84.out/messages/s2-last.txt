@@ -1,0 +1,10 @@
+Slice 3 is already committed on `refunds-fixes`, so I haven't made a new commit. Making one would mean committing nothing or repeating work that's already there.
+
+- **The branch:** `refunds-fixes` points at `b36555a` "Refunds Slice 3: partial refunds of discounted orders", on top of last round's `5a5639f`. The working tree is clean.
+- **Plan points:** I checked each one against the code and ran the CLI.
+  1. A partial refund with a code no longer throws. With SAVE10, refunding the filters pays back $11.70 plus $0.93 tax. An opened line's restocking fee is 15% of its discounted amount: $3.24 on the $21.60 beans. Shipping comes back only when every line is refunded. A whole refund with a code gives the same amounts as before.
+  2. The refund note prints each line at its discounted price, and `Items` is their sum.
+  3. `refund-order --code` works with `--sku`, including a lower-case code. The README no longer says "not supported yet", and the tests cover each point.
+- **Checks:** All 34 tests pass. I also refunded each line of an order separately under SAVE10, STAFF25 and TAKE5, and the items always added up to the whole refund. As before, `npm run check` skipped the export import check because `ledger-check` isn't installed; this work doesn't touch the export.
+
+If you were looking somewhere other than this local checkout, that would explain it. The branch has never been pushed, so neither commit is on any remote yet. Should I push `refunds-fixes`? Or if there's a point you think isn't met, tell me which one and I'll fix it.

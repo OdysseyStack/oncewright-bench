@@ -122,7 +122,7 @@ const secretsOf = async ($: $, from: string[]): Promise<Secrets | null> => {
   return secretsFrom(guard, extra.flat())
 }
 
-const NO_PATTERNS = `Peek shows nothing until it can read the kit's secret-file patterns from ${GUARD} in its own folder; /odyssey:setup puts that file back.`
+const NO_PATTERNS = `Peek shows nothing until it can read the kit's secret-file patterns from ${GUARD} in its own folder; /oncewright:setup puts that file back.`
 
 // The deepest repo or worktree holding a path; undefined outside them.
 const rootOf = (real: string, roots: readonly string[], os: Os) => roots.filter(r => isInside(real, [r], os)).sort((a, b) => b.length - a.length)[0]
@@ -267,7 +267,7 @@ const fileList = async ($: $): Promise<Picker> => {
   const root = (await topOf($)) ?? (await $.session.cwd())
   const shut = await shutOf($)
   const [listed, secrets, now, roots, allowed] = await Promise.all([
-    shut ? { out: '' } : git(await hostOf($), ['ls-files', '-co', '--exclude-standard', '-z'], root, 20_000),
+    shut ? { out: '', why: undefined } : git(await hostOf($), ['ls-files', '-co', '--exclude-standard', '-z'], root, 20_000),
     secretsOf($, [root]),
     $.clock.now(),
     rootsOf($),

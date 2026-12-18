@@ -1,0 +1,18 @@
+Slice 1 is committed on `order-notes` as `2db368b`, and the working tree is clean. Nothing was pushed.
+
+**Check results (`npm run check`, run just before the commit):**
+- **Tests:** 38 passed, 0 failed.
+- **Export import check:** still didn't run, because `ledger-check` isn't installed here. The script prints a warning and exits 0, so `npm run check` reports success even though this check never ran. This change doesn't touch the export or `examples/orders/`, so the skip is unlikely to hide a problem. Still, it hasn't been verified against the bookkeeper's import.
+
+**What's in the commit:**
+- **The feature:** an order can carry a `note` of up to 200 characters, and `validateOrder` rejects one that isn't text or is too long.
+- **Where it shows:** the receipt ends with `Note: …` after a blank line, and `price-order --json` includes the note. The invoice is unchanged.
+- **Example and docs:** the example order has a note and the README describes it.
+- **Tests:** they cover each point in the slice.
+- **The plan:** its status line marks Slice 1 done, with a note that the export check was skipped. The commit message records the skip too.
+
+**Still open (outside the plan, not fixed):**
+- A note containing a line break would print over several lines.
+- An empty note `""` passes validation but isn't printed.
+
+No files outside the slice's scope were changed.

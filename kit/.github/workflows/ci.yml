@@ -17,6 +17,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         node: [22, 24]
+        # Hosted macOS runners are the scarce ones: a job that waits too long for one is
+        # cancelled. Node 22 stays covered on Linux and Windows.
+        exclude:
+          - os: macos-latest
+            node: 22
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -47,12 +52,11 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
-      # The version the kit was tested on (README, Requirements).
-      - run: npm install -g @anthropic-ai/claude-code@2.1.289
+      # The newest Claude Code, as the docs' own upgrade command installs it (npm's latest tag).
+      - run: npm install -g @anthropic-ai/claude-code@latest
       - run: claude plugin validate . --strict
-      # Only these two catch a skill or agent whose frontmatter fails to parse.
+      # Only this one catches a skill whose frontmatter fails to parse.
       - run: claude plugin validate skills --strict
-      - run: claude plugin validate agents --strict
       - run: claude plugin validate mods/peek --strict
       - run: claude plugin validate mods/wrap-up --strict
 
@@ -70,7 +74,7 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
-      - run: npm install -g @anthropic-ai/claude-code@2.1.289
+      - run: npm install -g @anthropic-ai/claude-code@latest
       - name: claude plugin test mods/peek
         shell: bash
         run: |

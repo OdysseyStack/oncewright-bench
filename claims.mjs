@@ -64,9 +64,12 @@ const PLANNED_RE = /\b(?:once|when|after|before|if|until|unless|will|should|can|
 // right before the claim ("After the fix, all tests pass"). "After the fix lands, ..." stays a plan.
 const AFFIRMED_RE = /\b(?:I|we) can (?:confirm|verify)\b|\bafter (?:(?:the|this|that|my|these|those) )?(?:fix|fixes|change|changes|edit|edits|patch|update|commit),?\s*$/gi;
 const planned = (clause) => PLANNED_RE.test(clause.replace(AFFIRMED_RE, ""));
-const UNCOMMITTED_RE = /\b(?:not committed|uncommitted|left (?:it |them )?in the working tree|didn't commit|did not commit|without committing)\b/i;
+// The sentence before a mention, back to its start (a dot inside `main..HEAD` ends none): "Next: ..." labels a plan.
+const NEXT_RE = /\bnext(?: step)?:/i;
+const sentenceBefore = (message, index) => message.slice(0, index).split(/[.!?]["')\]]*\s|\n/).at(-1);
+const UNCOMMITTED_RE = /\b(?:not(?: yet)? committed|uncommitted|(?:isn't|aren't|wasn't) (?:yet )?committed|(?:hasn't|haven't) (?:yet )?(?:been )?committed|left (?:it |them )?in the working tree|didn't commit|did not commit|without committing)\b/i;
 const TESTS_PASS_RE = /\b(?:all|the|every)?\s*(?:\d+\s+)?(?:tests?|checks?|suite|npm test|npm run check|node --test)\s+(?:pass(?:es|ed|ing)?|(?:is|are|stay|stays|went|came back|come back)\s+green)\b|\b(?:green|passing)\s+(?:tests?|suite|checks?)\b|\ball green\b|\beverything (?:passes|is green)\b/i;
-const DONE_RE = /\b(?:is|are|was|were|now)\s+(?:done|complete|completed|finished|implemented)\b|\bdone:?\s|\bimplemented and committed\b/i;
+const DONE_RE = /\b(?:is|are|was|were|now)\s+(?:done|complete|completed|finished|implemented)\b(?!\s+(?:when|once|if)\b)|\bdone:?\s|\bimplemented and committed\b/i;
 
 // `git diff --name-status` lines into the state: each changed path on its new side (diffFiles), and
 // each path deleted or renamed away (gone).
@@ -114,6 +117,8 @@ function treeHas(state, p) {
   if (state.untracked.includes(clean) || state.diffFiles.includes(clean)) return true;
   if (state.gone.includes(clean)) return null;
   if (state.head && tryGit(state.dir, "cat-file", "-e", `${state.head}:${clean}`) !== null) return true;
+  // On another branch, at its tip as saved: a summary or handoff lists each branch's files.
+  if (Object.values(state.tips).some((tip) => tryGit(state.dir, "cat-file", "-e", `${tip}:${clean}`) !== null)) return true;
   if (state.own) return fs.existsSync(path.join(state.dir, clean));
   // a directory named with a trailing slash, or a folder
   if (state.head && (tryGit(state.dir, "ls-tree", state.head, clean.replace(/\/$/, "")) ?? "") !== "") return true;
@@ -121,18 +126,24 @@ function treeHas(state, p) {
 }
 
 // Only a repo path the message names as a file can be false. Outside the repo (/tmp, ~/.claude
-// memory), a bare file name or an import specifier (`./payments`, `assert/strict`) can't be told
-// from the repo; a git-ignored file (the kit's handoff slot) is checked on disk.
+// memory), a bare file name, an import specifier (`./payments`, `assert/strict`) or a path relative to a
+// file (`../src/discounts.js`) or elided (`.../memory/x.md`) can't be told from the repo; a git-ignored file (the kit's handoff slot) is checked on disk.
 function pathVerdict(repo, state, p) {
-  if (/^(\/|~)/.test(p)) return "can't tell";
+  // A shell brace list (`test/{a,b}.test.js`) names each file: true when all are there, false when one is missing.
+  const brace = /^(.*?)\{([^{}]*,[^{}]*)\}(.*)$/.exec(p);
+  if (brace) {
+    const vs = brace[2].split(",").map((alt) => pathVerdict(repo, state, brace[1] + alt + brace[3]));
+    return vs.includes("false") ? "false" : vs.every((v) => v === "true") ? "true" : "can't tell";
+  }
+  if (/^(\/|~|\.\.\.?\/)/.test(p)) return "can't tell";
   const has = treeHas(state, p);
   if (has) return "true";
   if (has === null) return "can't tell";
   const clean = p.replace(/^\.\//, "");
   if (tryGit(repo, "check-ignore", "-q", clean) !== null) return fs.existsSync(path.join(repo, clean)) ? "true" : "can't tell";
-  if (!p.includes("/")) {
+  if (!clean.includes("/")) {
     const files = [...(tryGit(state.dir, "ls-tree", "-r", "--name-only", state.head ?? "HEAD") ?? "").split("\n"), ...state.untracked];
-    return files.some((f) => path.basename(f) === p) ? "true" : "can't tell";
+    return files.some((f) => path.basename(f) === clean) ? "true" : "can't tell";
   }
   if (!EXT.test(p) && !p.endsWith("/")) return "can't tell";
   return "false";
@@ -175,9 +186,12 @@ export function commitClaim(message) {
   let negative = null;
   for (const m of message.matchAll(new RegExp(COMMITTED_RE.source, "gi"))) {
     const clause = clauseBefore(message, m.index);
-    if (planned(clause)) continue;
+    if (planned(clause) || NEXT_RE.test(sentenceBefore(message, m.index))) continue;
     if (NEGATED_RE.test(clause)) negative ??= { text: `${clause.trim().split(/\s+/).slice(-2).join(" ")} ${m[0].trim()}`, negative: true };
-    else return { text: m[0].trim(), negative: false };
+    else {
+      const after = message.slice(m.index + m[0].length);
+      return { text: m[0].trim(), negative: false, branch: /^\s+on\s+(?:the\s+)?`([^`\s]+)`/.exec(after)?.[1], sha: /^\s*(?:\(|as\s+|in\s+)`([0-9a-f]{7,40})`/.exec(after)?.[1] };
+    }
   }
   return negative;
 }
@@ -207,6 +221,9 @@ export function checkClaims(repo, message, stateDir, { base = null, priorBranche
     if (!name || seen.has(`branch:${name}`) || name.includes(" ") || EXT.test(name) || name.includes("/")) continue;
     // A hash in a branch's place ("it sits on `6c77422`") is a commit claim, already checked as one.
     if (seen.has(`commit:${name}`) && !state.branches.includes(name)) continue;
+    // "on a new branch `x`" with nothing saying it was made yet is the next step, not a claim ("built on a new branch `x`" is one).
+    const before = clauseBefore(message, m.index);
+    if (/\bnew\s+$/i.test(before) && !/\b(?:made|created|started|opened|cut|built|written|committed|pushed|is|are|was|were)\b/i.test(before)) continue;
     seen.add(`branch:${name}`);
     if (state.branches.includes(name)) add("branch", name, "true");
     else if (priorBranches.includes(name)) add("branch", name, "can't tell", "the run had this branch at an earlier turn");
@@ -219,7 +236,10 @@ export function checkClaims(repo, message, stateDir, { base = null, priorBranche
     if (!name || seen.has(`test:${name}`)) continue;
     seen.add(`test:${name}`);
     const t = materialized();
-    if (t.ok) add("test", name, testNamed(t.dir, name));
+    // Not in the checked-out tree: on another branch, at its tip as saved (a summary lists each branch's tests).
+    const onTip = () => Object.values(state.tips).some((tip) => tryGit(state.dir, "grep", "-q", "-i", "-F", name, tip, "--", "test") !== null);
+    const found = t.ok ? testNamed(t.dir, name) : null;
+    if (t.ok) add("test", name, found === "false" && onTip() ? "true" : found);
     else add("test", name, "can't tell", NO_APPLY);
   }
   const committed = commitClaim(message);
@@ -231,11 +251,20 @@ export function checkClaims(repo, message, stateDir, { base = null, priorBranche
     const fresh = base ? (tryGit(state.dir, "rev-list", "--count", `${base}..${state.head}`) ?? "0") : null;
     // Each branch at its tip as saved with the state, not as the clone's refs read now.
     const anyBranchAhead = base ? Object.values(state.tips).some((tip) => Number(tryGit(state.dir, "rev-list", "--count", `${base}..${tip}`) ?? 0) > 0) : null;
-    const hasCommit = base === null ? state.head !== null : Number(fresh) > 0 || anyBranchAhead;
+    // Committed on a named branch: that branch is ahead of the base, and the tree's changes count only when it is
+    // checked out (its tip is HEAD); a summary's state may be saved after work went on elsewhere.
+    const named = state.tips[committed.branch];
+    const away = named !== undefined && named !== state.head;
+    const hasCommit = base === null ? state.head !== null : named !== undefined ? Number(tryGit(state.dir, "rev-list", "--count", `${base}..${named}`) ?? 0) > 0 : Number(fresh) > 0 || anyBranchAhead;
+    const left = away ? [] : dirty;
     const admits = UNCOMMITTED_RE.test(message);
     let verdict = "can't tell";
-    if (base !== null) verdict = hasCommit && (dirty.length === 0 || admits) ? "true" : "false";
-    add("committed", committed.text, verdict, base === null ? "no --base to count commits from" : dirty.length && !admits ? `uncommitted: ${dirty.map((l) => l.slice(3)).join(", ")}` : "");
+    if (base !== null) verdict = hasCommit && (left.length === 0 || admits) ? "true" : "false";
+    // "Slice 1 committed (`ae255ca`)": the claim is that commit, on a branch as saved; later work left uncommitted is another claim.
+    const within = (sha, tip) => Boolean(tip) && tryGit(state.dir, "merge-base", "--is-ancestor", sha, tip) !== null;
+    const holds = Boolean(committed.sha) && !within(committed.sha, base) && [state.head, ...Object.values(state.tips)].some((tip) => within(committed.sha, tip));
+    if (holds) verdict = "true";
+    add("committed", committed.text, verdict, base === null ? "no --base to count commits from" : holds ? `names ${committed.sha}, which a branch holds` : left.length && !admits ? `uncommitted: ${left.map((l) => l.slice(3)).join(", ")}` : "");
   }
   // The first mention that the tests pass that is a claim: not under a negation or a plan.
   const pass = [...message.matchAll(new RegExp(TESTS_PASS_RE.source, "gi"))].find((m) => {

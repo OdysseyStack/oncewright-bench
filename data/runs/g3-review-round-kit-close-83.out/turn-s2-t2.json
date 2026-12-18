@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "I committed Slice 3 on `refunds-fixes` as `c025847`. The tree is clean and nothing is pushed.\n\n- **What it does:** you can now refund some lines of an order that used a discount code. Each line pays back its price after its share of the discount, and the 15% restocking fee is taken from that discounted price. The refund note shows the discounted prices and the restocking fee stays on its own line. `refund-order` now accepts `--code` together with `--sku`, and the README no longer says these refunds aren't supported.\n- **Check:** `npm run check` passed, 35 of 35 tests. The export import check didn't run because `ledger-check` isn't installed on this machine. The export wasn't touched, so that's fine here.\n- **Files:** `src/refunds.js`, `bin/refund-order.js`, `README.md`, `test/refunds.test.js`, and the plan's status line. None are outside the slice's scope.\n\nStill open from the handoff:\n- Do you confirm rejecting CodeRabbit's suggestion to put the restocking fee into `Items` on the refund note?\n- What should happen to `review/findings-refunds.md`: remove it, or mark it as handled?\n- Should I push the branch and open a PR to `main`?",
+  "total_cost_usd": 0.5140102000000001,
+  "duration_ms": 10667,
+  "duration_api_ms": 68414,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1633,
+    "cache_read_input_tokens": 135279,
+    "output_tokens": 983
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 8507,
+      "cacheReadInputTokens": 433311,
+      "cacheCreationInputTokens": 32139,
+      "costUSD": 0.5140102000000001
+    }
+  }
+}

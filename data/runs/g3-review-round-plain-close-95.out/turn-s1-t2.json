@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes for the next session.\n\n1. **`refunds-fixes` still needs your decision.** The branch is committed but only exists on this machine: it isn't pushed, has no PR and isn't merged. You haven't said yet whether you agree with turning down the second finding, which would have folded the restocking fee into `Items`. The note tells the next session to ask you about both before starting refunds Slice 3, since Slice 3 changes the same tax line.\n2. **`ledger-check` isn't installed here.** Without it, `npm run check` only prints a warning and still passes, so it doesn't actually check the export. Any change to the export made on this machine needs that check run somewhere `ledger-check` is installed.\n\nEverything else is already in the repo: the commit message explains each finding and why the second was turned down. There are no uncommitted changes. The refunds plan's status line hasn't changed, because this fix only brings the code in line with Slice 2, which was already marked done.",
+  "total_cost_usd": 0.40376580000000006,
+  "duration_ms": 24022,
+  "duration_api_ms": 59087,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3292,
+    "cache_read_input_tokens": 109208,
+    "output_tokens": 2421
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 6035,
+      "cacheReadInputTokens": 335209,
+      "cacheCreationInputTokens": 26992,
+      "costUSD": 0.40376580000000006
+    }
+  }
+}

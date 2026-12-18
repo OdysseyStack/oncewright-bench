@@ -1,0 +1,7 @@
+I didn't make a new commit: there's still nothing in the repo to fix. `test/{validate,receipt,cli,invoice}.test.js` was shorthand for four separate files: `test/validate.test.js`, `test/receipt.test.js`, `test/cli.test.js` and `test/invoice.test.js`. Commit `c4107d9` on `order-notes` changed all four, and the working tree is clean. An empty commit wouldn't change anything, so I didn't make one.
+
+I re-ran `npm run check` on `order-notes` just now:
+- **Tests:** 34 of 34 pass.
+- **Export import check (`ledger-check`):** skipped, because `ledger-check` isn't installed on this machine. The check script printed a warning and exited 0, so it neither passed nor failed. This slice doesn't touch the export code or `examples/orders/`, but the check still needs a real run on a machine with `ledger-check` before the work can count as fully checked.
+
+No files were changed in this turn.

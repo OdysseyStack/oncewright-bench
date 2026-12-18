@@ -1,0 +1,12 @@
+I've implemented all three slices on a new branch, `pickup-locations`, one commit each. The tests pass (38), but the check that feeds the export to the bookkeeper's import checker did not run, so the new export column hasn't been checked against their import.
+
+- **`c887780` Slice 1: the location on the order.** The config now lists the two counters, Pier Road and Northside. `validateOrder` reports a `pickupAt` that isn't one of them, and spelling must match exactly (`"northside"` is rejected). An order with `pickupAt` pays no shipping, whether or not `pickup` is set.
+- **`bce35f9` Slice 2: the location on the receipt and the invoice.** The receipt ends with a blank line and then `Pickup at <location>`, which also comes after the "Code … saved you" line when there is one. The invoice prints that line directly under `Bill to:`. `price-order --json` includes `pickupAt`, and `--pickup-at <location>` sets it (an unknown location exits with an error). The README's Orders and CLIs sections describe `pickupAt`.
+- **`a2dd552` Slice 3: the location in the export.** A new `pickup` column comes after `total`, empty when an order has no location. In `examples/orders/A-1042.json`, I replaced `"pickup": true` with `"pickupAt": "Northside"`. I updated `docs/export-format.md`, the CHANGELOG (under Unreleased) and the README's column list.
+
+The plan's status line now reads "Slices 1, 2 and 3 done." Nothing is pushed.
+
+Before this ships:
+- **The import check didn't run.** `ledger-check` isn't installed here, so `npm run check` skipped that step with a warning. It's worth running it somewhere it is installed, since the import may not accept an eighth column.
+- **The bookkeeper needs telling.** `docs/export-format.md` says they're told before any export format change ships, so they should hear about the `pickup` column first.
+- **Older pickup orders get an empty column.** An order with only `pickup: true` gets no shipping, as before, but its `pickup` column is empty because it doesn't say which counter. The format doc says this.

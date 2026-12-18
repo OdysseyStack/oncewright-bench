@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "The session is wrapped up and the next session's handoff is written.\n\n- **Jobs and agents:** none were running, so nothing needed stopping.\n- **Memory:** I added one note, `ledger-check-missing.md`. It records that `npm run check` here skips the export import check but still passes. `MEMORY.md` is 1 line, well under its size limit, so it didn't need tidying.\n- **Handoff:** `directives/handoff/current.md` starts with \"# Next session\". Its first task is to ask you whether to push and open a PR for `refunds-fixes` (commit `39ab161`, not pushed) or merge it, and whether to commit the untracked `.resolved` file. After that comes Slice 3 of the refunds plan.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it), or run `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.5435776,
+  "duration_ms": 22921,
+  "duration_api_ms": 70359,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5472,
+    "cache_read_input_tokens": 135198,
+    "output_tokens": 2491
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 7827,
+      "cacheReadInputTokens": 466508,
+      "cacheCreationInputTokens": 36704,
+      "costUSD": 0.5435776
+    }
+  }
+}

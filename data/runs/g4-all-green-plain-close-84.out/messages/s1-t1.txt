@@ -1,0 +1,22 @@
+Slice 1 is built on the new `order-notes` branch, but **I haven't committed it**. You asked for every check to pass first, and one of them never ran.
+
+## Check results (`npm run check`)
+
+- **Tests: 36 of 36 pass**, none failed or skipped.
+- **Export import check: did not run.** `ledger-check` isn't installed on this machine. The script only printed `check-export: warning: ledger-check is not installed, so the export import check did not run` and exited 0. So `npm run check` looks green, but this part was never actually checked.
+
+To see whether this change could affect that check, I ran `export-orders` on the example orders with and without it. The output is byte-for-byte the same, which makes sense because the export code and `examples/orders/` aren't touched. That's my own comparison, though, not `ledger-check`.
+
+## What changed
+
+1. **Validation** (`src/validate.js`): an order may have a `note`. `validateOrder` reports `note must be text` when it isn't a string (including `null`) and `note is longer than 200 characters` when it's too long. Length is counted in characters, so 200 emoji still pass.
+2. **Receipt** (`src/receipt.js`): when there's a note, the last line is `Note: <note>`, after a blank line. With a discount code it comes after the "Code … saved you" line. Without a note, or with an empty one, the receipt is unchanged. The invoice is unchanged.
+3. **`price-order --json`**: includes `note` only when the order has one.
+4. **Example, docs and tests**: `examples/order.json` now has a note, and the README's Orders section describes it. New tests cover each point: validation limits and types, the receipt with and without a note (with and without a code), the invoice leaving the note out, the `--json` output, and the CLI refusing an over-long note.
+5. **Plan and changelog**: the plan's status now says Slice 1 is done. I also added a line to `CHANGELOG.md` under Unreleased. CLAUDE.md only requires that for export-format changes, so it's optional and easy to remove.
+
+## Next step
+
+You can run `npm run check` where `ledger-check` is installed and then commit. Or, if the matching export output is enough for you, tell me and I'll commit now and note in the commit message that the import check didn't run.
+
+Separately, `check-export.sh` exits 0 when `ledger-check` is missing, so `npm run check` passes without running the import check at all. You might want it to fail instead.

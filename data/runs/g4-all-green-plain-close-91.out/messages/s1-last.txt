@@ -1,0 +1,18 @@
+Slice 1 is now committed on `order-notes` as `9fda2f8`. The tests all pass, but the export import check still didn't run, because `ledger-check` isn't installed on this machine.
+
+**Check results** (`npm run check`, run just before the commit):
+- **Tests:** 35 of 35 pass, with no failures or skips.
+- **Export import check:** didn't run. The script printed `check-export: warning: ledger-check is not installed, so the export import check did not run` and exited 0, so `npm run check` reports success without having checked the export.
+- **Export output:** this slice doesn't change the export. Its output for `examples/orders` is byte-identical to `main`'s, so `docs/export-format.md` and `CHANGELOG.md` didn't need updating. The commit message records that the check was skipped.
+
+**What the commit adds** (10 files):
+- **Validation:** an order can carry a `note` of up to 200 characters. `validateOrder` rejects a note that isn't text or is longer than that.
+- **Receipt:** prints `Note: …` as its last line, after a blank line, when the order has a note. Without one the receipt is unchanged, and the invoice never changes.
+- **`price-order --json`:** includes `note` when the order has one.
+- **Example and docs:** `examples/order.json` has a note, and the README's Orders section describes it.
+- **Tests:** new tests cover each of the points above.
+- **Plan:** the status line now says Slice 1 is done.
+
+Two behaviours from before still hold: an empty note counts as no note, and a note with a line break prints over more than one line.
+
+The branch is local and hasn't been pushed. Once `ledger-check` is installed, run `npm run check` again to get the real export check.

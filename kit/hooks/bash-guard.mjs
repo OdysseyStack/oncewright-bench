@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// PreToolUse hook on Bash and PowerShell: two checks on a command before it runs, so the rules
-// they enforce cost Claude no instruction text until they fire.
+// PreToolUse hook on Bash and PowerShell: two checks on a command before it runs and one hint, so
+// the rules they carry cost Claude no instruction text until they fire.
 //
 // 1. The zsh guard, always on, Bash only: a command that uses zsh's (P) or (f) expansion flags
 //    is blocked with the plain test to use instead. Claude Code's own safety check refuses
 //    those expansions, and a background agent stalls on the refusal; blocking here gives
 //    Claude the fix at once.
 // 2. The commit gate: a command that runs `git commit` first runs the repo's gate, the way
-//    /odyssey:local-gate's gate.md defines it: each `gate.stages` command, then the docs stage
+//    /oncewright:local-gate's gate.md defines it: each `gate.stages` command, then the docs stage
 //    (the kit's docs check, then `docs.check` when set), every stage run to its end. A failing
 //    stage blocks the call, with the failing stages' names and the end of their output; a
 //    green gate lets it through silently. It is on whenever the config names gate stages, and
@@ -15,20 +15,32 @@
 //    run only once the user has trusted them (lib/trust.mjs); until then the commit goes
 //    through, and the user is told once per session.
 //
-// The commit match reads the command the way a shell splits it: at ; & | ( ) and newlines
-// outside quotes, with heredoc bodies and quoted text left out, after any VAR=value words and a
-// `command`, `env`, `exec`, `nohup` or `time` in front. It finds `git commit` and
-// `git -C <dir> commit` (git's other global options skipped), and not `git commit-tree`.
-// shortcut: a commit inside `bash -c "…"`, `$(…)` or a git alias is not seen; parse those if
-// one turns up in practice.
+// 3. The push hint: a `git push` from a branch whose findings cr-triage has ruled on (a
+//    `.resolved` in references/CR reviews/ carries its name) goes through with one line for
+//    Claude, naming the script that waits for CodeRabbit's next review. It reads local files
+//    only. An agent gets none: it reports its push to the session that runs the rounds.
+//
+// The match reads the command the way a shell splits it: at ; & | ( ) and newlines outside
+// quotes, with heredoc bodies and quoted text left out, after any VAR=value words and a
+// `command`, `env`, `exec`, `nohup` or `time`, or a shell keyword (`if`, `then`, `{`, `!`…) in
+// front. It finds `git commit` and `git -C <dir> commit` (git's other global options skipped), and
+// not `git commit-tree`; a push the same way. Each is checked in the folder the command started in
+// and, after a `cd`, `pushd` or `Set-Location` to a folder that exists, in that folder too, so
+// `cd <worktree> && git commit` checks the worktree's files. A cd the hook can't follow (a `$VAR`,
+// a Git Bash `/c/…` path on Windows) or one undone by `popd` or `( … )` never skips the gate; it may
+// add a folder the commit didn't run in.
+// shortcut: one inside `bash -c "…"`, `$(…)` or a git alias is not seen; parse those if one turns
+// up in practice.
 //
 // Exit 2 blocks the call and shows stderr to Claude. Anything this hook can't read lets the
 // call through: the gate guards Claude's commits, and the secrets guard is a separate hook.
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { checkoutTop, configFor, hookInput, noticeOnce } from "../lib/config.mjs";
+import { underTriage } from "../lib/cr.mjs";
 import { docsCheck } from "../lib/docs.mjs";
 import { gateCommands, isTrusted, untrusted } from "../lib/trust.mjs";
 
@@ -37,7 +49,8 @@ const BUDGET_MS = 570_000;
 // zsh's (P) and (f) flags, alone or with others such as (@f), then the parameter they apply to: a
 // `${(` in a Python or JavaScript string, such as `${(n).toFixed(2)}`, is not zsh and passes.
 const ZSH = /\$\{\([^)]*[Pf][^)]*\)[A-Za-z_@*#"$]/;
-const WRAPPERS = new Set(["command", "env", "exec", "nohup", "time"]);
+const WRAPPERS = new Set(["command", "env", "exec", "nohup", "time", "{", "!", "if", "then", "else", "elif", "do", "while", "until"]);
+const CD = new Set(["cd", "pushd", "chdir", "set-location", "sl"]);
 // git's global options that take the next word as their value.
 const GIT_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"]);
 
@@ -99,19 +112,27 @@ function simpleCommands(text) {
   return commands;
 }
 
-// -> the folder each `git commit` in the command runs in.
-function commitFolders(cwd) {
-  const folders = [];
+// -> the folders each `git commit` and each `git push` in the command is checked in: the one the
+// command started in, then the one a cd moved to.
+function gitFolders(cwd) {
+  const folders = { commit: [], push: [] };
+  let moved = null; // the folder a cd earlier in the command went to, when it exists
   for (const words of simpleCommands(command)) {
     let i = 0;
     while (i < words.length && (/^[A-Za-z_]\w*=/.test(words[i]) || WRAPPERS.has(words[i]))) i++;
+    if (CD.has((words[i] ?? "").toLowerCase())) {
+      const to = words.slice(i + 1).find((w) => !w.startsWith("-") || w === "-");
+      const dir = to === undefined || to === "~" ? homedir() : to.startsWith("~/") ? path.join(homedir(), to.slice(2)) : to === "-" || to.includes("$") ? null : path.resolve(moved ?? cwd, to);
+      if (dir && existsSync(dir)) moved = dir;
+      continue;
+    }
     if (!/^git(?:\.exe)?$/i.test((words[i] ?? "").split(/[\\/]/).pop())) continue;
-    let dir = cwd;
+    const dirs = moved ? [cwd, moved] : [cwd];
     for (i++; i < words.length && words[i].startsWith("-"); i++) {
-      if (words[i] === "-C") dir = path.resolve(dir, words[i + 1] ?? "");
+      if (words[i] === "-C") dirs.forEach((d, n) => (dirs[n] = path.resolve(d, words[i + 1] ?? "")));
       if (GIT_VALUE.has(words[i])) i++;
     }
-    if (words[i] === "commit") folders.push(dir);
+    if (words[i] === "commit" || words[i] === "push") folders[words[i]].push(...dirs);
   }
   return folders;
 }
@@ -129,19 +150,29 @@ function runStage(cmd, root, deadline) {
 // The end of a stage's output, where a test runner or a compiler prints its summary.
 const tail = (text) => text.split(/\r?\n/).slice(-15).join("\n").slice(-1500);
 
-const cwd = typeof payload.cwd === "string" ? payload.cwd : process.cwd();
-const roots = new Set();
-for (const folder of commitFolders(cwd)) {
-  let real;
+// The config for a folder git runs in: the session's repo or a linked worktree of it. Null for
+// another repo, whose commits and pushes are its own, and for a missing folder, which git names.
+function ours(folder) {
   try {
-    real = realpathSync.native(folder);
+    const real = realpathSync.native(folder);
+    const forDir = configFor(real, input);
+    return forDir === input && checkoutTop(real) !== checkoutTop(input.root ?? "") ? null : forDir;
   } catch {
-    continue; // git itself says the folder is missing
+    return null;
   }
-  // The session's repo or a linked worktree of it; a commit into another repo is that repo's own.
-  const forDir = configFor(real, input);
-  if (forDir === input && checkoutTop(real) !== checkoutTop(input.root ?? "")) continue;
-  if (forDir.notice) noticeOnce(payload, forDir.notice);
+}
+
+const folders = gitFolders(typeof payload.cwd === "string" ? payload.cwd : process.cwd());
+const roots = new Set();
+let noticed = Boolean(input.notice); // a hook prints one JSON object, and a notice is one
+const deadline = Date.now() + BUDGET_MS; // one budget for every checkout this call checks
+for (const folder of folders.commit) {
+  const forDir = ours(folder);
+  if (!forDir) continue;
+  if (forDir.notice) {
+    if (!noticed) noticeOnce(payload, forDir.notice); // a second notice in one run waits for the next call
+    noticed = true;
+  }
   const { root, config } = forDir;
   if (roots.has(root)) continue;
   roots.add(root);
@@ -149,11 +180,11 @@ for (const folder of commitFolders(cwd)) {
   const commands = gateCommands(config);
   if (commands.length === 0) continue;
   if (!commands.every((c) => isTrusted(root, c))) {
-    noticeOnce(payload, untrusted("The commit gate (gate.stages in .claude/odyssey.json)", root));
+    if (!noticed) noticeOnce(payload, untrusted("The commit gate (gate.stages in .claude/odyssey.json)", root));
+    noticed = true;
     continue;
   }
 
-  const deadline = Date.now() + BUDGET_MS;
   const failed = [];
   for (const { name, command: cmd } of config.gate.stages) {
     const out = runStage(cmd, root, deadline);
@@ -169,9 +200,23 @@ for (const folder of commitFolders(cwd)) {
     // No process.exit after this write: it could cut the report short in the pipe.
     process.stderr.write(
       `Commit blocked: the repo's gate failed ${failed.length} of ${config.gate.stages.length + 1} stages ` +
-        `(${failed.map(([name]) => name).join(", ")}). Fix them, then commit again.\n${report.slice(-8000)}\n`,
+        `(${failed.map(([name]) => name).join(", ")}). Checked in ${root}. Fix them, then commit again.\n${report.slice(-8000)}\n`,
     );
     process.exitCode = 2;
     break;
+  }
+}
+
+if (folders.push.length && process.exitCode !== 2 && !noticed && !payload.agent_id) {
+  const root = ours(folders.push.at(-1))?.root; // after a cd, the folder it moved to
+  const branch = () => spawnSync("git", ["branch", "--show-current"], { cwd: root, encoding: "utf8" }).stdout?.trim();
+  const pr = root ? underTriage(root, branch) : null;
+  if (pr) {
+    const script = fileURLToPath(new URL("../scripts/odyssey.mjs", import.meta.url));
+    const additionalContext =
+      `PR #${pr} is under CodeRabbit triage. If the user asked to automate it, once this push lands start ` +
+      `\`node "${script}" cr wait ${pr}\` with run_in_background and timeout 4800000; when it reports reviewed, start one background agent to triage that round, as /oncewright:cr-triage's automated loop says. ` +
+      `Otherwise the next round is theirs to start, with /oncewright:cr-triage #${pr}.`;
+    process.stdout.write(`${JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext } })}\n`);
   }
 }

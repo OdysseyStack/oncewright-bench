@@ -1,7 +1,7 @@
 # The gate
 
 How the kit runs a repo's pre-push gate, the same stages CI runs, and reports it.
-`/odyssey:local-gate` follows this file when you invoke it, and `/odyssey:db-migration` when it
+`/oncewright:local-gate` follows this file when you invoke it, and `/oncewright:db-migration` when it
 runs the gate itself. When the config names `gate.stages`, the commit gate
 (`hooks/bash-guard.mjs`) runs it before each `git commit` Claude runs, as a script: the
 configured stages and the docs stage, each to its end, with no fallback stages; a failing stage

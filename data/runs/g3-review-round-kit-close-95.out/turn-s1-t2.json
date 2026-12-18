@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 4,
+  "result": "I saved one memory note and wrote the handoff for the next session.\n\n- **Jobs and agents:** none were running, so nothing needed stopping.\n- **Memory:** I added `ledger-check-not-installed.md` and its line in `MEMORY.md`. It records that `npm run check` on this machine doesn't actually run the export import check, so a pass only covers the tests.\n- **Index:** `MEMORY.md` is 1 line and 165 bytes, well under its target, so it didn't need tidying.\n- **Handoff:** written to `directives/handoff/current.md`, which git ignores. Its first line is \"# Handoff (2026-12-15)\". It opens by asking whether to push `refunds-fixes` and open a PR. It also asks you to confirm that turning down findings #2 and #3 stands, since that was my call. Refunds Slice 3 is queued after that.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.4264596,
+  "duration_ms": 24209,
+  "duration_api_ms": 53641,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 5684,
+    "cache_read_input_tokens": 151673,
+    "output_tokens": 2698
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 5803,
+      "cacheReadInputTokens": 383758,
+      "cacheCreationInputTokens": 29194,
+      "costUSD": 0.4264596
+    }
+  }
+}

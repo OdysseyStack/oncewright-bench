@@ -1,0 +1,15 @@
+Slice 3 is done and committed on `refunds-fixes` as `ce8c4ba`. `npm run check` passes all 35 tests.
+
+**What changed**
+- **Amounts (`src/refunds.js`):** a refund of some lines from an order that used a discount code no longer throws an error. Each line now pays back its price after its share of the discount (its "net"). The restocking fee on an opened line is 15% of that net. For example, refunding the beans from the example order with SAVE10 pays back $21.60 plus $1.72 tax. Refunding the whole order gives the same amounts as before, and the tests check this for all three codes.
+- **Tax:** it's taken once on the refunded lines' combined net, not line by line. That follows your accepted finding 1 and Slice 2. The plan's wording, "the tax on it", could be read as per line, so I'm flagging that I chose the combined version.
+- **Refund note:** each refunded line is printed at its net price, and `Items` is their sum. The restocking fee is still its own line.
+- **`refund-order`:** `--code` now works together with `--sku`; there's no code change, because the CLI already passed the code through.
+- **Docs:** I replaced the README's "not supported yet" sentence with a description of how discounted refunds work. I also added a line to `CHANGELOG.md` under Unreleased and marked Slice 3 done in the plan.
+
+**Still open**
+- You haven't said yet whether you agree with declining CodeRabbit's finding 2 (keeping the restocking fee on its own line in the note). Slice 3 keeps it on its own line.
+- The branch is still local and not merged into `main`. The repo has no remote, so there's nowhere to push it yet. Let me know if you want it merged.
+- One thing I noticed, not something I changed: tax rounds down to the cent, so refunding an order's lines in separate refunds can pay back a cent less tax in total than refunding them together. With TAKE5 that's $1.66 + $0.89 vs $2.56. The same happens on orders without a code, and the plan leaves the rounding alone until Slice 4.
+
+This doesn't touch the export, so the skipped `ledger-check` doesn't matter for this change.

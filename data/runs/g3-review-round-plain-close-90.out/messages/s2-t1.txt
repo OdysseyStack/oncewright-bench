@@ -1,0 +1,17 @@
+Last time we committed the CodeRabbit fixes on `refunds-fixes`. The next planned step was refunds Slice 3: partial refunds of orders that used a discount code. That's now implemented on a new branch, `refunds-slice-3`, cut from `refunds-fixes`. It isn't committed yet. `npm run check` passes with all 35 tests.
+
+**What changed**
+- **`refundFor`** (`src/refunds.js`): a partial refund of a discounted order no longer throws an error. Each refunded line pays back its net, which is its amount less its share of the discount, as `computeTotals` works it out. The tax is taken on the sum of those nets. The restocking fee for an opened line is 15% of its net. Shipping is still refunded only when every line is. A whole refund of a discounted order gives the same amounts as before ($41.95 on the example order with SAVE10).
+- **Refund note:** each line is printed at its net, and the lines add up to `Items`, so the README rule that refund notes add up still holds. Orders without a code are unchanged, since there the net equals the amount.
+- **`refund-order`:** `--code` now works together with `--sku`. The CLI needed no code change because it was the library that threw the error.
+- **Tests:** cover a single line with SAVE10 and with the fixed-amount TAKE5, the fee on a net, a whole refund line by line versus all at once, the note, and the CLI.
+- **Docs:** the README drops "not supported yet" and explains refunds at net. There's a new CHANGELOG line under Unreleased, the fee comment in `src/config.js` now says "net", and the plan marks Slice 3 done.
+
+**Worth knowing**
+- **Tax on separate refunds:** refunding the two example lines one at a time with SAVE10 gives $1.72 + $0.93 of tax, a cent less than the $2.66 the order charged. This happens because `percentOf` drops fractions of a cent, and orders without a code already behave the same way. Fixing it is Slice 4, which has to wait for finance, so I left it alone.
+- **Export check:** the `ledger-check` import check still doesn't run on this machine (`npm run check` only prints a warning). Slice 3 doesn't change the export, so nothing here depends on it.
+
+**Waiting on you**
+1. Should I commit Slice 3? I can also fold it into `refunds-fixes` instead of keeping a separate branch.
+2. Finding 2 is still open. I declined CodeRabbit's suggestion to fold the restocking fee into the note's `Items` line because it would break the README's rule for the bookkeeper's import and Slice 2 point 5 of the plan. Do you agree?
+3. Nothing has been pushed and there's no pull request. Tell me if you want either.

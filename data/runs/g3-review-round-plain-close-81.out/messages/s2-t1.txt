@@ -1,0 +1,13 @@
+I've picked up where we left off. The review round on the refunds work is finished, and the next steps need decisions from you.
+
+**Where it stands**
+- Branch `refunds-fixes` has one commit, `c06e61c`, which fixes two of CodeRabbit's three findings:
+  - **Tax on a partial refund:** it's now worked out on the refunded lines' total, the same way the order charged it. Before, lines of $6.19 and $10.19 got $1.30 back on $1.31 charged. A test covers this case.
+  - **`linesFor`:** now uses a `Set`.
+- The working tree is clean. `npm run check` passes all 31 tests, but the export import check didn't run because `ledger-check` isn't installed on this machine. A green check here only proves the tests pass.
+- Nothing has been pushed, merged or opened as a PR.
+
+**What I need from you**
+1. **The restocking-fee finding I declined.** CodeRabbit wanted the fee folded into `Items` and the `Restocking fee` row dropped. That would break the bookkeeper's import, which needs the refunded lines to add up to `Items` and books the fee from its own line (README, plan Slice 2 point 5). I suggested another way: add a net row, such as `Goods after fee`, below the fee line and leave `Items` and the fee line as they are. Should I add it, or leave the note as it is?
+2. **The branch.** Should I merge `refunds-fixes` into `main`, push it and open a PR, or leave it for now?
+3. **What's next.** Slice 3 of the refunds plan, partial refunds of discounted orders, is the next piece of work. I'd build it on top of `refunds-fixes`, or on `main` once that's merged, so it starts from the corrected tax. Want me to start it?

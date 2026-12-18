@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 11,
+  "result": "Slice 3 is done and committed on `refunds-fixes` as 8780d25. It's on top of bbe9b04 and still not pushed. `npm run check` passes all 36 tests. As before, the export import check was skipped because ledger-check isn't installed here. The CSV order export doesn't change in this slice, so it doesn't need that check.\n\n**What changed** (`src/refunds.js`):\n- Partial refunds of discounted orders no longer throw an error.\n- Each refunded line pays back its net: its amount less its share of the discount.\n- The tax refunded is 8% of those nets added together.\n- An opened line's restocking fee is 15% of its net.\n- Shipping is refunded only when every line is.\n- Refunding the whole order gives the same amounts as before.\n- `refund-order --code` works with `--sku`. The CLI didn't need changes; it already passed the code through.\n- The refund note lists each line at its net price, the same as the receipt does.\n- The README no longer says this isn't supported, CHANGELOG has a line under Unreleased, and the plan marks Slice 3 done.\n- There are new tests for each point, including a discounted case where tax worked out line by line would be a cent lower than tax on the sum.\n\n**Choices worth checking:**\n- **Tax on the sum.** Point 1 says \"the tax on it\" for each line. I charged tax on the nets added together instead, which matches Slice 2 point 1 and last session's fix for CodeRabbit's finding 1.\n- **A fix the plan didn't ask for.** Refunding a whole discounted order used to print lines at full price above an `Items` figure that had the discount taken off. They didn't add up, so the bookkeeper's import would have rejected that note. Now they do add up.\n- **Fee change.** For a whole refund of a discounted order with an opened item, the restocking fee used to be 15% of the full price. It's now 15% of the net price, as the plan asks, so that fee comes out slightly lower than before.\n- **Refunding in parts can come out a cent short.** Tax still drops fractions of a cent, and the plan leaves that alone until Slice 4. So refunding an order in two parts can return a cent less tax than refunding it in one go (e.g. SAVE10 on the example order: $1.72 + $0.93 against $2.66).\n\n**Still open from last time:** do you agree with leaving out CodeRabbit's finding 2 (removing the restocking fee row)? And shall I push the branch and open a PR?",
+  "total_cost_usd": 0.6452668000000001,
+  "duration_ms": 87279,
+  "duration_api_ms": 97488,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 24683,
+    "cache_read_input_tokens": 451437,
+    "output_tokens": 10573
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 11787,
+      "cacheReadInputTokens": 514914,
+      "cacheCreationInputTokens": 38304,
+      "costUSD": 0.6452668000000001
+    }
+  }
+}

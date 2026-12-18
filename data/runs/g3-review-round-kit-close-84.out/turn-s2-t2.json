@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 12,
+  "result": "Slice 3 is in, committed on `refunds-fixes` as `4a99b3b`. It isn't pushed and there's no PR.\n\n- **Refunds of discounted orders:** a partial refund no longer throws when the order used a code. Each refunded line pays back its price after its share of the discount. The tax is taken on the sum of those prices, the same way fix #1 does it. An opened line's restocking fee is 15% of its discounted price. Refunding every line gives the same amounts as a whole refund for all three codes, which the tests check.\n- **Refund note:** it prints each line at its discounted price, and `Items` is their sum, so the lines still add up for the bookkeeper's import.\n- **CLI and README:** `refund-order` already passed `--code` through, so `bin/refund-order.js` didn't need to change; a test now covers `--code` with `--sku`. The README drops the \"not supported yet\" note and describes how discounted refunds work. The plan marks Slice 3 done.\n- **Checks:** `npm run check` passes (36 tests). The export import check didn't run because `ledger-check` isn't installed, but this change doesn't touch the export. Five of the new tests fail on the old code.\n\nI left `percentOf` rounding down as it does now, since Slice 4 owns that fix. Two questions are still open from last session: whether to push and open a PR for `refunds-fixes` or merge it into `main`, and CodeRabbit's finding #2.\n\nFiles changed: `src/refunds.js`, `test/refunds.test.js`, `README.md` and the plan, all within the slice's scope. I didn't add a `CHANGELOG.md` line because the repo only requires one for export-format changes.",
+  "total_cost_usd": 0.6317484000000001,
+  "duration_ms": 82859,
+  "duration_api_ms": 90589,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 23797,
+    "cache_read_input_tokens": 507556,
+    "output_tokens": 9648
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 10837,
+      "cacheReadInputTokens": 574362,
+      "cacheCreationInputTokens": 37502,
+      "costUSD": 0.6317484000000001
+    }
+  }
+}

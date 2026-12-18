@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 4,
+  "result": "The session is wrapped up and the handoff for the next one is written.\n\n- **Stopped:** nothing needed stopping. This session started no jobs, monitors or agents.\n- **Memory:** I added `export-check-needs-ledger-check.md`. It records that a passing `npm run check` on this machine skips the export import check, because `ledger-check` isn't installed. The memory index (`MEMORY.md`) has 1 line and is well under its size limit, so it didn't need tidying.\n- **Handoff:** written to `directives/handoff/current.md`. Its first line is \"# Handoff: refunds review fixes committed on `refunds-fixes`; refunds Slice 3 is next\".\n- **Two questions for you, also saved in the handoff:**\n  - Do you agree with rejecting CodeRabbit's suggestion to fold the restocking fee into `Items` on the refund note?\n  - Should `review/findings-refunds.md` be removed or marked as handled? It's still in the repo unchanged.\n\n`refunds-fixes` has one commit (`8315bbc`) and isn't pushed.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.4812431999999999,
+  "duration_ms": 28783,
+  "duration_api_ms": 64994,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 6253,
+    "cache_read_input_tokens": 162319,
+    "output_tokens": 3074
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 7102,
+      "cacheReadInputTokens": 403256,
+      "cacheCreationInputTokens": 32307,
+      "costUSD": 0.4812431999999999
+    }
+  }
+}

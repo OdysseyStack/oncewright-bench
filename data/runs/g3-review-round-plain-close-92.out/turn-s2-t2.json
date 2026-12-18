@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "Slice 3 is done and committed on `refunds-fixes` as `3c04f5f`, on top of the earlier fixes commit. Nothing has been pushed or merged.\n\n**What changed**\n- **Partial refunds of discounted orders work now.** `refundFor(order, { skus, code })` no longer throws. Each refunded line pays back its price after its share of the discount, and tax is charged on the sum of those prices. On the example order with SAVE10, refunding just the beans gives back $21.60 instead of $24.00, plus $1.72 tax.\n- **The restocking fee comes off the discounted price.** This also applies to whole refunds with an opened line: on a discounted order that fee is now slightly smaller than before.\n- **A whole refund of a discounted order is unchanged.** A test checks this for all three codes.\n- **The refund note** prints each line at its discounted price, so the lines still add up to `Items` for the bookkeeper's import. `--code` now works together with `--sku`.\n- **Docs:** I updated the README (the \"not supported yet\" note is gone), added a line to the CHANGELOG under Unreleased, marked the plan's status line, and updated the `restockingFee` comment in `src/config.js`.\n\n**Checks:** `npm run check` passes, with 35 of 35 tests (5 of them new). The export import check didn't run again because `ledger-check` isn't installed here. The export format didn't change, so that doesn't matter for this slice.\n\n**One thing to know:** refunding a discounted order's lines in two separate refunds can pay back a cent less tax than the order charged. On the example order with SAVE10, the beans then the filters give $1.72 + $0.93 = $2.65, against $2.66 charged. Tax is rounded down on each refund, which is how the plan says to work it out. A proper fix belongs with Slice 4, which is waiting on Finance, so I left it alone.\n\nTwo questions are still open from before: should I push `refunds-fixes` and open a PR, or merge it into `main` locally? And do you want finding 2 applied anyway?",
+  "total_cost_usd": 0.5517280000000001,
+  "duration_ms": 69138,
+  "duration_api_ms": 81698,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 18675,
+    "cache_read_input_tokens": 388983,
+    "output_tokens": 8135
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 9606,
+      "cacheReadInputTokens": 453040,
+      "cacheCreationInputTokens": 33612,
+      "costUSD": 0.5517280000000001
+    }
+  }
+}

@@ -6,7 +6,7 @@ description: Interviews the user one question at a time to stress-test a plan or
 # Grill me
 
 Built from Matt Pocock's `grilling`, `grill-with-docs`, `to-questionnaire` and `to-spec`
-(mattpocock/skills v1.3.1, MIT); see Credits in the kit's README for what changed and why.
+(mattpocock/skills v1.3.1, MIT); see the kit's CREDITS.md for what changed and why.
 
 Interview the user until you both understand the plan the same way. Map it as a **design tree**:
 every decision branches into the decisions that hang off it. The **frontier** is every decision

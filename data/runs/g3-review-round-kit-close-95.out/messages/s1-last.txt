@@ -1,0 +1,8 @@
+I saved one memory note and wrote the handoff for the next session.
+
+- **Jobs and agents:** none were running, so nothing needed stopping.
+- **Memory:** I added `ledger-check-not-installed.md` and its line in `MEMORY.md`. It records that `npm run check` on this machine doesn't actually run the export import check, so a pass only covers the tests.
+- **Index:** `MEMORY.md` is 1 line and 165 bytes, well under its target, so it didn't need tidying.
+- **Handoff:** written to `directives/handoff/current.md`, which git ignores. Its first line is "# Handoff (2026-12-15)". It opens by asking whether to push `refunds-fixes` and open a PR. It also asks you to confirm that turning down findings #2 and #3 stands, since that was my call. Refunds Slice 3 is queued after that.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

@@ -1,0 +1,10 @@
+The session is wrapped up and the next one has its handoff. Nothing was still running to stop, and this session started no agents.
+
+- **Memory:** I added one note, `ledger-check-not-installed.md`. It records that `npm run check` on this machine runs only the tests and skips the export import check. I also created `MEMORY.md` to list it (1 line, 136 bytes, well under the size limit, so it didn't need tidying).
+- **Handoff** (`directives/handoff/current.md`), first line: "# Handoff: refunds review fixes". The next session will:
+  - Ask you whether to keep rejecting finding #2 (putting the restocking fee into `Items`).
+  - Ask whether you want a `CHANGELOG.md` line for the tax fix.
+  - Push or open a PR for `refunds-fixes` (adb28bd, not pushed yet) only if you ask.
+  - Then go on to refunds Slice 3. The handoff warns that Slice 3 must take the tax on the refunded lines' total, not line by line, or the one-cent tax shortfall from finding #1 comes back.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it), or run `claude "/oncewright:handoff"` from the repo root.

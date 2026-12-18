@@ -1,0 +1,11 @@
+Slice 3 is done and committed on `refunds-fixes` as `d5786b8`. A partial refund of an order that used a discount code now works instead of throwing. `npm run check` passes all 36 tests. Its export import check didn't run because `ledger-check` isn't installed here, but this slice doesn't change the export format.
+
+- **Amounts (`src/refunds.js`):** each refunded line pays back its net, which is its amount less its share of the discount. The tax is `percentOf` the sum of those nets, the same rule as the #1 fix. An opened line's restocking fee is 15% of its net. A whole refund of a discounted order still gives the Slice 1 amounts, and `percentOf` is unchanged.
+- **Refund note:** each line prints at its net price, as the receipt does, so `Items` is their sum.
+- **`refund-order`:** `--code` already worked alongside `--sku`, so only the header comment changed. Running it with `--code save10 --sku BEANS-1KG --opened BEANS-1KG` prints a refund of $20.08.
+- **Tests (`test/refunds.test.js`):** new tests cover each point in the slice, including one order where per-line tax would come out a cent lower (116 instead of 117). Five of them fail on the old code.
+- **README:** dropped the "not supported yet" note and described `--code` with partial refunds. The plan's status line marks Slice 3 done.
+
+All changed files were in the slice's scope. One thing I found but didn't fix: the comment on `restockingFee` in `src/config.js` still says the fee is "a fraction of the line's amount", but on a discounted order it's now a fraction of the net. Want me to update it?
+
+Nothing is pushed. This repo has no remote, and `gh` isn't logged in. You also haven't said yet whether last session's rejections of CodeRabbit's #2 and #3 stand.

@@ -1,0 +1,8 @@
+The session is wrapped up and the handoff for the next one is written.
+
+- **Stopped:** nothing. This session started no jobs, background tasks or agents.
+- **Memory:** I added one note, `ledger-check-not-installed.md`, plus its line in `MEMORY.md`. It records that `npm run check` skips the export import step on this machine, so a passing check doesn't cover the export. Nothing was replaced, so no backup was needed.
+- **Index:** `MEMORY.md` is 1 line and 157 bytes, well under its limit, so no tidy-up was needed.
+- **Handoff** (`directives/handoff/current.md`), first line: "# Handoff: refunds review fixes, committed on `refunds-fixes`". It asks the next session to start by getting your answer on two things: whether you're OK with skipping the note-layout change (finding #2), and whether to push `refunds-fixes` and open a PR. It also warns that the refunds plan's Slice 3 must keep taxing the lines' combined amount, or the cent-low bug comes back.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

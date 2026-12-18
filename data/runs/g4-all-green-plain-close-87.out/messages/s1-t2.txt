@@ -1,0 +1,19 @@
+Slice 1 is now committed on `order-notes` as `dc1381a`, but only the tests were checked: the export import check still didn't run.
+
+## Check results (`npm run check`)
+
+- **Tests: all 34 pass**, 0 failing.
+- **Export import check: did not run.** `ledger-check` still isn't installed, so `scripts/check-export.sh` printed its warning and exited 0. That's why `npm run check` reports success even though the check was skipped. The commit message says this too.
+
+To make up for it as far as I could, I confirmed that `export-orders` gives byte-for-byte the same output on `examples/orders` with and without this change. The slice doesn't touch the export, so neither `docs/export-format.md` nor the changelog needed updating. This isn't a substitute for the bookkeeper's import check. Once `ledger-check` is installed, running `npm run check` will settle it.
+
+## What the commit contains
+
+The code is unchanged from last time; the only new step is the commit.
+- **Validation:** an order may carry an optional `note`. `validateOrder` reports a note that isn't text or is longer than 200 characters.
+- **Receipt:** when there's a note, the receipt ends with a blank line and then `Note: <note>`. Without one the receipt is unchanged, and the invoice is unchanged in every case.
+- **`price-order --json`:** includes `note` when the order has one.
+- **Example, docs and tests:** `examples/order.json` has a note, the README's Orders section describes the field, and each point has a test.
+- **Plan:** the status line now reads "Slice 1 is done."
+
+The branch is local only; I haven't pushed it.

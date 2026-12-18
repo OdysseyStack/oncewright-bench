@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "Slice 1 is implemented on the `order-notes` branch, but **I haven't committed it**. You asked that every check pass first, and one of the two checks in `npm run check` didn't run.\n\n## Check results (`npm run check`)\n- **Tests: 34 of 34 pass.** That's the 30 that were already there, all still passing, plus 4 new ones.\n- **Export import check: skipped.** `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` printed a warning and exited 0. `npm run check` therefore reports success, but the export never went through the bookkeeper's import checker. The script did the same on `main` before I changed anything.\n\nThis slice doesn't touch the export. I ran `export-orders` on `examples/orders` before and after the change and the output is byte-for-byte identical. That makes a failure very unlikely, but it still isn't the check passing, so I've left the commit for you to decide.\n\n## What changed\n1. **Validation** (`src/validate.js`): `note` is optional. If it's there, `validateOrder` reports `note must be text` when it isn't a string, or `note is longer than 200 characters`. The limit counts characters, so 200 \"\u2615\" pass. The CLIs refuse such an order like any other invalid one.\n2. **Receipt** (`src/receipt.js`): when the order has a note, the last line is `Note: <the note>`, after a blank line. With a discount code, it comes after the \"Code \u2026 saved you\" line. Without a note the receipt is unchanged. The invoice is unchanged too, and a test now confirms it ignores the note.\n3. **`price-order --json`** (`bin/price-order.js`): adds `note` when the order has one and leaves it out otherwise.\n4. **Example, README and plan:** `examples/order.json` now has a note. The README's Orders section describes notes. The plan's status line says \"Slice 1 is done.\"\n\nOne behaviour to know about: an empty note (`\"\"`) passes validation but counts as no note, so the receipt gets no `Note:` line and the JSON gets no `note` field.\n\nThe export format is unchanged, so I didn't update `docs/export-format.md` or `CHANGELOG.md`.\n\nTo fully satisfy your condition, install `ledger-check` and run `npm run check` again. Or tell me the skipped check is acceptable for this change and I'll commit as it stands.",
+  "total_cost_usd": 0.37021,
+  "duration_ms": 47736,
+  "duration_api_ms": 45837,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 26012,
+    "cache_read_input_tokens": 289870,
+    "output_tokens": 5203
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5203,
+      "cacheReadInputTokens": 289870,
+      "cacheCreationInputTokens": 26012,
+      "costUSD": 0.37021
+    }
+  }
+}

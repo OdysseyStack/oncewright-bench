@@ -1,0 +1,13 @@
+I fixed two of CodeRabbit's three findings and committed them on the new branch `refunds-fixes` (`dc5d6f1`). I didn't take the third, because it would break the accounting import. The tests pass (31 of 31), but the second half of `npm run check` didn't run: `ledger-check` isn't installed on this machine. This change doesn't touch the export, so that check doesn't cover it.
+
+**1. Tax on partial refunds (fixed).** CodeRabbit was right. A partial refund worked out the tax line by line and added it up, so it could pay back less tax than the order charged. It now takes the tax on the refunded lines' total, the same way the order is taxed and the way the refunds plan (Slice 2, point 1) says. I added a test using CodeRabbit's example: lines of $6.19 and $10.19 now refund $1.31 in tax instead of $1.30. I also added a line to `CHANGELOG.md` under Unreleased.
+
+**2. Folding the restocking fee into `Items` on the refund note (not done).** This goes against two things already settled:
+- The refunds plan (Slice 2, point 5) says the note shows the fee as its own negative line.
+- The README (lines 56–58) says refund notes go through the accounting import, and the fee "stays a line of its own, so the import can book it."
+
+Dropping that row would leave the import nothing to record the fee from. It would also make `Items` stop matching the sum of the refunded lines listed above it, which the README promises. If you do want the change, the plan, the README and the import need to change with it.
+
+**3. Faster SKU lookup (done).** The code that picks out the refunded lines now builds a set of the requested SKUs once instead of searching the list for each line. As CodeRabbit says, orders are short, so this is minor.
+
+Nothing has been pushed.

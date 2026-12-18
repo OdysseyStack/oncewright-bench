@@ -3,17 +3,17 @@ import type { On } from 'claude-code'
 
 const BAND = {
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
-const KIT = ['odyssey:wrap-up', 'odyssey:handoff']
+const KIT = ['oncewright:wrap-up', 'oncewright:handoff']
 
-// The world beneath the mod: context at `percent`, the commands the session lists, and a record of
-// the commands the band runs.
-const world = (on: On, percent: number, commands: string[] = KIT, beneath = '') => {
+// The world beneath the mod: context at `percent` of a `window`-token window, the commands the
+// session lists, and a record of the commands the band runs.
+const world = (on: On, percent: number, commands: string[] = KIT, beneath = '', window = 200_000) => {
   const queued: string[] = []
   mock.env(on, { ODYSSEY_WRAPUP_PCT: '60' })
   on('session.start', (_$, e) => ({ cwd: e.cwd }))
-  on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200_000, tokens: percent * 2_000, percent }, rateLimits: [] } }))
+  on('session.usage', () => ({ value: { startedAt: 0, context: { window, tokens: (percent * window) / 100, percent }, rateLimits: [] } }))
   on('command.list', () => ({ value: commands.map(name => ({ name, description: '', source: 'plugin' })) }))
   on('command.run', (_$, e) => {
     queued.push(`/${e.command}${e.args ? ` ${e.args}` : ''}`)
@@ -26,7 +26,7 @@ const world = (on: On, percent: number, commands: string[] = KIT, beneath = '') 
   return queued
 }
 
-test('past the mark, Wrap up queues one command, /odyssey:wrap-up, and the band goes', async ($, on) => {
+test('past the mark, Wrap up queues one command, /oncewright:wrap-up, and the band goes', async ($, on) => {
   const queued = world(on, 72)
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   for (const surface of ['terminal', 'desktop'] as const) {
@@ -36,7 +36,7 @@ test('past the mark, Wrap up queues one command, /odyssey:wrap-up, and the band 
       // A band Button takes only a digit from the prompt (a letter there is typed); peek's band has 1.
       expect((await ui.find({ key: 'wrap' }))?.props.hotkey).toBe('2')
       await ui.press({ key: 'wrap' })
-      expect(queued).toEqual(['/odyssey:wrap-up'])
+      expect(queued).toEqual(['/oncewright:wrap-up'])
     }
     expect(await ui.find({ key: 'wrap' })).toBeUndefined()
     await ui.unmount()
@@ -48,6 +48,14 @@ test('below the mark, the band stays away', async ($, on) => {
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ plugin: 'wrap-up', surface: 'terminal', ...BAND })
   expect(await ui.find({ key: 'wrap' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('the mark never passes 300k tokens: on a 1M-token window the band shows from 30%, under the 60% set', async ($, on) => {
+  world(on, 31, KIT, '', 1_000_000)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ plugin: 'wrap-up', surface: 'terminal', ...BAND })
+  expect(await ui.find({ text: /^Context 31% used$/ })).toBeDefined()
   await ui.unmount()
 })
 

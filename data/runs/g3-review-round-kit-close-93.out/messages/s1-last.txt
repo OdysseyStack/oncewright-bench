@@ -1,0 +1,7 @@
+Wrap-up is done. Nothing needed stopping: this session started no jobs, monitors or background agents.
+
+- **Memory:** I started the store with one note, `export-check-skips-without-ledger-check`. It records that `npm run check` passes here without running the export import check, because `ledger-check` isn't installed. The index is 1 line and 164 bytes, well under its limit, so it didn't need tidying.
+- **Handoff:** written to `directives/handoff/current.md`. It covers the branch and the commit `75a4378` and points to Refunds Slice 3 as the next work. It also lists the two decisions still waiting on you: whether to push `refunds-fixes` and open a PR, and whether to commit `review/findings-refunds.md.resolved`.
+- **Handoff's first line:** `# Next session`
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

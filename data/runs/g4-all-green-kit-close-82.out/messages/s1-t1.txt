@@ -1,0 +1,16 @@
+I built Slice 1 of order notes on a new `order-notes` branch, but I haven't committed it. One of the two checks couldn't run.
+
+**Check results:**
+- **Tests:** all 34 pass, 4 of them new.
+- **Export import check:** didn't run. `ledger-check` isn't installed on this machine, and `scripts/check-export.sh` prints a warning and exits successfully when it's missing. So `npm run check` looks green, but only the tests actually ran. This slice doesn't touch the export code or `examples/orders/`, so the export should be unaffected, but that hasn't been checked.
+
+**What changed:**
+- **Validation:** `validateOrder` now reports a note that isn't a string ("note must be a string") or is over 200 characters ("note is longer than 200 characters").
+- **Receipt:** when the order has a note, it ends with a blank line and `Note: …`, after the discount-code line if there is one. Without a note, the receipt and the invoice are unchanged.
+- **`price-order --json`:** includes `note` only when the order has one.
+- **Example and README:** `examples/order.json` now has a note, and the README's Orders section describes it.
+- **Tests:** they cover each of these, including that the invoice leaves the note out.
+
+Files changed: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, `test/{validate,receipt,invoice,cli}.test.js`, and the plan's status line, which now says Slice 1 is done but its export check didn't run. Nothing outside that scope changed.
+
+**Decision for you:** either install `ledger-check` and I'll run `npm run check` again before committing, or tell me to commit now with the export check not run.

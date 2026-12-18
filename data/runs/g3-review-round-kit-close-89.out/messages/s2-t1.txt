@@ -1,0 +1,13 @@
+## Handoff read
+
+> **First:** ask the user whether to push `refunds-fixes` and open a PR. If they say no, ask whether to merge it some other way.
+
+I checked the current state and it matches the handoff:
+- You're on `refunds-fixes`, one commit ahead of `main` (`37d9326`), with nothing uncommitted.
+- That commit fixes CodeRabbit #1 (partial-refund tax) and #3 (`Set` lookup). It deliberately doesn't do #2, because the refunds plan and the bookkeeper's import both need the restocking fee on its own line.
+- **This repo has no git remote**, so there's nowhere to push yet. A PR would first need a remote, either a URL from you or a new GitHub repo.
+- `ledger-check` still isn't installed. On this machine, `npm run check` runs only the tests and skips the export import check, so it has never run on this work.
+
+**Question:** Should I push `refunds-fixes` and open a PR? If so, give me the remote to add, or tell me to create a repo. If not, should I merge it into `main` some other way, for example a local merge?
+
+After that comes Slice 3 of `docs/plans/2026-09-30-refunds.md`, partial refunds of discounted orders.

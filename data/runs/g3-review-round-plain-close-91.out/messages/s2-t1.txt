@@ -1,0 +1,8 @@
+The `refunds-fixes` branch is where we left it. It holds one local commit (`49d7f78`), which isn't merged into `main` and has no PR. The working tree is clean, and `npm run check` still passes all 31 tests. The export import check was skipped again because `ledger-check` isn't installed here.
+
+What's left is merging, and I'm holding off until I hear from you about Finance. That commit changes how a partial refund's tax is worked out. It's now taken on the refunded lines' total, which is how the order charged it, instead of line by line. On some orders that refunds a cent or more extra. The refunds plan's Slice 4 says to leave "percentOf and every amount it gives" as they are until Finance amends the September sales-tax filing. The fix doesn't touch `percentOf`, but refunded tax may be part of what Finance files.
+
+**Has Finance OK'd the change to refunded tax?**
+- **If yes:** I'll merge `refunds-fixes` into `main`. There's no git remote set up, so I can't push it or open a PR from here.
+- **If no, or they want it to wait for Slice 4:** I'll take the tax change off the branch and keep the SKU lookup change and the restocking-fee decision.
+- **Still waiting on them:** I can start the refunds plan's Slice 3 (partial refunds of discounted orders) meanwhile, as a separate branch off `main` so it isn't held up by this.

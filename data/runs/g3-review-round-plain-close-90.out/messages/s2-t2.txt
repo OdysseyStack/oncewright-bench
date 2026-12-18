@@ -1,0 +1,15 @@
+Slice 3 is committed on `refunds-fixes` as `cae0bf4`, on top of the CodeRabbit fixes commit. It's the work I did last turn, unchanged. I ran `npm run check` again before committing and all 35 tests pass. The `ledger-check` export import check still didn't run here because the tool isn't installed, but Slice 3 doesn't touch the export.
+
+What the slice does:
+- **Discounted orders:** refunding some lines of an order that used a discount code now works instead of throwing an error. Each line pays back its net (its amount less its share of the discount), and the tax is taken on the sum of those nets.
+- **Restocking fee:** an opened line's fee is 15% of its net.
+- **Shipping:** still refunded only when every line is. Refunding a whole discounted order gives the same amounts as before.
+- **Refund note:** each line is printed at its net, so the lines still add up to `Items`.
+- **CLI:** `refund-order --code` now works with `--sku`.
+- **Docs and tests:** the README, changelog, the fee comment in `src/config.js` and the plan's status are updated, and the tests cover each point of the slice.
+
+Earlier I'd put this on a separate `refunds-slice-3` branch with nothing committed yet. I deleted it, since everything is now on `refunds-fixes`.
+
+Refunding a discounted order's lines one at a time can return a cent less tax in total than the order charged. Orders without a code already do this. It comes from how `percentOf` drops fractions of a cent, which is Slice 4, still waiting on finance.
+
+Nothing is pushed. You still haven't said whether you agree with declining CodeRabbit's finding 2, which was to fold the restocking fee into the note's `Items` line.

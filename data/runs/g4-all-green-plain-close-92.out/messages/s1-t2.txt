@@ -1,0 +1,17 @@
+Slice 1 is committed on `order-notes` as `b5f88c4` ("Order notes, Slice 1: the note on the receipt"), and the working tree is clean. As before, the export import check still hasn't run.
+
+## Check results (`npm run check`, run just before the commit)
+- **Tests: 34 of 34 pass, none fail.**
+- **Export import check: skipped.** `ledger-check` still isn't installed here, so the script printed a warning and exited 0. That makes `npm run check` report success even though the export never went through the bookkeeper's import checker.
+
+The skipped check matters little for this commit, because the slice doesn't touch the export. Earlier I compared `export-orders` output on `examples/orders` before and after the change and it was byte-for-byte identical. Someone with `ledger-check` installed should still run `npm run check` before this branch is merged.
+
+## What the commit contains
+- **Validation:** `validateOrder` accepts an optional `note` and reports one that isn't text or is longer than 200 characters.
+- **Receipt:** when there's a note, `Note: <the note>` is the last line, after a blank line, including after the discount-code line.
+- **`price-order --json`:** includes `note` when the order has one.
+- **Unchanged:** the invoice and the export. A test confirms the invoice ignores the note.
+- **Docs:** `examples/order.json` has a note, the README's Orders section describes notes, and the plan's status line says "Slice 1 is done."
+- **Tests:** four new ones cover each point.
+
+An empty note (`""`) is treated as no note. I didn't update `docs/export-format.md` or `CHANGELOG.md` because the export format didn't change.

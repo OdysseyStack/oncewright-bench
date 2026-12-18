@@ -1,0 +1,20 @@
+Slice 3 is done and committed on `refunds-fixes` as `4609245`, on top of `3fd97b6`. It isn't pushed, and the repo has no remote to push to anyway.
+
+**What changed:**
+- **`src/refunds.js`:** a partial refund of an order with a discount code no longer throws. Each refunded line pays back its `net`, meaning its price less its share of the discount. The tax is worked out on the total of those nets, the same way Slice 2 handles tax. An opened line's restocking fee is 15% of its net. The refund note now shows each line at its net price.
+- **`test/refunds.test.js`:** the test that expected the throw is replaced by tests for each point:
+  - partial refunds with `SAVE10` and with `TAKE5`, including the case where a leftover cent of the discount goes to one line;
+  - the restocking fee taken from the net price;
+  - a whole refund done line by line matching the whole-order amounts, for all three codes;
+  - the note showing net prices;
+  - the CLI with `--sku` and `--code` together.
+- **`README.md`:** the "not supported yet" sentence is replaced with a description of how `--code` works with `--sku`.
+- **`docs/plans/2026-09-30-refunds.md`:** the status line now marks Slice 3 done.
+
+`bin/refund-order.js` needed no change, because it already passed `--code` along. I left `percentOf` alone, since Slice 4 waits for finance.
+
+**One behaviour change:** a *whole* refund of a discounted order with an opened line now charges the 15% fee on the discounted price, not the full price, as the plan says. Orders without a code are unaffected.
+
+**Check:** `npm run check` passed, 35 of 35 tests. The export import check did **not** run, because `ledger-check` isn't installed here. This change doesn't touch the export.
+
+Every file I changed was in the slice's scope. Still open: whether to push and open a PR or merge into `main`, and whether `review/findings-refunds.md` stays in the repo.

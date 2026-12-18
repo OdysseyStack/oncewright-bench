@@ -1,17 +1,17 @@
 ---
 name: write-for-claude
-description: How to write files Claude follows (skills, CLAUDE.md, rules, directives) so it takes the same path every run. Use when writing one, or when /odyssey:audit cites one of its rules.
+description: How to write files Claude follows (skills, CLAUDE.md, rules, directives) so it takes the same path every run. Use when writing one, or when /oncewright:audit cites one of its rules.
 disable-model-invocation: true
 ---
 
 # Write for Claude
 
-Built from Matt Pocock's `writing-for-agents` (mattpocock/skills v1.3.1, MIT); see Credits in the
-kit's README for what changed and why.
+Built from Matt Pocock's `writing-for-agents` (mattpocock/skills v1.3.1, MIT); see the kit's
+CREDITS.md for what changed and why.
 
 Everything here applies to any file Claude reads as instructions: a skill, `CLAUDE.md`, a rule in
 `.claude/rules/`, a directive, a doc another file points to. When the file is a skill, also read
-`skills.md` beside this file. `/odyssey:audit` cites these rules by their headings.
+`skills.md` beside this file. `/oncewright:audit` cites these rules by their headings.
 
 ## Pointers
 

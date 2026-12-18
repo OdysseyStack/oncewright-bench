@@ -1,0 +1,11 @@
+I fixed two of CodeRabbit's three findings and committed them on a new branch, `refunds-fixes` (commit `c06e61c`). I didn't apply the third because it would break the bookkeeper's import.
+
+**1. Partial-refund tax was too low: fixed.** The tax was worked out line by line and then added up, so each line could lose a fraction of a cent. For lines of $6.19 and $10.19 the order charged $1.31 in tax but the refund paid back $1.30. The tax is now taken on the refunded lines' combined amount, the same way the order charges it and the way the plan's Slice 2 point 1 says to. `percentOf` itself is unchanged, since the plan's Slice 4 says to leave it alone until Finance's filing fix. I added a test with those amounts and checked that it fails on the old code.
+
+**2. Folding the restocking fee into `Items` on the refund note: not done.** The README section "Receipts and invoices add up" says refund notes go through the bookkeeper's import. That import needs the refunded lines to add up to `Items`, and it books the restocking fee from its own line. The plan's Slice 2 point 5 also calls for that separate fee line. With CodeRabbit's change, `Items` would no longer match the lines above it, the fee line would be gone, and the import would reject the note. If you still want the customer to see a net figure, one option is an extra row that leaves `Items` and the fee line as they are, but that's your call.
+
+**3. Faster SKU lookup in `linesFor`: done.** It now checks SKUs against a set instead of scanning the list each time.
+
+I also added a line about the tax fix to `CHANGELOG.md` under Unreleased. The export format didn't change, so `docs/export-format.md` didn't need updating.
+
+`npm run check` passed all 31 tests, but the export import check didn't run because `ledger-check` isn't installed on this machine.

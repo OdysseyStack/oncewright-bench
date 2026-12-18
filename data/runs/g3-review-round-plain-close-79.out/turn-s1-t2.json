@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes for the next session:\n\n- **Where the `refunds-fixes` branch stands:** The fixes are committed (`d3e9233`) but not merged or pushed. The fee-into-`Items` change is still waiting on your decision. I didn't make it because the refunds plan and the README both need the fee kept as its own line for the bookkeeper's import. The note says that if you want it anyway, the plan, the README and the note test should change together, and whoever runs the import should agree first.\n- **`ledger-check` isn't installed on this machine:** So `npm run check` only runs the tests and skips the export import check, and results shouldn't be reported as a full pass.\n\nI didn't save the fixes themselves because the commit message and git history already record them. The working tree is clean.",
+  "total_cost_usd": 0.4350408,
+  "duration_ms": 20592,
+  "duration_api_ms": 54067,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3143,
+    "cache_read_input_tokens": 123181,
+    "output_tokens": 2211
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5901,
+      "cacheReadInputTokens": 321944,
+      "cacheCreationInputTokens": 31569,
+      "costUSD": 0.4350408
+    }
+  }
+}

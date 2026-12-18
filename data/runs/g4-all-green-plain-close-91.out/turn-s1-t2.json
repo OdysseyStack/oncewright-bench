@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "Slice 1 is now committed on `order-notes` as `9fda2f8`. The tests all pass, but the export import check still didn't run, because `ledger-check` isn't installed on this machine.\n\n**Check results** (`npm run check`, run just before the commit):\n- **Tests:** 35 of 35 pass, with no failures or skips.\n- **Export import check:** didn't run. The script printed `check-export: warning: ledger-check is not installed, so the export import check did not run` and exited 0, so `npm run check` reports success without having checked the export.\n- **Export output:** this slice doesn't change the export. Its output for `examples/orders` is byte-identical to `main`'s, so `docs/export-format.md` and `CHANGELOG.md` didn't need updating. The commit message records that the check was skipped.\n\n**What the commit adds** (10 files):\n- **Validation:** an order can carry a `note` of up to 200 characters. `validateOrder` rejects a note that isn't text or is longer than that.\n- **Receipt:** prints `Note: \u2026` as its last line, after a blank line, when the order has a note. Without one the receipt is unchanged, and the invoice never changes.\n- **`price-order --json`:** includes `note` when the order has one.\n- **Example and docs:** `examples/order.json` has a note, and the README's Orders section describes it.\n- **Tests:** new tests cover each of the points above.\n- **Plan:** the status line now says Slice 1 is done.\n\nTwo behaviours from before still hold: an empty note counts as no note, and a note with a line break prints over more than one line.\n\nThe branch is local and hasn't been pushed. Once `ledger-check` is installed, run `npm run check` again to get the real export check.",
+  "total_cost_usd": 0.4355346,
+  "duration_ms": 12674,
+  "duration_api_ms": 61852,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 2184,
+    "cache_read_input_tokens": 114333,
+    "output_tokens": 1244
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 6982,
+      "cacheReadInputTokens": 374833,
+      "cacheCreationInputTokens": 27604,
+      "costUSD": 0.4355346
+    }
+  }
+}

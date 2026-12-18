@@ -5,7 +5,7 @@ description: "Builds a check that can fail and reports what it shows: a failing 
 
 # Prove it
 
-Built from Matt Pocock's `tdd` (mattpocock/skills v1.3.1, MIT); see Credits in the kit's README
+Built from Matt Pocock's `tdd` (mattpocock/skills v1.3.1, MIT); see the kit's CREDITS.md
 for what changed and why.
 
 One move, two uses: **build a check that can fail, run it, report what it printed.** A check that

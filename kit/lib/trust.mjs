@@ -80,6 +80,21 @@ export function readTrust() {
 // ponytail: a lock is never taken over, since telling a dead run's lock from a live one's
 // is a race of its own. A run that dies holding it leaves the file, and the next run says
 // to delete it. Take stale locks over only if approvals ever run unattended in bulk.
+// On Windows, a file another process or a virus scan still has open, or is still deleting,
+// answers EPERM, EACCES or EBUSY for a moment: each step on the shared files waits that out as
+// it waits for a lock.
+const BUSY = process.platform === "win32" ? ["EPERM", "EACCES", "EBUSY"] : [];
+const pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); // 50 ms
+function settled(step) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return step();
+    } catch (err) {
+      if (!BUSY.includes(err.code) || tries >= 100) throw err;
+      pause();
+    }
+  }
+}
 export function updateTrust(change) {
   mkdirSync(path.dirname(trustFile()), { recursive: true });
   const lock = `${trustFile()}.lock`;
@@ -88,19 +103,28 @@ export function updateTrust(change) {
       writeFileSync(lock, String(process.pid), { flag: "wx" });
       break;
     } catch (err) {
-      if (err.code !== "EEXIST") throw err;
-      if (tries >= 100) throw new Error(`Another trust update holds ${lock}. If none is running, delete that file.`);
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); // 50 ms
+      if (err.code !== "EEXIST" && !BUSY.includes(err.code)) throw err;
+      if (tries >= 100) throw err.code === "EEXIST" ? new Error(`Another trust update holds ${lock}. If none is running, delete that file.`) : err;
+      pause();
     }
   }
   const next = `${trustFile()}.${process.pid}.tmp`;
+  let saved = false;
   try {
-    const text = `${JSON.stringify({ trusted: change(loadTrust()) }, null, 2)}\n`;
+    const text = `${JSON.stringify({ trusted: change(settled(loadTrust)) }, null, 2)}\n`;
     writeFileSync(next, text, { flag: "wx", mode: 0o600 });
-    renameSync(next, trustFile());
+    settled(() => renameSync(next, trustFile()));
+    saved = true;
   } finally {
-    rmSync(next, { force: true });
-    rmSync(lock, { force: true });
+    try {
+      settled(() => rmSync(next, { force: true }));
+    } finally {
+      try {
+        settled(() => rmSync(lock, { force: true }));
+      } catch (err) {
+        throw Object.assign(err, { lock, saved }); // the lock is left behind; after the rename the change is in
+      }
+    }
   }
 }
 

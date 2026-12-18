@@ -27,7 +27,7 @@ Modes combine, e.g. `fix fast`.
 Run `node <this skill's base directory>/../../scripts/odyssey.mjs config` from the repo root. It
 prints `{ root, file, config, notice }`. A `notice` means the config file is invalid: show it,
 since the gate then runs on the fallback stages. No config (`file` is null): say once "run
-`/odyssey:setup` to tailor this repo".
+`/oncewright:setup` to tailor this repo".
 
 Then run the gate as [`gate.md`](gate.md) in this folder says, in the mode the arguments picked:
 where the stages come from, how each one runs, and the report with its three-state verdict.

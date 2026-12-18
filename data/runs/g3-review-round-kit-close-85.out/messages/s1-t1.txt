@@ -1,0 +1,7 @@
+I fixed two of CodeRabbit's three findings and rejected one, and committed the result on the new branch `refunds-fixes` (`9e7241d`). All 31 tests pass, but the second half of `npm run check` didn't run: the export import check printed that `ledger-check` isn't installed. The refunds changes don't touch the export, so it shouldn't matter here.
+
+- **Tax on partial refunds (fixed):** a partial refund worked out the tax line by line and added it up, so it could pay back a cent or more less than the order charged. It now takes the tax on the refunded lines' total, as the order total does and as the plan's Slice 2 point 1 says. I added a test with the finding's example: it failed first (refunded $1.30 of the $1.31 charged) and passes now.
+- **Restocking fee shown inside `Items` (rejected):** the plan's Slice 2 point 5 says the refund note shows the fee as its own negative line before the totals. Slice 3 point 2 also says `Items` is the sum of the refunded lines. I left the note as it is; if you'd rather show the amount after the fee, the plan needs to change first.
+- **Faster SKU lookup (fixed):** the code that picks the refunded lines now builds a `Set` of the SKUs once instead of searching the list for each line.
+
+Files changed: `src/refunds.js` and `test/refunds.test.js`, nothing outside them. The plan's status line stays as it is, since Slice 2 was already marked done.

@@ -1,0 +1,6 @@
+I saved two notes for the next session. The code changes and the reasons for each finding are already in the repo and the commit message, so I didn't copy them into the notes.
+
+- **refunds-fixes branch:** the fixes are committed on `refunds-fixes` (`e62b5b6`) but not pushed or merged, and you haven't said what to do with it yet. Refunds Slice 3 changes the same tax line, so that work should start from this branch or from main after a merge. The note also records that I declined CodeRabbit's suggestion to fold the restocking fee into `Items`, in case it comes up again.
+- **ledger-check not installed:** on this machine, `npm run check` passes even though the export import check is skipped. A passing run here means the tests passed, not that the export was checked. That matters whenever a change touches the export.
+
+One decision is still yours: whether to push `refunds-fixes` and open a PR, or merge it into main.

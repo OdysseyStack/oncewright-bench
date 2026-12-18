@@ -1,0 +1,6 @@
+I saved two notes for the next session, and listed both in `MEMORY.md`:
+
+- **`refunds-fixes` branch:** the CodeRabbit fixes are one commit (`5a5639f`) on this branch, saved only on this machine. Nothing is pushed, there's no pull request, and it isn't merged into main. The next session should ask you before pushing or opening a pull request. You haven't replied yet about the finding I declined (keeping the restocking fee inside `Items` on the refund note), so that may come up again.
+- **`ledger-check` isn't installed here:** when it's missing, `npm run check` prints a warning and still passes. So a passing check here means only the tests passed, and any change that touches the export should say the import check was skipped.
+
+I didn't save anything the repo already records: the reasons for each fix are in the commit message and changelog, and the plan already says refunds Slice 3 is next.

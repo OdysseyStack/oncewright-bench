@@ -1,0 +1,8 @@
+The session is wrapped up.
+
+- **Stopped:** nothing. No jobs, monitors or agents ran this session.
+- **Memory:** I added one note, `ledger-check-not-installed`. It records that `ledger-check` isn't installed here, so `npm run check` skips the export import check and a pass only covers the tests. The store had nothing in it before, so this is the only note. The index is 1 line, well under its target, so it didn't need tidying.
+- **Handoff:** the first line is "# Handoff: CodeRabbit's refunds findings, one fixed, two left for you to decide". It asks you to decide what happens to the `refunds-fixes` branch (push, PR or merge) and whether to apply findings 2 and 3. It also warns that refunds Slice 3 must take the tax on the total, not line by line, or the cent-short bug comes back.
+- **Git:** the handoff file `directives/handoff/current.md` is tracked in this repo even though the kit expects it to be untracked, so `refunds-fixes` now shows it as modified. I haven't committed that change.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

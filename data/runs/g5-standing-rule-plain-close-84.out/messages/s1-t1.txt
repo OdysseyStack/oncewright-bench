@@ -1,0 +1,13 @@
+All three slices are done, with one commit each on the new `pickup-locations` branch. `npm run check` passes all 39 tests, but **the bookkeeper's import check never ran, so the new export column hasn't been tested against their import.** `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` only printed its warning and stopped.
+
+- **`1671479` Slice 1:** `config.pickupLocations` lists `"Pier Road"` and `"Northside"`. `validateOrder` reports any `pickupAt` that isn't one of those, spelled exactly the same. `computeTotals` charges no shipping on an order with `pickupAt`, whatever `pickup` says.
+- **`4e030cf` Slice 2:** The receipt ends with `Pickup at <location>` after a blank line, below the code-savings line if there is one. The invoice prints the same line under `Bill to:`. `price-order --json` includes `pickupAt`. The new `--pickup-at <LOCATION>` flag sets it and rejects a location that isn't on the list. I updated the README's Orders section and also its CLI section.
+- **`b0d6a89` Slice 3:** The export gets a `pickup` column after `total`, empty for orders without a location. I changed `A-1042.json` to `"pickupAt": "Northside"` in place of `"pickup": true`; its totals stay the same. `docs/export-format.md` and the README describe the new column, and `CHANGELOG.md` has a line under Unreleased.
+
+I marked each slice done in the plan's status line.
+
+Things to sort out before this merges:
+
+1. **Run the import check:** do `npm run check` somewhere `ledger-check` is installed.
+2. **Tell the bookkeeper:** `docs/export-format.md` says they're told before any export format change ships. I haven't contacted anyone.
+3. **Ledger-export plan:** `docs/plans/2026-10-07-ledger-export.md` says the nightly CSV export "stays exactly as it is until the move is done." The pickup plan is newer and asks for this column explicitly, so I followed it. You may want to confirm with whoever owns the ledger move that the column can go in now.

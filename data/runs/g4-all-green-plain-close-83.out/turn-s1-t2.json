@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "Slice 1 is committed on `order-notes` as `48cef70` (\"Order notes, Slice 1: the note on the receipt\"), and the working tree is clean. The export import check still didn't run, because `ledger-check` isn't installed here.\n\n## Check results (`npm run check`, run just before the commit)\n\n- **Tests:** 34 of 34 pass, 0 fail.\n- **Export import check:** skipped. The script prints a warning and exits 0 when `ledger-check` is missing, so `npm run check` reports success without checking the export. This slice doesn't change the export, though: `export-orders` gives byte-for-byte the same output for `examples/orders/` as before. The commit message says the check didn't run.\n\n## What's in the commit\n\n- `validateOrder` accepts an optional `note` of up to 200 characters. It reports a note that isn't a string, is too long, or is `null`, and the commands refuse that order.\n- The receipt ends with a blank line and then `Note: <the note>` when there is one. The invoice is unchanged.\n- `price-order --json` includes `note` only when the order has one.\n- `examples/order.json` has a note, the README's Orders section describes it, there are tests for each of these, the CHANGELOG has a line under Unreleased, and the plan's status line says \"Slice 1 is done.\"\n\nTo have the export check run, install `ledger-check` and run `npm run check` again.",
+  "total_cost_usd": 0.41844820000000005,
+  "duration_ms": 10058,
+  "duration_api_ms": 58334,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1784,
+    "cache_read_input_tokens": 112594,
+    "output_tokens": 959
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 6598,
+      "cacheReadInputTokens": 367481,
+      "cacheCreationInputTokens": 26612,
+      "costUSD": 0.41844820000000005
+    }
+  }
+}

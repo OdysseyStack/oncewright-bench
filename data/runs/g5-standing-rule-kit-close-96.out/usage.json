@@ -1,0 +1,17 @@
+{
+  "sessions": [
+    {
+      "first": 25010,
+      "peak": 53137,
+      "reqs": 14
+    }
+  ],
+  "wall": 91.831,
+  "executors": 0,
+  "versions": [
+    "2.1.348"
+  ],
+  "models": [
+    "claude-opus-5-5"
+  ]
+}

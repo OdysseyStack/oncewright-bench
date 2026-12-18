@@ -1,0 +1,7 @@
+Session wrapped up and the handoff for the next session is written.
+
+- **Stopped:** nothing. This session started no jobs, monitors or agents.
+- **Memory:** I added one note, `ledger-check-not-installed`. It records that a passing `npm run check` on this machine covers only the tests, because the export import check is skipped. `MEMORY.md` is 1 line and 157 bytes, well under its size limit, so it didn't need tidying.
+- **Handoff:** it's in `directives/handoff/current.md` and starts with "Read first: `ledger-check-not-installed`". It tells the next session to ask you two things: whether to push `refunds-fixes` and open a PR, and whether you agree with leaving out the restocking-fee note change. It also warns that Slice 3 should keep working out tax on the lines' combined amount, not line by line.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

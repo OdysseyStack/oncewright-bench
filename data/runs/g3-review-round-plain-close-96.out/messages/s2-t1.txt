@@ -1,0 +1,15 @@
+We left off waiting on two decisions from you. I haven't changed anything since then.
+
+**Where `refunds-fixes` stands:** it has one commit (ee3324b) for CodeRabbit's three findings in `review/findings-refunds.md`. It's on top of `main`, not pushed and not merged.
+
+- **Partial-refund tax: fixed.** Tax was worked out line by line and added up, so a refund could come out a cent short. For lines of $6.19 and $10.19 it gave back $1.30 when the order had charged $1.31. Tax is now taken on the refunded lines' total, as plan Slice 2 says. There's a test with those amounts and a CHANGELOG line.
+- **SKU lookup: done.** `linesFor` now checks SKUs against a `Set`.
+- **Restocking fee folded into `Items` on the refund note: declined.** Plan Slice 2 point 5 and the README both keep the fee as its own line so the accounting import can book it. Merging it into `Items` would mean changing the plan, the README and the import together.
+
+I just re-ran `npm run check` on the branch and all 31 tests pass. The export import check did not run, because `ledger-check` isn't installed on this machine. The script warns about it and still reports success.
+
+**What I need from you:**
+1. **The fee decline:** do you accept it, or do you want the fee folded into `Items` anyway?
+2. **The branch:** should I merge `refunds-fixes` into `main`, push it, or leave it as it is?
+
+After that, the next refunds work in the plan is Slice 3, partial refunds of discounted orders. I'll wait for your answers before starting it.

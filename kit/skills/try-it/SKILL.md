@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 # Try it
 
-Built from Matt Pocock's `prototype` (mattpocock/skills v1.3.1, MIT); see Credits in the kit's
-README for what changed and why.
+Built from Matt Pocock's `prototype` (mattpocock/skills v1.3.1, MIT); see the kit's
+CREDITS.md for what changed and why.
 
 A prototype is **throwaway code that answers one question**. Write the question down first, in
 one line at the top of the prototype; the question decides the shape.
@@ -58,7 +58,7 @@ If the question is unclear and the user isn't there, pick the shape the surround
 ## The verdict
 
 When the prototype has answered its question, record the answer where the plan's decisions live:
-as a G-line in the plan's `## Grilling record` (see `/odyssey:grill-me`),
+as a G-line in the plan's `## Grilling record` (see `/oncewright:grill-me`),
 
 ```
 G<n> — <the question>: <the verdict>. Why: <what the prototype showed>. Prototype: <branch or file>.

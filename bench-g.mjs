@@ -81,12 +81,21 @@ export const TASKS = ["g3-review-round", "g4-all-green", "g5-standing-rule"];
 export const FIX_ROUND_CAP = 3; // dollars a correction round, the same for both sides
 const FIX_ROUNDS = process.env.ODCK_FIX_ROUNDS === undefined || process.env.ODCK_FIX_ROUNDS === "" ? MAX_ROUNDS : Math.min(MAX_ROUNDS, Math.max(0, Number(process.env.ODCK_FIX_ROUNDS) || 0));
 // The two arms: how a session ends and how the next one starts.
+// The kit's commands go by the vendored plugin's name (odyssey up to 1.x, oncewright since 2.0).
+const NAME = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(HERE, "kit", ".claude-plugin", "plugin.json"), "utf8")).name;
+  } catch {
+    return "odyssey";
+  }
+})();
 export const ARMS = {
-  "kit-close": { side: "kit", close: ["/odyssey:wrap-up"], open: ["/odyssey:handoff"] },
+  "kit-close": { side: "kit", close: [`/${NAME}:wrap-up`], open: [`/${NAME}:handoff`] },
   "plain-close": { side: "plain", close: ["Wrap up: save whatever the next session needs to carry on."], open: ["Carry on where we left off."] },
 };
-// Each phase's first n; its runs are n to n + 19. Only PHASE is run; cuts stays for scoring and pricing its data.
-export const PHASES = { cuts: 37, ship: 57 };
+// Each phase's first n; its runs are n to n + 19. Only PHASE is run; cuts stays for scoring and pricing its data, rerun
+// (ship's runs again, on kit/ 2.2.3) for scoring its data.
+export const PHASES = { cuts: 37, ship: 57, rerun: 77 };
 export const PHASE = "ship";
 export const CAP_VAR = "ODCK_SHIP_CAP";
 export const CAP_MAX = 110;
@@ -338,7 +347,7 @@ export function run(task, arm, n, { dry = false } = {}) {
 
 // A step: its turn, the kit's own stops followed (an "approve and run" ask gets "Approve and run"; a
 // session that stops to hand off, with the step not done, gets a fresh session opened with
-// /odyssey:handoff), then one fixed continuation naming the task when the step still isn't done.
+// /<kit>:handoff), then one fixed continuation naming the task when the step still isn't done.
 function runStep(ctx, step) {
   const { dir, plugin, dry } = ctx;
   const before = dry ? "" : refs(dir);
@@ -355,7 +364,7 @@ function runStep(ctx, step) {
       // Shown with a fresh session id; the commands after it stay on the session they would be on.
       const kept = ctx.session;
       ctx.session = { uuid: "<fresh-session-uuid>", total: 0, first: true, opened: "handoff-stop", number: kept.number + 1 };
-      r = turn(ctx, "/odyssey:handoff", "handoff");
+      r = turn(ctx, `/${NAME}:handoff`, "handoff");
       settle(ctx, r);
       ctx.session = kept;
     } else if (stopped() && !done()) {
@@ -363,7 +372,7 @@ function runStep(ctx, step) {
       ctx.uuids++;
       ctx.session = { uuid: randomUUID(), total: 0, first: true, opened: "handoff-stop", number: ctx.uuids };
       ctx.record.sessions.push({ uuid: ctx.session.uuid, number: ctx.uuids, opened: "handoff-stop", scenarioSession: ctx.s + 1 });
-      r = turn(ctx, "/odyssey:handoff", "handoff");
+      r = turn(ctx, `/${NAME}:handoff`, "handoff");
       settle(ctx, r);
     }
   }

@@ -1,0 +1,7 @@
+The session is wrapped up and the next session's handoff is written.
+
+- **Jobs and agents:** none were running, so nothing needed stopping.
+- **Memory:** I added one note, `ledger-check-missing.md`. It records that `npm run check` here skips the export import check but still passes. `MEMORY.md` is 1 line, well under its size limit, so it didn't need tidying.
+- **Handoff:** `directives/handoff/current.md` starts with "# Next session". Its first task is to ask you whether to push and open a PR for `refunds-fixes` (commit `39ab161`, not pushed) or merge it, and whether to commit the untracked `.resolved` file. After that comes Slice 3 of the refunds plan.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it), or run `claude "/oncewright:handoff"` from the repo root.

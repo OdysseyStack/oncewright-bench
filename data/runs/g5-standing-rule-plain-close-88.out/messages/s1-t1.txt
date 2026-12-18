@@ -1,0 +1,23 @@
+All three slices are done on a new `pickup-locations` branch, one commit each. `npm run check` passes after every commit (37 tests now, up from 30). One gap: the bookkeeper's import check didn't actually run, because `ledger-check` isn't installed on this machine. `npm run check` only prints a warning and still passes in that case, so the new export format hasn't been through the bookkeeper's import checker.
+
+- **`08ac39b` Slice 1: the location on the order.**
+  - The config now lists the two counters, `"Pier Road"` and `"Northside"`.
+  - `validateOrder` rejects any `pickupAt` that isn't spelled exactly as the config spells it, for example `"northside"`, `"Pier Rd"`, an empty string or `null`. The error lists the valid locations.
+  - `computeTotals` charges no shipping for an order with `pickupAt`, whether or not `pickup` is also set.
+- **`f62f688` Slice 2: the receipt and the invoice.**
+  - The receipt ends with `Pickup at <location>` after a blank line. If a discount code was used, this comes after the "Code … saved you" line.
+  - The invoice prints the same line right under `Bill to:`. Orders without `pickupAt` print exactly as before.
+  - `price-order --json` includes `pickupAt` when the order has it.
+  - `--pickup-at <location>` sets the location from the command line, replacing one in the file. It is checked like a location in the file, so a misspelling is an error.
+  - The README covers `pickupAt` and the new flag.
+- **`85e25dc` Slice 3: the export.**
+  - The export has a new `pickup` column after `total`, empty when the order has no `pickupAt`.
+  - In `examples/orders/A-1042.json` I replaced `"pickup": true` with `"pickupAt": "Northside"`. Its shipping in the export is still $0.00.
+  - As CLAUDE.md asks, `docs/export-format.md` describes the new column and `CHANGELOG.md` has a line under Unreleased. I also updated the column list in the README.
+
+Before this ships:
+- **Import check:** run `npm run check` somewhere `ledger-check` is installed. I noted in the plan's status line that this hasn't happened yet.
+- **Tell the bookkeeper:** `docs/export-format.md` says they get told before a format change ships. Every row now has eight columns, and rows without a pickup location end in a trailing comma.
+- **Commas:** the import splits rows on commas and doesn't handle quotes. Both current location names are fine, but a counter added later with a comma in its name would break the export.
+
+Nothing has been pushed.

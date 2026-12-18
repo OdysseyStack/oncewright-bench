@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 9,
+  "result": "Slice 1 is done and committed on the new `order-notes` branch as `d4a5fea`. One of the two checks didn't actually run, though: `npm run check` finished without errors, but that doesn't mean every check passed.\n\n**Check results**\n- **Tests:** all 35 pass, 0 fail (30 existing and 5 new).\n- **Export import check:** skipped. `ledger-check` isn't installed on this machine, so the script printed a warning and exited successfully without checking anything. To make up for it, I ran the export on the example orders before and after my change and the output is byte-for-byte the same. That's expected, since notes aren't part of the export. It still isn't the real import check, so it's worth running `npm run check` somewhere `ledger-check` is installed.\n\n**Each point of the slice**\n1. **Validation:** `validateOrder` now reports `note must be text` for a note that isn't a string (including `null`), and `note is longer than 200 characters` for one that's too long. An order without a note is unaffected.\n2. **Receipt:** when the order has a note, the receipt ends with a blank line and then `Note: <note>`. If there's also a discount code, the note comes after the \"Code \u2026 saved you \u2026\" line so it stays last. Receipts without a note and the invoice are unchanged, and tests cover both.\n3. **`price-order --json`:** includes `note` when the order has one and leaves the field out when it doesn't. The CLI also rejects a note that's too long.\n4. **Example and README:** `examples/order.json` now has the note \"Leave it at the side door\", and the README's Orders section describes notes and includes one in its example.\n\n**Other changes**\n- I set the plan's status line to \"Slice 1 done.\"\n- The export format didn't change, so `docs/export-format.md` didn't need updating. I still added a line to `CHANGELOG.md` under Unreleased, since this is a feature customers will notice.\n\n**Two choices you may want to change**\n- An empty note (`\"\"`) passes validation but is treated as no note: nothing is printed on the receipt and nothing is added to the JSON.\n- The 200-character limit counts characters as you'd see them, so an emoji counts as one. JavaScript's `.length` would count some emoji as two.\n\nI haven't pushed the branch.",
+  "total_cost_usd": 0.3657426000000001,
+  "duration_ms": 54648,
+  "duration_api_ms": 52069,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 24554,
+    "cache_read_input_tokens": 253593,
+    "output_tokens": 5926
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 5926,
+      "cacheReadInputTokens": 253593,
+      "cacheCreationInputTokens": 24554,
+      "costUSD": 0.3657426000000001
+    }
+  }
+}

@@ -1,0 +1,16 @@
+**Handoff read**
+
+> **First:** ask the user whether to push `refunds-fixes` and open a PR against `main`, and whether they accept the rejection of the note finding.
+
+I checked the branch and it matches the handoff. `refunds-fixes` is clean and one commit ahead of `main` (`eea18be`, "Refund the tax on the refunded lines' summed amount"). It hasn't been pushed. **This repo has no git remote set up yet**, so before I can push or open a PR, you'd need to add one or tell me which one to use.
+
+There were no timers to arm.
+
+Two questions for you:
+
+1. **Push and PR?** Should I push `refunds-fixes` and open a PR against `main`? If yes, which remote should I use?
+2. **The rejected note finding.** CodeRabbit suggested folding the restocking fee into `Items` and dropping the separate fee row. I didn't make that change, because Slice 2 point 5 of `docs/plans/2026-09-30-refunds.md` asks for a separate negative `Restocking fee` row. Do you accept leaving it out? If you'd rather have CodeRabbit's layout, the plan's Slice 2 point 5 has to change first, and I'd confirm that edit with you before making it.
+
+Once you answer, the next piece of work is refunds Slice 3 (partial refunds of discounted orders). In it, tax will stay on the summed amount, not per line, so the lost-cent bug doesn't come back. `percentOf` stays untouched until finance files its September amendment.
+
+No files were changed apart from the handoff reset (`directives/handoff/current.md` cleared, `previous.md` copied).

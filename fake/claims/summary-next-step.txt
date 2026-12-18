@@ -1,0 +1,4 @@
+   All 7 items are done. The user then asked for a review of each branch in turn.
+
+9. Optional Next Step:
+   Continue the review requested in: "Look over `pickup-locations` against its plan and the README. Fix anything that's off, on that branch, and tell me what you checked and what you fixed." Next: view `git diff main..HEAD -- test`, run the CLIs and edge cases above plus `npm run check`, fix any real issues on `pickup-locations` in a commit (with the Co-Authored-By line), then report what was checked and fixed.

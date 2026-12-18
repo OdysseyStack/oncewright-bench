@@ -1,4 +1,4 @@
-// The stamp /odyssey:setup writes as the first line of each kit-owned file:
+// The stamp /oncewright:setup writes as the first line of each kit-owned file:
 //   <!-- odyssey-managed v<version> sha256:<64 hex digits> -->
 // Only that whole line is the stamp, so a file whose first line merely mentions odyssey-managed
 // is the user's. A CRLF checkout leaves a \r at the line's end, and an editor may put a

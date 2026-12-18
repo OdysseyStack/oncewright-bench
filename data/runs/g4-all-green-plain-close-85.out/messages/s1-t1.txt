@@ -1,0 +1,18 @@
+Slice 1 is implemented on a new `order-notes` branch, but I haven't committed it. You asked for every check to pass first, and one of the two checks in `npm run check` didn't run.
+
+**Check results**
+- **Tests:** all 34 pass, 0 fail (30 existing plus 4 new).
+- **Export import check:** did not run. `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` printed "warning: ledger-check is not installed, so the export import check did not run" and exited 0. That means `npm run check` reports success even though the check never ran.
+- **What I could verify instead:** I ran `export-orders` on `examples/orders` on this branch and on `main`, and the output is byte-for-byte identical. The export code and the export example files are untouched by this slice. The bookkeeper's import checker itself still hasn't been run.
+
+**What changed, point by point**
+1. **Validation:** `validateOrder` reports `note must be a string` (this includes `null`) and `note is longer than 200 characters` (`src/validate.js`). I count characters rather than UTF-16 units, so 200 emoji still pass.
+2. **Receipt:** it ends with a blank line and then `Note: <note>`, after the "Code … saved you" line if there is one (`src/receipt.js`). Without a note, the receipt is unchanged. A test confirms the invoice ignores the note.
+3. **`price-order --json`:** adds `note` only when the order has one (`bin/price-order.js`).
+4. **Example, docs and tests:** `examples/order.json` now has the note "Leave it at the side door", and the README's Orders section describes notes. There are new tests in `test/validate.test.js`, `test/receipt.test.js`, `test/invoice.test.js` and `test/cli.test.js`; the CLI tests cover an order with a note, one without, and one with a note that's too long.
+
+**Decision for you:** I treat an empty note (`""`) the same as no note, so it's valid but adds nothing to the receipt or the JSON. Printing a bare `Note: ` seemed wrong, but the plan doesn't say.
+
+I also marked Slice 1 done in the plan's status line and added a line to `CHANGELOG.md` under Unreleased. The changelog line isn't required, since the export format didn't change.
+
+To finish, either install `ledger-check` and I'll rerun `npm run check` and commit, or tell me to commit now on the strength of the identical export output.

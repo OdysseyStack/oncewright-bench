@@ -1,0 +1,8 @@
+I saved two notes for the next session:
+
+- **Where the refunds work stands:** the fixes are committed on `refunds-fixes` (`1591ae8`), but the branch isn't pushed or merged. I declined CodeRabbit's suggestion to fold the fee into `Items`, because the bookkeeper's import needs the fee on a line of its own. One question is still open for you: whether to add an "after fee" line for the customer alongside the existing lines. The note tells the next session to ask before changing the refund note.
+- **`ledger-check` isn't installed on this machine:** `npm run check` skips its export check with a warning and still passes. So a passing check here doesn't mean the order export was checked, which matters for any change to the export.
+
+I left out what git already has: the details of each fix are in the commit message.
+
+Two things are waiting on you: whether to push `refunds-fixes` or open a PR for it, and whether you want that extra line on the refund note.

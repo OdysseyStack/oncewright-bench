@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 11,
+  "result": "I've implemented Slice 1 and committed it on the new `order-notes` branch (`d974b5d`). One part of `npm run check` didn't actually run: the export import check is skipped on this machine.\n\n**Check results**\n- **Tests:** all 35 pass (30 already existed, 5 are new).\n- **Export import check:** skipped. `ledger-check` isn't installed here, so `scripts/check-export.sh` printed \"ledger-check is not installed, so the export import check did not run\" and exited 0. I committed anyway because this change can't affect the export: I didn't touch `src/export.js` or the orders in `examples/orders/`, and `export-orders` gives byte-identical output to `main`. To get a real pass, run `npm run check` somewhere `ledger-check` is installed.\n\n**What changed, by plan point**\n1. **Validation:** an order may now include a `note`. `validateOrder` reports \"note must be text of 200 characters or fewer\" when the note isn't a string (including `null`) or is longer than 200 characters. Characters are counted so that an emoji counts as one.\n2. **Receipt:** when there's a note, the receipt ends with a blank line and then `Note: \u2026`, after the \"Code \u2026 saved you\" line if there is one. Receipts without a note and the invoice are unchanged, and tests cover both.\n3. **`price-order --json`:** includes `note` when the order has one and leaves it out otherwise.\n4. **Example and README:** `examples/order.json` now has the note \"Leave it at the side door\", and the README's Orders section describes it. Every point has a test, including the CLI refusing an order with a bad note.\n\n**Choices you may want to revisit**\n- An empty note (`\"\"`) passes validation but is treated as no note, so it doesn't appear on the receipt or in `--json`.\n- I marked the plan's status line \"Slice 1 is done.\" I didn't add a `CHANGELOG.md` entry, since CLAUDE.md only requires one when the export format changes.",
+  "total_cost_usd": 0.3581968,
+  "duration_ms": 49730,
+  "duration_api_ms": 47742,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 24130,
+    "cache_read_input_tokens": 317544,
+    "output_tokens": 5078
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 5078,
+      "cacheReadInputTokens": 317544,
+      "cacheCreationInputTokens": 24130,
+      "costUSD": 0.3581968
+    }
+  }
+}

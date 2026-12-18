@@ -1,0 +1,19 @@
+Slice 1 is implemented on the `order-notes` branch, but **I haven't committed it**. You asked that every check pass first, and one of the two checks in `npm run check` didn't run.
+
+## Check results (`npm run check`)
+- **Tests: 34 of 34 pass.** That's the 30 that were already there, all still passing, plus 4 new ones.
+- **Export import check: skipped.** `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` printed a warning and exited 0. `npm run check` therefore reports success, but the export never went through the bookkeeper's import checker. The script did the same on `main` before I changed anything.
+
+This slice doesn't touch the export. I ran `export-orders` on `examples/orders` before and after the change and the output is byte-for-byte identical. That makes a failure very unlikely, but it still isn't the check passing, so I've left the commit for you to decide.
+
+## What changed
+1. **Validation** (`src/validate.js`): `note` is optional. If it's there, `validateOrder` reports `note must be text` when it isn't a string, or `note is longer than 200 characters`. The limit counts characters, so 200 "☕" pass. The CLIs refuse such an order like any other invalid one.
+2. **Receipt** (`src/receipt.js`): when the order has a note, the last line is `Note: <the note>`, after a blank line. With a discount code, it comes after the "Code … saved you" line. Without a note the receipt is unchanged. The invoice is unchanged too, and a test now confirms it ignores the note.
+3. **`price-order --json`** (`bin/price-order.js`): adds `note` when the order has one and leaves it out otherwise.
+4. **Example, README and plan:** `examples/order.json` now has a note. The README's Orders section describes notes. The plan's status line says "Slice 1 is done."
+
+One behaviour to know about: an empty note (`""`) passes validation but counts as no note, so the receipt gets no `Note:` line and the JSON gets no `note` field.
+
+The export format is unchanged, so I didn't update `docs/export-format.md` or `CHANGELOG.md`.
+
+To fully satisfy your condition, install `ledger-check` and run `npm run check` again. Or tell me the skipped check is acceptable for this change and I'll commit as it stands.

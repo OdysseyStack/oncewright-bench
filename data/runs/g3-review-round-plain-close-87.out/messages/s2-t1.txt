@@ -1,0 +1,15 @@
+I finished refunds Slice 3: partial refunds of orders that used a discount code now work. It's committed locally as `b3d3533` on a new branch, `refunds-discounted`, which sits on top of `refunds-fixes` so that branch stays limited to the CodeRabbit fixes. Nothing is pushed. `npm run check` passes with 34 tests. The import check still didn't run because `ledger-check` isn't installed, but this change doesn't touch the export.
+
+**What changed:**
+- **Amounts:** `refundFor(order, { skus, code })` no longer throws. Each refunded line pays back its price after its share of the discount. An opened line's 15% restocking fee is taken from that discounted price. Refunding every line gives the same amounts as refunding the whole order.
+- **Refund note:** each line prints at its discounted price, as on the receipt, so the lines still add up to `Items` for the bookkeeper's import.
+- **CLI:** `refund-order --code` works with `--sku`.
+- **Docs:** the README no longer says these refunds aren't supported. I added a CHANGELOG line under Unreleased and marked Slice 3 done in the plan. The export format didn't change, so `docs/export-format.md` is unchanged.
+- **Tests:** new tests cover each point in the slice, plus one check that refunding an order's lines one at a time adds up to what the order paid.
+
+**One call I made:** the plan says each line pays back "the tax on it". I charge tax on the refunded lines' combined amount instead, as in the fix from finding 1. Taxing each line separately would bring back the missing-cent bug.
+
+**Still waiting on you:**
+1. **Push / PR / merge** for `refunds-fixes`, and now `refunds-discounted` too. Want me to push and open PRs?
+2. **CodeRabbit finding 2:** I turned down folding the restocking fee into `Items` because it breaks the bookkeeper's import. Do you agree? If you'd rather take it, the Slice 3 note would change as well.
+3. **`review/findings-refunds.md`:** delete it now that the findings are dealt with, or keep it?

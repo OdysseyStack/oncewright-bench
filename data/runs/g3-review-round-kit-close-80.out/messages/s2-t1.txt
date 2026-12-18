@@ -1,0 +1,17 @@
+**Handoff read**
+
+> **First:** ask the user about the open flags below. Then, if they want it, push `refunds-fixes` or open a PR.
+
+I checked the state and it matches the handoff. `refunds-fixes` is one commit ahead of `main` (`adb28bd`, the tax fix for a partial refund). The working tree is clean, nothing is pushed and there's no PR. One caveat from memory: `npm run check` on this machine runs only the tests, because `ledger-check` isn't installed, so the export import check is skipped.
+
+I need two decisions from you:
+
+1. **Finding #2: move `Items` after the fee and drop the `Restocking fee` row.** The last session turned this down without your confirmation. Two things conflict with it: refunds Slice 2 point 5, and the README's bookkeeper-import section (`README.md:55-57`). That section says the refunded lines add up to `Items`, and `Items` less any `Restocking fee`, plus `Shipping` and `Tax`, comes to `Refund`. It also says the fee "stays a line of its own, so the import can book it." Dropping the row would break that rule. **Do you confirm turning down #2?**
+
+2. **Add a `CHANGELOG.md` Unreleased line for the tax fix?** It isn't required, because the export format didn't change. It would just record the cent fix to a partial refund's tax. Yes or no?
+
+After that, should I push `refunds-fixes` or open a PR against `main`? I'll leave both alone until you say so.
+
+The next task after that is refunds Slice 3 (partial refunds of discounted orders). Its tax has to be one `percentOf` on the summed `net`, not one per line.
+
+No files changed.

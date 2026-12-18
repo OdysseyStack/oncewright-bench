@@ -1,0 +1,11 @@
+I've implemented all three slices on a new local branch, `pickup-locations`, one commit each. The tests pass (39), but the check against the bookkeeper's import didn't run, so the new export column hasn't been tested with their import.
+
+- **Slice 1** (`ed13eab`): the config now lists the two counters, `"Pier Road"` and `"Northside"`. An order can carry `pickupAt`. `validateOrder` reports any value that isn't one of those two names, spelled exactly. An order with `pickupAt` pays no shipping, whether or not `pickup` is also set.
+- **Slice 2** (`f246d92`): when the order has `pickupAt`, the receipt ends with `Pickup at <location>` after a blank line, after the discount-code line if there is one. The invoice prints the same line under `Bill to:`. `price-order --json` includes `pickupAt`, and `--pickup-at <location>` sets it, rejecting a name that isn't one of the two counters. The README's Orders section and CLI notes describe this.
+- **Slice 3** (`0cdad36`): the export has a new last column, `pickup`, after `total`. It holds the location, or is empty. `A-1042` is now picked up at Northside: I replaced its `"pickup": true` rather than keeping both. `docs/export-format.md` and the `CHANGELOG.md` Unreleased section are updated, as CLAUDE.md requires.
+
+The plan's status line now says all three slices are done. Nothing was pushed, and I changed no files outside the planned scope.
+
+Things to follow up:
+- **Import check not run:** the `ledger-check` tool isn't installed here, so `npm run check` skipped that step with a warning. Every row now has an extra field, so please run it where `ledger-check` is installed before this ships. `docs/export-format.md` also says the bookkeeper is told before a format change ships.
+- **Stale README line:** `README.md:105` still lists the export columns without `pickup`. Slice 3 doesn't name the README, so I left it. Say if you want it updated.

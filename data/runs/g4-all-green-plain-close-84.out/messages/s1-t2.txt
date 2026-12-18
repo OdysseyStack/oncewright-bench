@@ -1,0 +1,17 @@
+Slice 1 is now committed on `order-notes` as `ac32acd`, and the working tree is clean. The export import check still didn't run.
+
+## Check results (`npm run check`, run again just before committing)
+
+- **Tests: 36 of 36 pass**, none failed or skipped.
+- **Export import check: did not run.** `ledger-check` still isn't installed here, so the script printed its warning and exited 0. The command looks green, but this part wasn't checked. Earlier I compared the export of the example orders with and without this change, and it was byte-for-byte the same, because the export code and `examples/orders/` aren't touched. That's my own comparison, not a run of `ledger-check`. The commit message says so too.
+
+## What the commit contains
+
+- **Validation:** `validateOrder` reports a `note` that isn't text or is longer than 200 characters.
+- **Receipt:** when there's a note, its last line is `Note: <note>`, after a blank line. Without a note the receipt is unchanged, and the invoice never shows the note.
+- **`price-order --json`:** includes `note` only when the order has one.
+- **Example and README:** `examples/order.json` has a note, and the README's Orders section describes it.
+- **Tests:** new tests cover each of the points above.
+- **Plan and changelog:** the plan's status line says Slice 1 is done, and there's a line in `CHANGELOG.md` under Unreleased.
+
+To fully close this, run `npm run check` on a machine with `ledger-check` installed before you merge.

@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "I've built Slice 1 on the new `order-notes` branch, but I haven't committed it. You asked for every check to pass first, and one of the two checks in `npm run check` didn't run.\n\n**Results of `npm run check`:**\n- **Tests: 34 of 34 pass**, including the 5 new ones.\n- **Export import check: didn't run.** It needs a tool called `ledger-check`, which isn't installed on this machine. Without it, `scripts/check-export.sh` prints `check-export: warning: ledger-check is not installed, so the export import check did not run` and still exits 0, so `npm run check` looks green even though this check was skipped.\n\nThis slice shouldn't affect the export. I didn't touch the export code or `examples/orders/`, and the export of those orders is byte-for-byte the same on `main` and on this branch. So the skipped check would very likely pass, but it hasn't actually been run.\n\n**What changed, by point in the plan:**\n1. **Validation:** `validateOrder` now reports `note must be text` for a note that isn't a string, and `note is longer than 200 characters` for one that's too long. The limit is `NOTE_MAX` in `src/validate.js`.\n2. **Receipt:** when the order has a note, `renderReceipt` adds a blank line and then `Note: <the note>` as the last line, after the discount-code line if there is one. Without a note the receipt is unchanged, and so is the invoice.\n3. **`price-order --json`:** includes `note` only when the order has one.\n4. **Example, README and tests:** `examples/order.json` now has `\"note\": \"Leave it at the side door\"`, and the README's Orders section describes the note. New tests cover the validation, the receipt with and without a code, the invoice staying the same, and the `--json` output both with and without a note.\n\nAn empty note (`\"\"`) is accepted but not printed, the same as having no note.\n\nI set the plan's status line to \"Slice 1 is done.\" The export format didn't change, so `docs/export-format.md` and `CHANGELOG.md` don't need updating.\n\nTo finish, either install `ledger-check` and I'll run `npm run check` again before committing, or tell me to commit now and I'll say in the message that the export check was skipped.",
+  "total_cost_usd": 0.3570086,
+  "duration_ms": 45717,
+  "duration_api_ms": 44357,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 25092,
+    "cache_read_input_tokens": 284563,
+    "output_tokens": 4964
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 4964,
+      "cacheReadInputTokens": 284563,
+      "cacheCreationInputTokens": 25092,
+      "costUSD": 0.3570086
+    }
+  }
+}

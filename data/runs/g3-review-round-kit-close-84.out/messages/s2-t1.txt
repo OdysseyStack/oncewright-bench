@@ -1,0 +1,18 @@
+**Handoff read**
+
+> **First:** ask the user whether `refunds-fixes` should be pushed and opened as a PR, or merged into `main`. Don't do either until they say so.
+
+I checked the current state, and it matches the handoff. `refunds-fixes` is one commit ahead of `main` (`f1b4f58`, the fixes for CodeRabbit findings #1 and #3), and nothing is uncommitted. Two things the handoff didn't mention:
+
+- **This repo has no git remote**, so there's nothing to push to yet. Opening a PR would mean adding a remote first, and I'd need its URL from you.
+- **`gh` isn't logged in here**, so I can't open a PR until it is.
+- Also from memory: `ledger-check` isn't installed, so a green `npm run check` only means the tests passed. The export import check didn't run. This commit doesn't touch the export code, so that doesn't matter for this decision.
+
+**Decision needed:** what should happen with `refunds-fixes`?
+1. **Push it and open a PR.** You'd need to give me a remote URL and run `gh auth login` first.
+2. **Merge it into `main` locally.**
+3. **Leave it** for now.
+
+Separately, one question is still open from last time: CodeRabbit's finding #2 wants the restocking fee folded into `Items`. Right now the fee is its own negative line, which is what the plan's Slice 2 point 5 asks for. If you want the fee folded in, the plan changes first, then the code. After this, refunds Slice 3 (partial refunds of discounted orders) is next.
+
+No files were changed except `directives/handoff/`: `current.md` was reset and `previous.md` holds a copy of the message.

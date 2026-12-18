@@ -1,0 +1,17 @@
+Slice 1 is committed on the new `order-notes` branch as `62bea4f`. One of the two checks didn't actually run, though, so I can't say every check passed.
+
+**Check results (`npm run check`, exit code 0):**
+- **Tests:** 34 of 34 pass (30 old, 4 new). I also ran the new tests with the code changes removed: three of them failed as they should. The fourth, "the invoice doesn't carry the note", passes either way, because the invoice was never meant to change.
+- **Export import check:** didn't run. `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` printed a warning and exited 0 without checking anything. It was skipped the same way before my changes. This slice changes nothing in the export code, and the example orders it reads have no notes. Still, it hasn't been confirmed, so it would be worth running somewhere `ledger-check` is installed.
+
+**What the slice does:**
+1. **Validation:** `validateOrder` reports `note must be text, 200 characters or fewer` when a note isn't a string or is longer than 200 characters (`src/validate.js`).
+2. **Receipt:** it ends with a blank line and then `Note: …`, after the "Code … saved you" line if there is one. Without a note, the receipt is unchanged (`src/receipt.js`).
+3. **`price-order --json`:** includes `note` only when the order has one (`bin/price-order.js`).
+4. **Example, README and tests:** `examples/order.json` now has a note, the README's Orders section describes it, and the tests cover each point above.
+
+Two choices of mine you may want to change:
+- An empty note (`""`) is valid but treated as no note, so it doesn't print an empty `Note:` line.
+- The 200-character limit counts characters as you'd see them, so an emoji counts as one.
+
+The plan's status line now says Slice 1 is done. I didn't change any file outside the slice's scope, and nothing is pushed.

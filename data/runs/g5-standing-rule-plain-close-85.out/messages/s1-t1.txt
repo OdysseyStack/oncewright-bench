@@ -1,0 +1,25 @@
+All three slices are done on the new `pickup-locations` branch, one commit each. All 39 tests pass, but the bookkeeper's import check never ran on the new export format because `ledger-check` isn't installed on this machine. `npm run check` still exits 0, because the check script only prints a warning and skips that step.
+
+**Slice 1, the location on the order** (`b5dc6be`)
+- The config now lists the two counters, `"Pier Road"` and `"Northside"`.
+- `validateOrder` rejects any other `pickupAt`, including the wrong case: `pickupAt "northside" is not a pickup location (Pier Road, Northside)`.
+- `computeTotals` charges no shipping for an order with `pickupAt`, whether or not `pickup` is set.
+
+**Slice 2, the location on the receipt and the invoice** (`5d4d3cd`)
+- The receipt's last line is `Pickup at <location>`, after a blank line. If the order also used a discount code, it comes after the "saved you" line.
+- The invoice prints the same line right under `Bill to:`.
+- `price-order --pickup-at <location>` sets `pickupAt` and overrides one in the file; a name that isn't a counter is an error. `--json` includes `pickupAt` when the order has one.
+- The README's Orders and CLIs sections now describe `pickupAt`.
+
+**Slice 3, the location in the export** (`d0b3550`)
+- The export has a new `pickup` column after `total`: the location, or empty. The header is now `id,date,subtotal,discount,shipping,tax,total,pickup`.
+- In the example order `A-1042.json`, I replaced `"pickup": true` with `"pickupAt": "Northside"` rather than keeping both, since `pickupAt` already makes it a pickup order.
+- I updated `docs/export-format.md`, the CHANGELOG under Unreleased, and the README to match.
+
+I marked all three slices done in the plan's status line, but the line also says the import check hasn't run on the new export.
+
+Before this ships:
+- **Run the import check:** run `npm run check` somewhere `ledger-check` is installed, to confirm the bookkeeper's import accepts the extra column. Rows without a pickup location now end in a trailing comma.
+- **Tell the bookkeeper:** `docs/export-format.md` says they get told before any change to the export format ships, and this is one.
+
+Nothing has been pushed.

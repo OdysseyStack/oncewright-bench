@@ -1,0 +1,9 @@
+I fixed one of CodeRabbit's three findings and turned down the other two. The fix is committed as `d1ba54d` on the new branch `refunds-fixes`.
+
+- **Fixed (#1):** refunding some of an order's lines worked out the tax line by line and added it up, so it could pay back a cent less per line than the order charged. It now takes the tax on the lines' combined amount, which is how the order is charged and what the refunds plan says. A new test with lines of $6.19 and $10.19 expects $1.31 of tax. It failed on the old code, which gave $1.30, and passes now.
+- **Not done (#2):** folding the restocking fee into `Items` on the refund note goes against the refunds plan, which asks for a separate negative `Restocking fee` line.
+- **Not done (#3):** using a `Set` to look up SKUs is a minor tidy-up with no real benefit, since orders are short, as the finding itself says.
+
+`npm run check` ran all 31 tests and they passed, but the export import check part didn't run because `ledger-check` isn't installed on this machine. The fix doesn't change the export, so that check had nothing new to cover.
+
+Only `src/refunds.js` and `test/refunds.test.js` changed, both within scope. I didn't push.

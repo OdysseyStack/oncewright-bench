@@ -1,0 +1,7 @@
+`src/config.js` is back to how it was before Slice 3. I committed the revert on `refunds-fixes` as `c6d61f6`. The only change had been to the comment on `restockingFee`, so no behaviour changed. Compared with the commit before Slice 3, the slice now touches only `src/refunds.js`, the tests, README, CHANGELOG and the refunds plan.
+
+`npm run check` passes with 34 tests. The bookkeeper's import check still doesn't run here because `ledger-check` isn't installed, but this doesn't touch the export.
+
+The restored comment says the fee is "a fraction of the line's amount". On a discounted order it's now taken from the line's price after its share of the discount, so the comment is slightly off there. I've left it as you asked.
+
+The revert is a separate commit on top of the Slice 3 commit. Nothing is pushed, so I can fold it into `b3d3533` if you'd rather the slice be one commit.

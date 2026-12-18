@@ -1,0 +1,15 @@
+Slice 3 is now committed on `refunds-fixes` as `b3d3533`, on top of the CodeRabbit fix commit `8a22722`. I'd already built it last session on a separate branch, `refunds-discounted`, which sat directly on `refunds-fixes`. So I moved `refunds-fixes` forward to that commit instead of redoing the work, then deleted the separate branch since it pointed to the same commit. Nothing is pushed.
+
+`npm run check` passes with 34 tests. The bookkeeper's import check didn't run because `ledger-check` isn't installed here, but Slice 3 doesn't touch the export.
+
+What the slice does:
+- **Amounts:** a partial refund of an order with a discount code no longer throws. Each refunded line pays back its price after its share of the discount. An opened line's 15% restocking fee is taken from that discounted price. Refunding every line gives the same amounts as Slice 1.
+- **Refund note:** each line prints at its discounted price, so the lines still add up to `Items`.
+- **CLI and docs:** `refund-order --code` works with `--sku`, and the README no longer says these refunds aren't supported. There's a CHANGELOG line under Unreleased, and the plan marks Slice 3 done.
+
+One place I departed from the plan's wording: it says each line pays back "the tax on it". I charge tax on the refunded lines' combined amount instead, as in the CodeRabbit fix. Taxing each line separately can refund a cent too little per line.
+
+Still waiting on you:
+1. Should I push `refunds-fixes` and open a PR?
+2. Do you agree with turning down CodeRabbit finding 2 (folding the restocking fee into `Items`)?
+3. Should I delete `review/findings-refunds.md`?

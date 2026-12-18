@@ -1,0 +1,11 @@
+All three slices are done on the new `pickup-locations` branch, one commit each (`caadf2c`, `b1e0e00`, `c05dec5`). `npm run check` passes with 40 tests, and the plan's status line now says all three slices are done. Nothing is pushed.
+
+- **Slice 1:** the config lists the two counters, "Pier Road" and "Northside". `validateOrder` names any `pickupAt` that isn't one of them, spelling included. An order with `pickupAt` pays no shipping.
+- **Slice 2:** the receipt ends with `Pickup at <location>` and the invoice prints it under `Bill to:`. `price-order --json` includes `pickupAt`, and the new `--pickup-at` flag sets it; a location that isn't one of the two counters is rejected. The README describes both.
+- **Slice 3:** the export has a new `pickup` column after `total`, filled from `pickupAt` and empty otherwise. In `A-1042.json`, `"pickupAt": "Northside"` replaces `"pickup": true`, and its shipping is still $0.00. `docs/export-format.md` and `CHANGELOG.md` describe the new column.
+
+Things to know:
+- **The bookkeeper's import check didn't run**, because `ledger-check` isn't installed here. The new column hasn't been tested against their import, and `docs/export-format.md` says the bookkeeper is told before a format change ships.
+- **One stale line in `README.md`:** the CLIs section still lists the export columns as `id,date,subtotal,discount,shipping,tax,total`. Slice 3 doesn't cover the README, so I left it. Do you want me to fix it?
+
+I didn't change any file outside the three slices' scope.

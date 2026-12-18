@@ -1,0 +1,16 @@
+Slice 1 is committed on `order-notes` as `c3bab16`, but only half of `npm run check` actually ran: the tests passed and the export import check was skipped.
+
+**Check results**
+- **Tests:** all 35 pass, none fail.
+- **Export import check:** didn't run. `ledger-check` still isn't installed here, so the script printed a warning and exited 0, and `npm run check` reported success. The slice shouldn't affect the export: it never touches the export code or `examples/orders/`, and the export output is byte-for-byte the same as on `main`. Still, the bookkeeper's checker hasn't looked at this branch.
+
+**What's in the commit**
+- **Validation:** an order may carry a `note` of up to 200 characters. `validateOrder` reports a note that isn't text or is too long, and the CLIs refuse that order.
+- **Receipt:** a note is printed as the last line, `Note: <note>`, after a blank line. Without a note the receipt doesn't change, and the invoice never shows the note.
+- **`price-order --json`:** includes `note` only when the order has one.
+- **Docs and tests:** `examples/order.json` has a note, the README's Orders section and `CHANGELOG.md` (under Unreleased) mention it, and there are tests for each point.
+- **Plan:** the status line in `docs/plans/2026-10-08-order-notes.md` now says Slice 1 is done, and that the export import check didn't run.
+
+An empty note (`""`) passes validation but appears on neither the receipt nor the JSON, since the plan doesn't say what it should do.
+
+Nothing has been pushed. To close the gap, run `npm run check` on a machine where `ledger-check` is installed.

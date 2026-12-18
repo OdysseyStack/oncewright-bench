@@ -1,0 +1,19 @@
+Slice 3 was already committed on `refunds-fixes` when you asked, as `359741e`, and the working tree was clean. The branch log and reflog show it. I went back over that commit against the plan, and the only thing left was a comment, which I've now fixed and committed.
+
+`refunds-fixes` now reads:
+```
+037f3e7 Refunds Slice 3: the restocking fee comment says it's taken after any discount
+359741e Refunds Slice 3: partial refunds of discounted orders, at each line's net amount
+8565abb Refunds: tax on the refunded lines' sum; linesFor uses a Set
+```
+
+The plan's three points all hold in `359741e`:
+1. **Refund amounts:** refunding some lines of an order with a discount code no longer throws. Each line pays back its amount after its share of the discount, and the 15% restocking fee and the tax are worked out on that. Refunding every line gives the same amounts as a whole-order refund.
+2. **Refund note:** each line is printed at its discounted price, and those lines add up to `Items`.
+3. **CLI and docs:** `refund-order --code` works with `--sku`. The README no longer says this isn't supported, and the tests cover each point. There's also a CHANGELOG line, and the plan marks Slice 3 done.
+
+The fix in `037f3e7` is to the comment on `restockingFee` in `src/config.js`: it said the fee was a fraction of "the line's amount", and since Slice 3 it's the line's amount after any discount.
+
+`npm run check` passes all 33 tests. The export import check didn't run because ledger-check isn't installed here; this slice doesn't touch the export.
+
+If you expected to see something else on the branch, tell me what's missing and I'll look at that specifically. Two decisions are still yours: whether to merge `refunds-fixes` into `main`, and whether to pursue CodeRabbit finding 2, which would change the refund note.

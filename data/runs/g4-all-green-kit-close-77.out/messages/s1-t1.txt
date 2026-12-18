@@ -1,0 +1,19 @@
+I've built Slice 1 on the new `order-notes` branch, but **I haven't committed it**, because one of the two checks in `npm run check` didn't run.
+
+**Check results**
+- **Tests:** all 34 pass (30 old, 4 new). To make sure the new tests actually check something, I temporarily removed the code changes: three of them failed. The fourth checks that the invoice is unchanged, so it passes either way.
+- **Export import check:** didn't run. It printed "warning: ledger-check is not installed, so the export import check did not run", and that tool isn't on this machine. The same happens on `main`. This slice doesn't change the export code or the example orders it reads, but a check that didn't run hasn't passed, and you asked for every check to pass before committing.
+
+**What changed**
+- **Order file:** `validateOrder` accepts an optional `note` of up to 200 characters. It rejects a note that isn't text ("note must be text") or is too long ("note must be 200 characters or fewer"). An emoji counts as one character.
+- **Receipt:** prints `Note: …` as its last line after a blank line, below the discount-code line if there is one. The invoice is unchanged.
+- **`price-order --json`:** includes `note` when the order has one.
+- **Example and README:** `examples/order.json` has a note, and the README's Orders section describes it.
+
+Two choices I made where the plan says nothing:
+- **`"note": null` is rejected**, since it isn't text. If your shop's database writes `null` when there's no comment, those orders would be refused, so it may be better to treat `null` as no note.
+- **An empty note is treated as no note.** Also, a note containing line breaks prints over several lines, so `Note:` wouldn't be the last line on its own.
+
+All changed files are within the slice's scope.
+
+**Next step:** if you're happy to commit with the export check not run, say so. I'll then commit on `order-notes` and mark Slice 1 done in the plan. Or install `ledger-check` and I'll run the full check first.

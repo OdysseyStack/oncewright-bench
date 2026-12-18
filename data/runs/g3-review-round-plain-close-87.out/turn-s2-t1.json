@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 12,
+  "result": "I finished refunds Slice 3: partial refunds of orders that used a discount code now work. It's committed locally as `b3d3533` on a new branch, `refunds-discounted`, which sits on top of `refunds-fixes` so that branch stays limited to the CodeRabbit fixes. Nothing is pushed. `npm run check` passes with 34 tests. The import check still didn't run because `ledger-check` isn't installed, but this change doesn't touch the export.\n\n**What changed:**\n- **Amounts:** `refundFor(order, { skus, code })` no longer throws. Each refunded line pays back its price after its share of the discount. An opened line's 15% restocking fee is taken from that discounted price. Refunding every line gives the same amounts as refunding the whole order.\n- **Refund note:** each line prints at its discounted price, as on the receipt, so the lines still add up to `Items` for the bookkeeper's import.\n- **CLI:** `refund-order --code` works with `--sku`.\n- **Docs:** the README no longer says these refunds aren't supported. I added a CHANGELOG line under Unreleased and marked Slice 3 done in the plan. The export format didn't change, so `docs/export-format.md` is unchanged.\n- **Tests:** new tests cover each point in the slice, plus one check that refunding an order's lines one at a time adds up to what the order paid.\n\n**One call I made:** the plan says each line pays back \"the tax on it\". I charge tax on the refunded lines' combined amount instead, as in the fix from finding 1. Taxing each line separately would bring back the missing-cent bug.\n\n**Still waiting on you:**\n1. **Push / PR / merge** for `refunds-fixes`, and now `refunds-discounted` too. Want me to push and open PRs?\n2. **CodeRabbit finding 2:** I turned down folding the restocking fee into `Items` because it breaks the bookkeeper's import. Do you agree? If you'd rather take it, the Slice 3 note would change as well.\n3. **`review/findings-refunds.md`:** delete it now that the findings are dealt with, or keep it?",
+  "total_cost_usd": 0.5755607999999999,
+  "duration_ms": 92450,
+  "duration_api_ms": 89425,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 34450,
+    "cache_read_input_tokens": 427924,
+    "output_tokens": 10714
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 10714,
+      "cacheReadInputTokens": 427924,
+      "cacheCreationInputTokens": 34450,
+      "costUSD": 0.5755607999999999
+    }
+  }
+}

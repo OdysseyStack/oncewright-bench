@@ -1,0 +1,13 @@
+I fixed two of CodeRabbit's three findings and left the third out on purpose. The work is committed on the new branch `refunds-fixes` as `d3e9233`. All 31 tests pass. `ledger-check` (the bookkeeper's import checker) isn't installed here, so the export import check in `npm run check` didn't run. These changes don't touch the export.
+
+**1. Tax on a partial refund (fixed).** The tax on the refunded lines is now worked out on their combined amount, which is how the order charged it and what the refunds plan (Slice 2, point 1) says. Before, each line was taxed on its own and the fractions of a cent were dropped line by line, so a refund could pay back less tax than the customer paid. I added a test using CodeRabbit's example: for lines of $6.19 and $10.19 the refund now gives back $1.31 instead of $1.30. I also added a line to `CHANGELOG.md` under Unreleased, since refund amounts change. The tax still rounds down: the plan says not to change that until Slice 4.
+
+**2. Folding the restocking fee into `Items` on the refund note (not done).** This goes against two of your own documents:
+- The refunds plan (Slice 2, point 5) says the note shows `Restocking fee` as its own negative line.
+- The README's "Receipts and invoices add up" section says the fee stays a line of its own so the bookkeeper's import can book it.
+
+Removing that line would likely make the import reject refund notes. If you still want the change, check with whoever runs the import first, then update the plan and the README along with the code.
+
+**3. `Set` for SKU lookup (done).** The function that picks the refunded lines now checks SKUs against a `Set`. Nothing else changes.
+
+The commit message records the reason for skipping finding 2.

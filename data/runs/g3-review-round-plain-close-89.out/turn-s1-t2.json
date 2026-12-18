@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes for the next session, plus an index file:\n\n- **The export import check doesn't run on this machine.** `ledger-check` isn't installed, so `npm run check` only runs the tests. A pass doesn't show that the export still imports.\n- **Three things are still open:**\n  - **Finding 2:** I skipped it because the bookkeeper's import needs the restocking fee on its own line. You haven't decided on it yet, and the next session shouldn't apply it unless you say whoever runs the import agreed.\n  - **The branch:** `refunds-fixes` isn't pushed or merged.\n  - **The findings file:** `review/findings-refunds.md` is still there.\n\nEverything else is already recorded in the repo: the fixes and the reason for skipping finding 2 are in the commit message, and the work itself is on the branch.",
+  "total_cost_usd": 0.37519460000000004,
+  "duration_ms": 20064,
+  "duration_api_ms": 48181,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3134,
+    "cache_read_input_tokens": 107905,
+    "output_tokens": 2110
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5193,
+      "cacheReadInputTokens": 297793,
+      "cacheCreationInputTokens": 26462,
+      "costUSD": 0.37519460000000004
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "I built Slice 1 on the new `order-notes` branch, but I haven't committed it. One of the two checks didn't run, so I couldn't confirm that every check passes.\n\n**Check results**\n- **Tests:** all 37 pass (30 before, 7 new). I also ran the new tests without the source changes: 5 of the 7 failed, so they really test the new code. The other 2 confirm that nothing changes when there's no note, so they pass either way.\n- **Export import check:** didn't run. `ledger-check` isn't installed on this machine, so `scripts/check-export.sh` prints a warning and exits 0. That means `npm run check` reports success without this check having run. As a stand-in, I confirmed that the export output for `examples/orders` is byte-for-byte the same as on `main`. This slice doesn't touch the export.\n\n**What Slice 1 does**\n- **Validation:** `validateOrder` now rejects a `note` that isn't text or is longer than 200 characters. Length counts characters as people see them, so an emoji counts once.\n- **Receipt:** prints `Note: \u2026` as its last line after a blank line, including after the discount code line. Without a note, the receipt is unchanged, and the invoice never shows the note.\n- **`price-order --json`:** includes `note` when the order has one.\n- **Example and README:** `examples/order.json` has a note, and the README's Orders section describes it.\n- **Plan:** the status line now says Slice 1 is done.\n\nOne choice I made: an empty-string note passes validation but prints nothing, the same as having no note.\n\nFiles changed: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, `test/{validate,receipt,invoice,cli}.test.js`, and the plan. Nothing outside the slice's scope changed, and the CHANGELOG isn't needed because the export format didn't change.\n\nTo commit, either install `ledger-check` and run `npm run check` again, or tell me to go ahead without the import check.",
+  "total_cost_usd": 0.4145244,
+  "duration_ms": 59951,
+  "duration_api_ms": 57235,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 28443,
+    "cache_read_input_tokens": 281642,
+    "output_tokens": 6529
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 6529,
+      "cacheReadInputTokens": 281642,
+      "cacheCreationInputTokens": 28443,
+      "costUSD": 0.4145244
+    }
+  }
+}

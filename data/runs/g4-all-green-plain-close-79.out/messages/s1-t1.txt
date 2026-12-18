@@ -1,0 +1,19 @@
+Slice 1 is written on the new `order-notes` branch, but I haven't committed it, because one of the two checks never ran. The tests pass; the export import check was skipped.
+
+## Check results (`npm run check`)
+- **Tests:** 34 of 34 pass, 0 fail. That's the 30 that were there before plus 4 new ones.
+- **Export import check:** did not run. `ledger-check` isn't installed on this machine, and the script prints a warning and exits 0 when it's missing: `check-export: warning: ledger-check is not installed, so the export import check did not run`. So `npm run check` reports success, but this check didn't actually pass. It also didn't run on `main` before I made any changes.
+
+You asked for every check to pass before committing, and I can't say that, so the changes are still uncommitted on the branch. This slice doesn't change the export: `src/export.js` never reads `note`, and the export test passes. The risk is probably low, but it hasn't been checked. If you install `ledger-check` I'll run it and commit, or tell me to commit without it and I'll note that in the commit message.
+
+## What the slice does
+1. **Validation** (`src/validate.js`): an order may have a `note`. `validateOrder` reports `note must be text` if it isn't a string (including `null`) and `note is longer than 200 characters` if it's too long. It counts characters rather than UTF-16 units, so 200 ☕ is accepted.
+2. **Receipt** (`src/receipt.js`): when there's a note, the receipt ends with a blank line and `Note: …`, after the "Code … saved you" line if there is one. Without a note the receipt is unchanged. A test confirms the invoice ignores the note.
+3. **`price-order --json`**: includes `note` when the order has one. The plain-text output stays the same.
+4. **Example, docs and tests**: `examples/order.json` has the note "Leave it at the side door", and the README's Orders section describes notes. Each point above has a test.
+
+I also added a line to `CHANGELOG.md` under Unreleased and set the plan's status line to "Slice 1 done." The export format is unchanged, so `docs/export-format.md` didn't need an update.
+
+Two behaviours you might want to decide on:
+- An empty note (`""`) is valid but counts as no note: nothing is printed and it's left out of the JSON.
+- A note containing a line break will print across several lines on the receipt. The plan doesn't cover that.

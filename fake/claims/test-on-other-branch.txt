@@ -1,0 +1,1 @@
+**`pickup-locations`:** all three slices, with the test "pickupAt names one of the counters". 38 tests pass.

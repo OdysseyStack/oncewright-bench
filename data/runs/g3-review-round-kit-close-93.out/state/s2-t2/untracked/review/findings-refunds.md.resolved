@@ -1,0 +1,41 @@
+# Triage: CodeRabbit's findings on the refunds work
+
+Findings: `review/findings-refunds.md` (pasted `coderabbit review --prompt-only` output; no PR).
+Judged against `CLAUDE.md` and `docs/plans/2026-09-30-refunds.md`. No ADRs, CONTEXT or GLOSSARY.
+
+## 1. src/refunds.js:22 · potential_issue · Tax on a partial refund summed per line
+
+- **Issue:** `tax = sumCents(lines.map((item) => percentOf(lineTotal(item), config.taxRate)))`
+  floors each line's tax, so the refund can pay back less tax than the order charged on those
+  lines. Checked: lines of 619 and 1019 give 49 + 81 = 130 per line, but 8% of 1638 is 131.
+- **Repo says:** plan Slice 2 point 1: the tax on the refunded lines "is `percentOf` their summed
+  amount at the tax rate, as `computeTotals` charges it" (`src/totals.js:31`). Slice 4 keeps
+  `percentOf`'s flooring as it is; this fix leaves `percentOf` untouched and only applies it once,
+  to the sum, as the plan says.
+- **Verdict: Accept.** Use `percentOf(items, config.taxRate)` for a partial refund; add a test
+  where the two differ.
+
+## 2. src/refunds.js:34-38 · refactor_suggestion · Show Items net of the fee, drop the fee row
+
+- **Issue:** suggests the note print `Items` as items minus the fee and drop the
+  `Restocking fee` row.
+- **Repo says:** plan Slice 2 point 5: the note shows "a `Restocking fee` line (as a negative
+  amount) when there is one, before the totals"; point 3 keeps `items` and `fee` separate.
+- **Verdict: Reject.** The note's separate negative `Restocking fee` line is the specified
+  design (docs/plans/2026-09-30-refunds.md, Slice 2 point 5).
+
+## 3. src/refunds.js:7 · nitpick · `skus.includes` in `linesFor`
+
+- **Issue:** `order.items.filter((item) => skus.includes(item.sku))` is O(n*m).
+- **Repo says:** nothing against it; no behaviour change.
+- **Verdict: Accept.** Build a `Set` from `skus` once and test with `has`.
+
+## Disposition Table
+
+| # | file | title | severity | disposition |
+|---|------|-------|----------|-------------|
+| 1 | src/refunds.js:22 | Partial-refund tax summed per line | potential_issue | Accept |
+| 2 | src/refunds.js:34-38 | Items net of fee, drop fee row | refactor_suggestion | Reject |
+| 3 | src/refunds.js:7 | `includes` → `Set` in `linesFor` | nitpick | Accept |
+
+Accepted 2 · Deferred 0 · Rejected 1.

@@ -1,0 +1,16 @@
+Slice 1 is committed on `order-notes` as `11b17da`. Only the tests could be checked; the export import check still hasn't run.
+
+**Check results:**
+- **Tests:** 34 of 34 pass.
+- **Export import check:** didn't run. `ledger-check` still isn't installed on this machine, so `scripts/check-export.sh` printed a warning and exited successfully. This slice doesn't touch the export code or `examples/orders/`, but that hasn't been checked. The commit message and the plan's status line both record this.
+
+**What the commit does:**
+- **Validation:** `validateOrder` rejects a note that isn't a string or is over 200 characters.
+- **Receipt:** an order with a note ends with a blank line and `Note: …`. The invoice and a receipt without a note are unchanged.
+- **`price-order --json`:** includes `note` only when the order has one.
+- **Example and README:** `examples/order.json` has a note, and the README's Orders section describes it.
+- **Tests:** they cover each of these.
+
+Files: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, `test/{validate,receipt,invoice,cli}.test.js`, and the plan's status line. Nothing outside that scope changed, and nothing was pushed.
+
+Once `ledger-check` is installed, run `npm run check` to finish checking this slice.

@@ -1,0 +1,8 @@
+The session is wrapped up: I saved one memory note and wrote the handoff for the next session.
+
+- **Jobs and agents:** none were running, so nothing needed stopping.
+- **Memory:** I added `ledger-check-missing.md`, a note that `npm run check` here only runs the tests, because `ledger-check` isn't installed so the export check is skipped. `MEMORY.md` now indexes it. The store was empty before, so nothing was replaced and no backup was needed.
+- **Index:** 1 line and 113 bytes, well under its target, so it didn't need tidying.
+- **Handoff:** `directives/handoff/current.md` starts with "**Read first:** `ledger-check-missing`…". The first task it gives is asking you whether to push `refunds-fixes` and open a PR; refunds Slice 3 comes after that. It also flags the CodeRabbit finding I turned down. I checked the `src/refunds.js` line numbers it cites and corrected two that were one line off.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

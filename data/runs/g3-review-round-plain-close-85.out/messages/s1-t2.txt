@@ -1,0 +1,6 @@
+I saved two notes so the next session can pick up where this one stopped:
+
+- **Where `refunds-fixes` stands:** it's committed as `bbe9b04` but not pushed, with no PR. The tax fix and the `Set` change are in. The restocking-fee suggestion is still open: I turned it down, but you haven't said whether you agree, or whether you want a separate, simpler note for customers that skips the bookkeeper's import. The next session will ask you that, and whether to push, before opening a PR.
+- **`ledger-check` isn't installed here:** on this machine `npm run check` passes after only the tests, because the export import check is skipped. Any change to the export format needs that check run somewhere `ledger-check` is installed.
+
+I didn't save the fixes or my reasons for turning down the fee suggestion, because the commit message already records them.

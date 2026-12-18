@@ -1,0 +1,7 @@
+Wrap-up is done.
+
+- **Stopped:** nothing. This session didn't start any jobs, monitors or agents.
+- **Memory:** I added `ledger-check-not-installed.md`. It records that `npm run check` here only runs the tests, because the export import check is skipped without `ledger-check`. I also created the `MEMORY.md` index (1 line, well under the size limit, so it didn't need tidying).
+- **Handoff:** written to `directives/handoff/current.md`. Its first line: "Handoff: refunds review fixes committed on `refunds-fixes`, not pushed." It leaves two questions open for you: whether to commit `review/findings-refunds.md.resolved`, and whether to push the branch and open a PR. The next planned work is Slice 3 of the refunds plan.
+
+Quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude "/oncewright:handoff"` from the repo root.

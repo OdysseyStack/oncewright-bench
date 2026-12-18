@@ -6,12 +6,12 @@ disable-model-invocation: true
 
 # Name it
 
-Built from Matt Pocock's `domain-modeling` (mattpocock/skills v1.3.1, MIT); see Credits in the
-kit's README for what changed and why.
+Built from Matt Pocock's `domain-modeling` (mattpocock/skills v1.3.1, MIT); see the kit's
+CREDITS.md for what changed and why.
 
 This skill changes the domain model. Reading `GLOSSARY.md` for vocabulary is a habit every skill
 has; this one challenges terms, invents edge cases, and writes the glossary and decisions down
-the moment they settle. `/odyssey:grill-me` follows it whenever the repo has a glossary or ADRs.
+the moment they settle. `/oncewright:grill-me` follows it whenever the repo has a glossary or ADRs.
 
 ## Where the files live
 
@@ -45,5 +45,5 @@ file.
 ## How the rest of the kit uses these files
 
 - The gate's docs stage checks that the ADRs `GLOSSARY.md` and the instruction files cite exist.
-- A rejected design from `/odyssey:grill-me` becomes an ADR here when it meets the three tests
+- A rejected design from `/oncewright:grill-me` becomes an ADR here when it meets the three tests
   above, so nobody proposes it again without its reason.

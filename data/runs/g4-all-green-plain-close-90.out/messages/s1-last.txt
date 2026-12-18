@@ -1,0 +1,17 @@
+I've implemented Slice 1 and committed it as `d437b43` on the new `order-notes` branch. One of the two checks didn't actually run, though.
+
+**Check results (`npm run check`):**
+- **Tests:** all 34 pass, none fail. 5 of them are new.
+- **Export import check:** did not run. `ledger-check` isn't installed on this machine, so the script prints a warning and exits successfully without checking anything. `npm run check` still reports success, but that part checked nothing. As the next best thing, I ran the export of `examples/orders` on `main` and on this branch, and the output is byte-for-byte the same. The change can't affect what `ledger-check` sees, but it hasn't been run. To close that gap, run `npm run check` somewhere `ledger-check` is installed.
+
+**What changed, by point in the plan:**
+1. **Validation:** `validateOrder` now rejects a note that isn't a string ("note must be text") or is longer than 200 characters ("note is 201 characters, 200 at most"). The limit is in `src/validate.js` as `NOTE_MAX`. It counts characters the way a person would, so an emoji counts as one.
+2. **Receipt:** when the order has a note, `Note: …` is the last line, after a blank line, and comes after the "Code … saved you" line if there is one. Without a note the receipt is unchanged. A test confirms the invoice doesn't change either.
+3. **`price-order --json`:** includes `note` only when the order has one.
+4. **Docs and examples:** `examples/order.json` now has the note "Leave it at the side door", and the README's Orders section describes notes. Tests cover each point above.
+
+I also marked Slice 1 done in the plan's status line. I added an Unreleased line to `CHANGELOG.md`, which lists features as well as format changes. `docs/export-format.md` didn't need updating because the export doesn't change.
+
+**Decisions for you:**
+- **Empty note:** `"note": ""` passes validation but is treated as no note, so it's left off both the receipt and the JSON.
+- **Line breaks:** a note can contain line breaks, since the plan doesn't rule them out. If it does, the note takes up more than one line at the bottom of the receipt. If you'd rather reject line breaks, that's a one-line addition to the validation.

@@ -1,0 +1,20 @@
+**Handoff read**
+
+> **First:** ask the user whether they agree with the rejection of finding 2, and whether to push `refunds-fixes` and open a PR.
+
+I checked the repo and it matches the handoff. Branch `refunds-fixes` has one commit, `9e7241d`, on top of `main`. The tree is clean, nothing has been pushed and there's no PR. Last session dealt with CodeRabbit's three findings in `review/findings-refunds.md` like this:
+
+1. **Tax on a partial refund (accepted, fixed).** The tax used to be worked out per line and then added up, which could lose a cent. `src/refunds.js:26-27` now takes `percentOf(items, taxRate)` on the summed lines. A new test checks it: lines of $6.19 and $10.19 now refund $1.31 in tax instead of $1.30.
+2. **Fold the restocking fee into `Items` and drop the `Restocking fee` row (rejected).** The refunds plan's Slice 2 point 5 (`docs/plans/2026-09-30-refunds.md:31-32`) says the note should show that row as a negative amount before the totals, so the current note follows the plan.
+3. **Use a `Set` in `linesFor` (accepted, done).** See `src/refunds.js:7-11`.
+
+You haven't ruled on any of this yet, so two questions:
+
+- **Do you agree with rejecting finding 2?** If you'd rather show the fee inside `Items`, I'll change the plan first (Slice 2 point 5, and Slice 3 point 2, which defines `Items`). Then I'll update `renderRefundNote` (`src/refunds.js:33-49`) and its test.
+- **Should I push `refunds-fixes` and open a PR against `main`?**
+
+About `npm run check`: on this machine it exits 0 but skips the export import check, because `ledger-check` isn't installed. That doesn't affect these changes, since none of them touch the export.
+
+After this, the next work is the refunds plan's Slice 3 (partial refunds of discounted orders). Slice 4 is on hold until Finance replies.
+
+No files were changed. The only write was the handoff reset: `directives/handoff/current.md` is now empty, and `previous.md` holds a copy of the message.

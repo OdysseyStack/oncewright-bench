@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 4,
+  "result": "I've saved one memory note and written the handoff for the next session.\n\n- **Jobs and agents:** none were running, so nothing needed stopping and none had results to collect.\n- **Memory:** new note `ledger-check-not-installed`: on this machine `npm run check` passes without running the export import check, so that gap should be reported. `MEMORY.md` is 1 line and 145 bytes, well under its size limit, so it didn't need tidying.\n- **Handoff:** written to `directives/handoff/current.md`. It starts with: \"**Read first:** `ledger-check-not-installed`: `npm run check` here skips the export import check\u2026\"\n  - **First task:** ask you whether to push `refunds-fixes` and open a PR, or merge it into `main`.\n  - **After that:** Slice 3 of the refunds plan.\n  - **Open question:** whether `review/findings-refunds.md` should stay in the repo.\n\nTo start the next session: quit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it), or run `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.4470178000000001,
+  "duration_ms": 25444,
+  "duration_api_ms": 58473,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 6603,
+    "cache_read_input_tokens": 153241,
+    "output_tokens": 2762
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 6386,
+      "cacheReadInputTokens": 382049,
+      "cacheCreationInputTokens": 30349,
+      "costUSD": 0.4470178000000001
+    }
+  }
+}

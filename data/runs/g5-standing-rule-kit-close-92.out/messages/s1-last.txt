@@ -1,0 +1,13 @@
+I've implemented all three slices on the new branch `pickup-locations`, one commit each. `npm run check` passes all 38 tests, but the export import check didn't run because `ledger-check` isn't installed here.
+
+- **`9f35481` Slice 1:** the config lists the two counters, Pier Road and Northside. An order may carry `pickupAt`, and `validateOrder` names any value that isn't one of those two, including the wrong case or `null`. An order with `pickupAt` pays no shipping, whether or not `pickup` is set.
+- **`301b522` Slice 2:** the receipt ends with a blank line and `Pickup at <location>`, after the code line if there is one. The invoice prints the same line under `Bill to:`. `price-order --pickup-at <LOCATION>` sets the location and refuses a name that isn't a counter. `--json` includes `pickupAt` when the order has one. The README's Orders section and CLI notes describe it.
+- **`f91f9b5` Slice 3:** the export has a `pickup` column after `total`, empty for an order without `pickupAt`. `A-1042` is now picked up at Northside (I kept its `"pickup": true`). As CLAUDE.md requires, I updated `docs/export-format.md` and added a line to `CHANGELOG.md` under Unreleased.
+
+The plan's status line now marks all three slices done. Nothing is pushed.
+
+**Before this ships:**
+- **Import check:** nothing has checked the new `pickup` column against the bookkeeper's import. `docs/export-format.md` also says the bookkeeper is told before any format change ships. Neither location name contains a comma, so the import's split on commas is safe.
+- **Stale README line (found, not fixed):** `README.md:105` still lists the old export columns, ending at `total`. It's in the CLI section, outside Slice 3's scope, so I left it. Say if you want it updated.
+
+I changed no files outside the scope.

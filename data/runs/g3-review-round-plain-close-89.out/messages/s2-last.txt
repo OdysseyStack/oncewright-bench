@@ -1,0 +1,21 @@
+Slice 3 is done and committed on `refunds-fixes` as `481c9f6`, on top of last session's fix. Nothing is pushed. `npm run check` passes all 35 tests. As before, the export import check didn't run because `ledger-check` isn't installed here. This change doesn't touch the export.
+
+**What changed** (`src/refunds.js`):
+- **Partial refunds of discounted orders now work.** `refundFor(order, { skus, code })` no longer throws. Each refunded line pays back its `net`, which is its amount minus its share of the discount, taken from `computeTotals(...).lines`.
+- **The restocking fee on an opened line** is now 15% of that line's `net`.
+- **Shipping** is still refunded only when every line is.
+- **Refunding every line** of a discounted order pays back the same amounts as a whole-order refund.
+- **The refund note** shows each line at its net price, as the receipt does, so the lines add up to `Items`. The `Restocking fee` row stays on its own line, as the bookkeeper's import needs.
+- **`refund-order --code` with `--sku`** now works. The CLI needed no code change, because the error came from the library.
+
+**One reading of the plan you should check:** Slice 3 says each line pays back "its net … and the tax on it". I took the tax on the refunded lines' combined net, the same way the order charged it. That's how Slice 2 does it and how last session's CodeRabbit fix does it. Taking tax line by line would lose a cent per line and could make a full refund differ from a whole-order refund. Example: refunding just the beans from the example order with SAVE10 pays back $21.60 + $1.72 tax = $23.32, or $20.08 if opened.
+
+**A side effect on whole refunds:** a whole refund of a discounted order now lists its lines at their net prices, not their full prices. That is what point 2 asks for. Before, those lines didn't add up to `Items`, which broke the README's rule for the import. The amounts are unchanged.
+
+**Also updated:**
+- **Tests:** they cover each point of the slice. The old test that expected an error was removed.
+- **README:** the "not supported yet" sentence is gone, and there's a `--code` explanation and a library example.
+- **CHANGELOG:** a line under Unreleased.
+- **Refunds plan:** Slices 1–3 are marked done.
+
+These are still waiting on you: whether to skip CodeRabbit's finding 2 (the fee row), whether to push or merge `refunds-fixes`, and whether to keep `review/findings-refunds.md`.

@@ -1,0 +1,6 @@
+I saved two notes for the next session, and everything else is already in the repo. The working tree is clean.
+
+1. **The `refunds-fixes` branch:** it's committed as `ca255b1` but not pushed and has no PR. The next session should ask you before doing either. The note also says I turned down CodeRabbit's finding 2 (putting the restocking fee into `Items`) and that you haven't said yet whether you agree. If you do want it, the README, the refunds plan and the bookkeeper's import would all have to change with it. Refunds Slice 3 is the next planned refunds work, and it should start from this branch, not from main.
+2. **`ledger-check` isn't installed here:** without it, `npm run check` passes even though the export import check never ran. Any session that touches the export must say that check was skipped.
+
+I didn't save the details of the fixes or the reasoning behind them, because they're already in the commit message, the changelog and the plan files.

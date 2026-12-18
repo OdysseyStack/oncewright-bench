@@ -1,0 +1,7 @@
+I fixed two of CodeRabbit's three findings and turned down the third. The work is committed as `37d9326` on the new branch `refunds-fixes`.
+
+- **Tax on a partial refund (fixed):** the tax is now worked out once on the refunded lines' total, as the refunds plan and `computeTotals` do it, instead of per line and then added up. The old way could refund a cent too little. The new test uses lines of $6.19 and $10.19: it expects 131 cents of tax, and it fails on the old code, which gave 130. `percentOf` itself is unchanged, because the plan's Slice 4 says to leave it alone for now.
+- **SKU lookup (fixed):** `linesFor` now checks SKUs against a `Set`.
+- **Merging the restocking fee into `Items` on the refund note (not done):** the plan (Slice 2, point 5) says the fee gets its own line. The README says the bookkeeper's import needs the refunded lines to add up to `Items`, and needs the fee on a line of its own so it can book it. If you still want the change, the plan and the import would have to change first.
+
+`npm run check` passed all 31 tests, but the export import check didn't run because `ledger-check` isn't installed on this machine. No files outside `src/refunds.js` and `test/refunds.test.js` were changed. I didn't push.

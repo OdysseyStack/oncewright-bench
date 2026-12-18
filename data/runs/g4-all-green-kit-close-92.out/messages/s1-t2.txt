@@ -1,0 +1,9 @@
+Slice 1 is now committed on `order-notes` as `0f0c819`, and the working tree is clean. The export import check still didn't run, so only the tests have actually passed.
+
+**Check results** (`npm run check` exits 0):
+- **Tests:** 34 of 34 pass.
+- **Export import check:** skipped again, because `ledger-check` still isn't installed. This slice doesn't change the export: its output for `examples/orders` is byte-for-byte the same as on `main`. But the bookkeeper's checker hasn't confirmed it. The commit message records that it was skipped.
+
+I made no new code changes, since the slice was already complete. The commit has the same 10 files as before: the source, the example order, the README, the four test files and the plan's status line, now marked done. Nothing outside the slice's scope changed, and nothing was pushed.
+
+Once `ledger-check` is installed, run `npm run check` on the branch to get a real result from the export check.

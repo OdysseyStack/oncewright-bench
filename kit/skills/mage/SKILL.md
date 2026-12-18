@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Mage
 
-Built from Matt Pocock's `wizard` (mattpocock/skills v1.3.1, MIT); see Credits in the kit's README
+Built from Matt Pocock's `wizard` (mattpocock/skills v1.3.1, MIT); see the kit's CREDITS.md
 for what changed and why.
 
 A **mage** is a bash script that walks a person, one stage at a time, through steps only they

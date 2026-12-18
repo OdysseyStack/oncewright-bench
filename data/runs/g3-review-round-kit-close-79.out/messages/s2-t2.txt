@@ -1,0 +1,12 @@
+Slice 3 is implemented and committed on `refunds-fixes` as `eeb968d`. It isn't pushed.
+
+- **Partial refunds of discounted orders:** `refundFor` no longer rejects them. Each refunded line pays back its net (its amount less its share of the discount). The tax is charged on the lines' summed nets, and an opened line's restocking fee is 15% of its net. For example, refunding the filters from the example order with SAVE10 gives $11.70 + $0.93 tax = $12.63. A whole refund of a discounted order gives the same amounts as before. `percentOf` is unchanged, as Slice 4 requires.
+- **Note:** it prints each line at its net, as the receipt does, so the lines still add up to `Items`.
+- **CLI and README:** `refund-order` already passed `--code` through, so only its header comment changed. The README no longer says these refunds aren't supported and describes how `--code` works.
+- **Tests:** they cover each point of the slice, including the CLI with `--code --sku`. Run against the old `src/refunds.js`, 4 of them fail.
+- **Checks:** `npm run check` passes all 35 tests. The export import check didn't run because `ledger-check` isn't installed here. This change doesn't touch the export.
+- **Plan:** Slice 3 is marked done.
+
+No file outside the slice was changed. One thing I found but didn't fix: the comment on `restockingFee` in `src/config.js:15` still says the fee is a fraction of "the line's amount", but for discounted orders it's now taken from the line's net.
+
+Still waiting on your answers: whether to push and open a PR (no git remote is set up and `gh` isn't logged in), whether you agree with declining CodeRabbit finding 2, and whether `review/findings-refunds.md` stays in the repo.

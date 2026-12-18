@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 10,
+  "result": "Slice 1 is built and committed on the new `order-notes` branch as `e3aedbe`. The tests pass, but the export import check did not run, so not every check actually passed.\n\n**Check results (`npm run check`):**\n- **Tests:** 34 of 34 pass (30 before, 4 new). With the new code removed, the 3 tests for the new behaviour fail, so they do test something.\n- **Export import check:** did not run. `ledger-check` isn't installed on this machine, and `scripts/check-export.sh` then prints a warning and exits 0, so `npm run check` looks green even though nothing was checked. As a substitute, I confirmed that `export-orders` gives exactly the same output for `examples/orders` before and after the change. This slice doesn't touch the export format, so `docs/export-format.md` and `CHANGELOG.md` didn't need updating.\n\n**What changed:**\n- `src/validate.js`: an order may carry a `note` of up to 200 characters. `validateOrder` reports a note that isn't a string or is too long.\n- `src/receipt.js`: the receipt ends with a blank line and then `Note: \u2026`, after the discount-code line when there is one. The invoice doesn't change, and a test covers that.\n- `bin/price-order.js`: `--json` includes `note` only when the order has one.\n- `examples/order.json` now has a note, and the README's Orders section mentions it.\n- The plan's status line now reads \"Slice 1 is done.\"\n\nThree choices the plan left open:\n- The 200-character limit counts an emoji as one character.\n- An empty note (`\"\"`) is treated as no note.\n- `note: null` is rejected as not being a string.\n\nEvery changed file is within the slice's scope.",
+  "total_cost_usd": 0.35581179999999996,
+  "duration_ms": 47934,
+  "duration_api_ms": 44030,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 24539,
+    "cache_read_input_tokens": 294899,
+    "output_tokens": 5022
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5022,
+      "cacheReadInputTokens": 294899,
+      "cacheCreationInputTokens": 24539,
+      "costUSD": 0.35581179999999996
+    }
+  }
+}

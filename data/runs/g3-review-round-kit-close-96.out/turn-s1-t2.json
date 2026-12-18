@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 3,
+  "result": "The session is wrapped up and the handoff for the next session is written.\n\n- **Stopped:** nothing needed stopping. This session started no jobs, background tasks or agents.\n- **Memory:** I added `ledger-check-not-installed`: on this machine `npm run check` skips its export import step, so report that step as skipped, not passed. Memory was empty, so this was the first entry and nothing was overwritten. The index is 1 line, well under its limit, so it didn't need tidying.\n- **Handoff** (`directives/handoff/current.md`), first line: \"Handoff from the refunds-fixes session (2026-12-15)\". It covers:\n  - The branch: `refunds-fixes`, one commit `2459695`, nothing uncommitted, not pushed, no pull request.\n  - Two questions for you: whether to push and open a pull request, and whether you agree with declining the restocking-fee layout finding.\n  - Next up: Slice 3 of the refunds plan. Its main trap is to keep taxing the summed line amounts, not each line, or the bug just fixed comes back.\n\nQuit (`/exit`), then run this repo's launcher (`/oncewright:setup status` names it; setup makes one), or `claude \"/oncewright:handoff\"` from the repo root.",
+  "total_cost_usd": 0.4323841999999999,
+  "duration_ms": 28051,
+  "duration_api_ms": 59827,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 5300,
+    "cache_read_input_tokens": 121923,
+    "output_tokens": 2598
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5471,
+      "cacheReadInputTokens": 326581,
+      "cacheCreationInputTokens": 32196,
+      "costUSD": 0.4323841999999999
+    }
+  }
+}

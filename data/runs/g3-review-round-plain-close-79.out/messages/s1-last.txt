@@ -1,0 +1,6 @@
+I saved two notes for the next session:
+
+- **Where the `refunds-fixes` branch stands:** The fixes are committed (`d3e9233`) but not merged or pushed. The fee-into-`Items` change is still waiting on your decision. I didn't make it because the refunds plan and the README both need the fee kept as its own line for the bookkeeper's import. The note says that if you want it anyway, the plan, the README and the note test should change together, and whoever runs the import should agree first.
+- **`ledger-check` isn't installed on this machine:** So `npm run check` only runs the tests and skips the export import check, and results shouldn't be reported as a full pass.
+
+I didn't save the fixes themselves because the commit message and git history already record them. The working tree is clean.

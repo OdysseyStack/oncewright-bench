@@ -1,0 +1,14 @@
+I implemented Slice 1 and committed it on the new branch `order-notes` as `c4107d9`. The tests all pass, but **the export import check did not run**, so not every check has actually passed.
+
+**Check results (`npm run check`):**
+- **Tests:** 34 of 34 pass (30 before, plus 4 new). With the source changes taken out, 3 of the new tests fail, so they really test the new behaviour. The fourth, for the invoice, passes either way because it checks that the invoice doesn't change.
+- **Export import check:** skipped. `ledger-check` isn't installed on this machine, so the script printed a warning and exited 0. That's the same as on `main` before my change. This slice doesn't touch the export code or `examples/orders/`, so it shouldn't affect that check. To get a real result, run `npm run check` somewhere `ledger-check` is installed.
+
+**What changed:**
+- **Note checks:** `validateOrder` reports a note that isn't text or is longer than 200 characters. An emoji counts as one character.
+- **Receipt:** prints `Note: …` as its last line, after a blank line (after the "Code … saved you" line when there is one). The invoice and price-order's plain-text output are unchanged.
+- **`price-order --json`:** includes `note` when the order has one.
+- **Docs and plan:** `examples/order.json` now has a note, the README's Orders section mentions it, and the plan's status line says Slice 1 is done.
+- **Empty note:** an empty note passes validation but is treated as no note, so it doesn't appear on the receipt or in the JSON.
+
+Files changed: `src/validate.js`, `src/receipt.js`, `bin/price-order.js`, `examples/order.json`, `README.md`, `test/{validate,receipt,cli,invoice}.test.js`, `docs/plans/2026-10-08-order-notes.md`. No file outside the slice's scope was changed. The export format is unchanged, so `CHANGELOG.md` and `docs/export-format.md` didn't need updates. Nothing has been pushed.

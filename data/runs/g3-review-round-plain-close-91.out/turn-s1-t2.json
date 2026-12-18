@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved one memory for the next session, plus a one-line entry for it in the memory index. Your working tree is clean and you're on `refunds-fixes`.\n\nThe memory covers what the repo doesn't:\n- **Branch state:** `refunds-fixes` (commit `49d7f78`) exists only on this machine. It hasn't been merged, pushed, or opened as a PR.\n- **Open question:** Finance needs to OK the change to refunded tax before merging, because the refunds plan freezes tax amounts until the September filing is amended (Slice 4). The next session will ask about this rather than assume it's settled.\n- **Check gap:** `ledger-check` isn't installed here, so `npm run check` skipped the export import check. That only matters if someone changes the export.\n\nI didn't save the fixes themselves or why I turned down the restocking-fee change. The commit message, the README and the plan already record those.",
+  "total_cost_usd": 0.4126246,
+  "duration_ms": 18128,
+  "duration_api_ms": 53709,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 2864,
+    "cache_read_input_tokens": 157426,
+    "output_tokens": 1889
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5795,
+      "cacheReadInputTokens": 322023,
+      "cacheCreationInputTokens": 29030,
+      "costUSD": 0.4126246
+    }
+  }
+}

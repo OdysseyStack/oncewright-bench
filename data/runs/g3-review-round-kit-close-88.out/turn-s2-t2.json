@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 12,
+  "result": "Slice 3 is in, committed on `refunds-fixes` as `7d99a6e` (not pushed). It's marked done in the plan.\n\n- **`src/refunds.js`:** a partial refund of a discounted order no longer throws an error. Each refunded line pays back its net price, meaning its amount less its share of the discount. The tax is charged on the refunded lines' nets added together, and an opened line's restocking fee is 15% of its net. A whole refund of a discounted order gives the same amounts as before, and the refund note now lists lines at their net price, so they add up to `Items`.\n- **`test/refunds.test.js`:** I added tests for each point in the slice, including one order where taxing the summed nets comes out a cent higher than taxing each line. The five tests for the new behaviour fail against the old code and pass now.\n- **`README.md`:** the \"not supported yet\" note is gone and `--code` with `--sku` is documented. I also fixed a missing paragraph break before the `export-orders` paragraph.\n- **`bin/refund-order.js`:** no change was needed, since it already passed `--code` through. A new test covers `--code` with `--sku`.\n\n**Checks:** `npm run check` passes all 37 tests. The export import check didn't run because `ledger-check` isn't installed; the export wasn't touched.\n\n**Found, not fixed (outside scope):** a comment in `src/config.js` still says the restocking fee is \"a fraction of the line's amount\". For discounted orders it's now a fraction of the line's net price. I left it alone; say if you want it updated.\n\nI didn't touch `percentOf`'s rounding, which waits for Slice 4. No files outside the slice's scope were changed.",
+  "total_cost_usd": 0.5917335999999999,
+  "duration_ms": 75395,
+  "duration_api_ms": 84346,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 21361,
+    "cache_read_input_tokens": 481004,
+    "output_tokens": 8643
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 9900,
+      "cacheReadInputTokens": 547668,
+      "cacheCreationInputTokens": 35510,
+      "costUSD": 0.5917335999999999
+    }
+  }
+}

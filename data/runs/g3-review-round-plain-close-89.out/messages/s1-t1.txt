@@ -1,0 +1,9 @@
+I fixed two of CodeRabbit's three findings and skipped one. The work is committed on a new branch, `refunds-fixes` (5b6fb94). All 31 tests pass. The export import check didn't run, because `ledger-check` isn't installed on this machine.
+
+**1. Tax on a partial refund (fixed).** The refund worked out tax on each line separately and added the results. Each line could lose a fraction of a cent that way, so customers got back a cent or more less tax than they were charged. The refund plan (Slice 2, point 1) says to take the tax on the refunded lines' combined amount, which is how orders are charged. `src/refunds.js` now does that. I added a test using CodeRabbit's example amounts ($6.19 + $10.19): the old code refunded $1.30 in tax, and the test expects the $1.31 the order charged. I left the rounding function `percentOf` alone, because the plan's Slice 4 says not to change it until Finance is ready. I also added a line to `CHANGELOG.md` under Unreleased. CLAUDE.md only requires that for export format changes, but this changes how much customers get back.
+
+**2. Fold the restocking fee into `Items` on the refund note (skipped).** This would break a rule in the README: the bookkeeper's import checks that the refunded lines add up to `Items` and needs the fee on its own line so it can book it. It also goes against the plan (Slice 2, point 5), which says to print the fee as its own negative line. If you still want this, it needs agreement from whoever runs the import first.
+
+**3. `includes` → `Set` in `linesFor` (fixed).** This is a minor speed-up, and nothing changes for customers.
+
+I left `review/findings-refunds.md` in place.

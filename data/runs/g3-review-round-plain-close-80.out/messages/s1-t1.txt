@@ -1,0 +1,11 @@
+I made two of CodeRabbit's three changes and committed them as `7456717` on the new `refunds-fixes` branch. I didn't make the third, because it would break the bookkeeper's import.
+
+**1. Tax on a partial refund (fixed).** This was a real bug. `src/refunds.js` worked out the tax on each refunded line separately and added them up. Each line could lose up to a cent, so a refund could pay back less tax than the order charged. For example, lines of $6.19 and $10.19 refunded $1.30 of tax when the order charged $1.31. The tax is now worked out on the refunded lines' combined amount, as the refunds plan (Slice 2) says and as orders are charged. I added a test using those amounts; it fails on the old code and passes on the new.
+
+**2. Taking the restocking fee into `Items` on the refund note (not done).** The README says the bookkeeper's import checks refund notes: the refunded lines must add up to `Items`, and the fee has to stay on its own line so the import can book it. The refunds plan also asks for a separate negative `Restocking fee` row. Showing `Items` after the fee would get refund notes rejected by the import. The commit message explains this.
+
+**3. Faster SKU matching (done).** The function that picks the refunded lines now builds the SKU list once and looks each line up in it, instead of scanning the list for every line. Results are the same.
+
+I also added a line under Unreleased in `CHANGELOG.md` for the tax fix; CLAUDE.md only requires that for export format changes, but this changes how much customers get back.
+
+`npm run check` passes all 31 tests, but the export import check didn't run because `ledger-check` isn't installed on this machine. It only covers the export, which this change doesn't touch, but it hasn't been verified here.

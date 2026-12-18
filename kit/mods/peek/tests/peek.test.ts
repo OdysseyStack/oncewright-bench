@@ -218,7 +218,7 @@ for (const [cwd, isRepo, typed, said] of [
 test("without the kit's patterns in its own folder it shows nothing", async ($, on) => {
   world(on, { stats: { '/repo/README.md': { realPath: '/repo/README.md' } }, files: { '/repo/README.md': '# Hi\n' }, noGuard: true })
   await start($)
-  expect(await peek($, 'README.md')).toBe("Peek shows nothing until it can read the kit's secret-file patterns from protect-env.mjs in its own folder; /odyssey:setup puts that file back.")
+  expect(await peek($, 'README.md')).toBe("Peek shows nothing until it can read the kit's secret-file patterns from protect-env.mjs in its own folder; /oncewright:setup puts that file back.")
 })
 
 test('zoom: fit to the pane, doubling up to 1 pixel per half cell, panning kept on the image', () => {

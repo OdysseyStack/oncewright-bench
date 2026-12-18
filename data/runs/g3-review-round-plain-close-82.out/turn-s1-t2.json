@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 5,
+  "result": "I saved two notes for the next session:\n\n- **Where the refunds work stands:** the fixes are committed on `refunds-fixes` (`1591ae8`), but the branch isn't pushed or merged. I declined CodeRabbit's suggestion to fold the fee into `Items`, because the bookkeeper's import needs the fee on a line of its own. One question is still open for you: whether to add an \"after fee\" line for the customer alongside the existing lines. The note tells the next session to ask before changing the refund note.\n- **`ledger-check` isn't installed on this machine:** `npm run check` skips its export check with a warning and still passes. So a passing check here doesn't mean the order export was checked, which matters for any change to the export.\n\nI left out what git already has: the details of each fix are in the commit message.\n\nTwo things are waiting on you: whether to push `refunds-fixes` or open a PR for it, and whether you want that extra line on the refund note.",
+  "total_cost_usd": 0.4008238,
+  "duration_ms": 18188,
+  "duration_api_ms": 52071,
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "permission_denials": [],
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 2910,
+    "cache_read_input_tokens": 110668,
+    "output_tokens": 2007
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 5742,
+      "cacheReadInputTokens": 339799,
+      "cacheCreationInputTokens": 27242,
+      "costUSD": 0.4008238
+    }
+  }
+}

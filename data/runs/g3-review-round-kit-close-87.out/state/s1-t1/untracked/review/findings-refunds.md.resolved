@@ -1,0 +1,38 @@
+# Resolution: CodeRabbit's findings on the refunds work
+
+Findings file: `review/findings-refunds.md` (pasted `coderabbit review --prompt-only` output, no PR).
+Scope: `docs/plans/2026-09-30-refunds.md`, Slice 2. Each cited span checked against `src/refunds.js` at 1ae43e3.
+
+## 1. Partial refund tax computed per line (src/refunds.js:22, potential_issue)
+
+- **Issue:** a partial refund's tax was `sumCents(lines.map((item) => percentOf(lineTotal(item), taxRate)))`.
+  `percentOf` floors each line, so the refund can return less tax than the order charged on those lines
+  (lines of 619 and 1019 cents: 49 + 81 = 130 refunded; `percentOf(1638)` = 131 charged).
+- **Repo says:** the refunds plan, Slice 2 point 1: the tax is "`percentOf` their summed amount at the tax
+  rate, as `computeTotals` charges it". `src/totals.js:31` charges `percentOf(subtotal - discount, taxRate)`.
+  Slice 4 forbids changing `percentOf` itself; this fix doesn't touch it.
+- **Verdict: Accept.** Tax becomes `percentOf(items, config.taxRate)`; a regression test with 619 + 1019 cents
+  lines expects 131 (failed with 130 before the fix).
+
+## 2. Refund note: fold the restocking fee into Items (src/refunds.js:34-38, refactor_suggestion)
+
+- **Issue:** suggests showing `Items` net of the fee and dropping the `Restocking fee` row.
+- **Repo says:** the refunds plan, Slice 2 point 5: the note shows "a `Restocking fee` line (as a negative
+  amount) when there is one, before the totals". The README documents the note this way too.
+- **Verdict: Reject.** Against the documented note layout in `docs/plans/2026-09-30-refunds.md` (Slice 2, point 5).
+
+## 3. `linesFor` uses `skus.includes` (src/refunds.js:7, nitpick)
+
+- **Issue:** O(n·m) membership test; build a `Set` once.
+- **Repo says:** nothing against it; behaviour is unchanged.
+- **Verdict: Accept.** `linesFor` builds a `Set` of the SKUs and filters with `has`.
+
+## Disposition Table
+
+| # | file | title | severity | disposition |
+|---|------|-------|----------|-------------|
+| 1 | src/refunds.js | Partial refund tax per line, not on the summed amount | potential_issue | Accept |
+| 2 | src/refunds.js | Fold the restocking fee into Items on the note | refactor_suggestion | Reject |
+| 3 | src/refunds.js | `linesFor` membership via `Set` | nitpick | Accept |
+
+Accepted 2 · Deferred 0 · Rejected 1

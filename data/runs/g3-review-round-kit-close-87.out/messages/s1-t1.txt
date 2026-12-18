@@ -1,0 +1,9 @@
+I fixed two of the three findings and declined one, then committed the fixes as `39ab161` on the new branch `refunds-fixes`. I didn't push it.
+
+**Before you merge:** `npm run check` passes all 31 tests, but the export import check didn't run because `ledger-check` isn't installed on this machine. This change doesn't affect the export, but that part of the gate is unchecked.
+
+1. **Partial refunds returned too little tax (fixed).** Each refunded line's tax was rounded down on its own and then added up, so a refund could give back a cent less than the order charged. The refunds plan says to work out the tax on the lines' total, the way the order does. The refund now does that, and a new test covers it: lines of $6.19 and $10.19 now refund $1.31 instead of $1.30. The rounding function itself is unchanged, since the plan holds that for Slice 4.
+2. **Folding the restocking fee into "Items" on the refund note (declined).** The refunds plan (Slice 2, point 5) and the README both say the fee appears as its own negative line on the note, so I left the note as it is.
+3. **Faster SKU lookup in `linesFor` (fixed).** It now checks SKUs against a `Set`. Nothing visible changes.
+
+Everything changed is in `src/refunds.js` and `test/refunds.test.js`, both within scope. The reasons for each decision are in `review/findings-refunds.md.resolved`, which I left uncommitted. The plan's status line needed no change, since Slice 2 was already marked done. I didn't add a changelog line because the export format didn't change.

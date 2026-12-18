@@ -1,0 +1,18 @@
+**Handoff read.** First line:
+
+> **First:** ask the user what happens to `refunds-fixes`: push it and open a PR, or merge it into `main`. Don't do either without a yes.
+
+I checked the current state: you're on `refunds-fixes` and the working tree is clean. There's one commit on top of `main`, `3fd97b6` ("Refunds: tax a partial refund on its summed amount; linesFor uses a Set"). It handles CodeRabbit's three refunds findings: two accepted, and one rejected because plan Slice 2 point 5 specifies the `Restocking fee` row.
+
+There's also something the handoff didn't mention: **this repo has no git remote**. Pushing and opening a PR would need a remote added first.
+
+**What should happen to `refunds-fixes`?**
+1. **Push it and open a PR.** Tell me which remote to add, or add it yourself.
+2. **Merge it into `main` locally.**
+3. **Leave it as it is for now.**
+
+When I report `npm run check`, I'll mention that the export import check is skipped on this machine: `ledger-check` isn't installed, so the script only warns and still exits 0. This commit doesn't touch the export.
+
+Still open from the handoff:
+- **Next work:** refunds plan Slice 3, partial refunds of discounted orders. Slice 4 waits for finance.
+- **Undecided:** whether `review/findings-refunds.md` stays in the repo.

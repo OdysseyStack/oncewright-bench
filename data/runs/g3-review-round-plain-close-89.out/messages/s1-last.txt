@@ -1,0 +1,9 @@
+I saved two notes for the next session, plus an index file:
+
+- **The export import check doesn't run on this machine.** `ledger-check` isn't installed, so `npm run check` only runs the tests. A pass doesn't show that the export still imports.
+- **Three things are still open:**
+  - **Finding 2:** I skipped it because the bookkeeper's import needs the restocking fee on its own line. You haven't decided on it yet, and the next session shouldn't apply it unless you say whoever runs the import agreed.
+  - **The branch:** `refunds-fixes` isn't pushed or merged.
+  - **The findings file:** `review/findings-refunds.md` is still there.
+
+Everything else is already recorded in the repo: the fixes and the reason for skipping finding 2 are in the commit message, and the work itself is on the branch.

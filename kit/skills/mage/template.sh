@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A mage walks a person through steps only they can do, one stage at a time, checks each stage,
 # and keeps a record of what finished so a rerun picks up where the last run stopped.
-# Made by /odyssey:mage from the kit's template (built from Matt Pocock's `wizard`, MIT).
+# Made by /oncewright:mage from the kit's template (built from Matt Pocock's `wizard`, MIT).
 # Everything above the STAGES line is the same in every mage.
 set -euo pipefail
 
